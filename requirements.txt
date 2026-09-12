@@ -1,0 +1,4 @@
+# 직접 쓰는 것만 적는다. 딸려 오는 것은 pip 이 알아서 설치한다.
+
+google-genai==2.22.0
+python-dotenv==1.2.3

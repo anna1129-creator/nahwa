@@ -1,0 +1,27 @@
+# 파이썬이 자동으로 만드는 것
+__pycache__/
+*.pyc
+
+# 가상환경
+venv/
+.venv/
+
+# API 키 — 절대 올리지 말 것
+.env
+
+# 앱이 만들어내는 데이터
+data/
+*.json
+!package.json
+
+# 사용자가 찍은 사진 — 저장하지 않는 것이 원칙이지만 실수 대비
+photos/
+*.jpg
+*.jpeg
+*.png
+!assets/**
+
+# 에디터·OS
+.vscode/
+Thumbs.db
+desktop.ini
