@@ -42,22 +42,52 @@ import os
 #  만들 함수 3개
 # ══════════════════════════════════════════════════════════
 #
+# def load_all(path):
+#     try:
+#         with open ("cosmetic.json", "r", encoding="utf_8") as f:
+#            names = json.load(f)
+#            print(path)
+#     except FileNotFoundError:
+#         print("파일이 존재하지 않습니다")
+
+#     n = input("이름을 입력하세요: ")
+#     path.append(n)
+#     print(path)
+
+#     with open("cosmetic.json", "w", encoding="utf_8") as f:
+#        json.dump(path, f, ensure_ascii=False)
 #  ① load_all(path)
 #       파일을 읽어 리스트를 돌려준다.
-#       파일이 없으면 → 에러 내지 말고 빈 리스트 []
+#       파일이 없으면 → 에러 내지 말고 빈 리스트 [] 
 #       (처음 앱을 켠 사람은 파일이 없다. 그게 정상이다)
-#
+def load_all(path="data/cosmetics.json"):
+    try:
+        with open(path, "r", encoding="utf_8") as f:
+            reads = json.load(f)
+    except FileNotFoundError:
+        reads = []
+    return reads
+
 #  ② save_all(items, path)
 #       리스트를 통째로 파일에 쓴다.
 #       data 폴더가 없으면 먼저 만든다.
 #       한글이 \uXXXX 로 안 깨지게 저장한다.
-#
+def save_all(items, path="data/cosmetics.json"):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf_8") as f:
+        json.dump(items, f, ensure_ascii=False)
 #  ③ add_item(item, path)
 #       하나를 추가한다.
 #       ★ "a" 모드로 붙이면 안 된다. JSON 이 {...}{...} 가 되어 깨진다.
 #         읽고 → 고치고 → 통째로 쓰기. (day11_build.py 에서 한 그것)
 #       ①과 ②를 안에서 부르면 된다.
-#
+def add_item(item,path="data/cosmetics.json"):
+    reads = load_all(path)
+    reads.append(item)
+    save_all(reads,path)
+
+
+
 #  ★ path 를 매개변수로 받는 이유
 #    테스트할 때 진짜 화장대 파일을 건드리지 않고
 #    "data/test_cosmetics.json" 같은 다른 파일로 시험하기 위해서.
