@@ -33,6 +33,9 @@ def read_photo(photo_path):
 def clean_result(text):
     try:
         f = json.loads(text)
+        if not isinstance(f, dict) :
+            f = {'brand': None, 'name': None, 'pao_month': None}
+            return f
         f1 = {
                  "brand" : f.get("brand"),
                  "name": f.get("name"),
@@ -53,7 +56,7 @@ if __name__ == "__main__":
     정상 = '{"brand": "토너", "name": "수분 토너", "pao_month": 12}'
     비정상 = '{"brand": "토너", "name": "수분'
     글자숫자 = '{"brand": "토너", "name": "수분 토너", "pao_month": "12M"}'
-    a = clean_result(글자숫자)
+    a = clean_result(비정상)
     print(a)
 
 
