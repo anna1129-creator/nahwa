@@ -40,6 +40,7 @@ client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 프롬프트="""
 사진에 있는 글자를 읽어줘.
 브랜드명, 제품명, 개봉 후 사용기한(유통기한 아님)을 읽어올 거야.
+제품명에는 브랜드명을 제외하고 읽어줘.
 사용기한은 12M, 6M 등 작은 숫자와 단위로 나타나 있어. 그중 숫자만 읽어줘 (12M -> 12).
 글자는 번역하지 말고 사진에 적힌 그대로 읽어줘.
 확실하지 않은 건 지어내지 말고, 읽지 못한 항목은 반드시 null 로 보내줘.
@@ -55,12 +56,23 @@ def read_photo(photo_path):
               contents=[사진, 프롬프트],
               config=types.GenerateContentConfig(response_mime_type="application/json"),
           )
-    ai_read = json.loads(response.text)
+    ai_read = clean_result(response.text)
     return ai_read
+def clean_result(text):
+    try:
+        f = json.loads(text)
+        return f
+    except json.JSONDecodeError:
+        f = {'brand': None, 'name': None, 'pao_month': None}
+        return f
 
 if __name__ == "__main__":
-    ai_read = read_photo("samples/test.jpg")
-    print(ai_read)
+    # ai_read = read_photo("samples/test.jpg")
+    # print(ai_read)
+    정상 = '{"brand": "토너", "name": "수분 토너", "pao_month": 12}'
+    비정상 = '{"brand": "토너", "name": "수분'
+    a = clean_result(비정상)
+    print(a)
 
 # ══════════════════════════════════════════════════════════
 #  day13 과 달라지는 것 세 가지
