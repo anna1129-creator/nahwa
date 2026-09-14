@@ -55,10 +55,12 @@ def read_photo(photo_path):
               contents=[사진, 프롬프트],
               config=types.GenerateContentConfig(response_mime_type="application/json"),
           )
-    print(response.text)
+    ai_read = json.loads(response.text)
+    return ai_read
 
 if __name__ == "__main__":
-    read_photo("samples/test1.jpg")
+    ai_read = read_photo("samples/test.jpg")
+    print(ai_read)
 
 # ══════════════════════════════════════════════════════════
 #  day13 과 달라지는 것 세 가지
