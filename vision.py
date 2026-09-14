@@ -33,9 +33,11 @@ def read_photo(photo_path):
 def clean_result(text):
     try:
         f = json.loads(text)
-        if f['pao_month']!=int:
-            f['poo_']
-        return f
+        if isinstance(f["pao_month"], int):
+            return f 
+        else:
+            f["pao_month"] = None
+            return f
     except json.JSONDecodeError:
         f = {'brand': None, 'name': None, 'pao_month': None}
         return f
