@@ -9,7 +9,14 @@ while True:
         add_cos = {}
         add_cos["brand"]=input("브랜드를 입력하세요:")
         add_cos["name"]=input("제품명을 입력하세요:")
-        add_cos["open"]=input("화장품을 개봉한 날이 언제인가요?\n개봉일 (예: 2026-09-01)")
+        while True:
+            try:
+                add_cos["open"]=input("화장품을 개봉한 날이 언제인가요?\n개봉일 (예: 2026-09-01)")
+                date_utils.to_date(add_cos["open"])
+            except (ValueError, IndexError):
+                print("2026-10-01과 같은 형식으로 입력해주세요.")
+                continue
+            break
         while True:
             try:
                 add_cos["pao_month"]=(int(input("사용기한을 입력하세요:\n개봉 후 사용기한(단위:개월, 예: 12)")))
