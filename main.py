@@ -8,7 +8,13 @@ while True:
     if answer == "1":
         add_cos = {}
         add_cos["brand"]=input("브랜드를 입력하세요:")
-        add_cos["name"]=input("제품명을 입력하세요:")
+        while True:
+                add_cos["name"]=input("제품명을 입력하세요:")
+                add_cos["name"]=add_cos["name"].strip()
+                if add_cos["name"] == "" :
+                    print("제품명을 다시 확인해주세요")
+                    continue
+                break
         while True:
             try:
                 add_cos["open"]=input("화장품을 개봉한 날이 언제인가요?\n개봉일 (예: 2026-09-01)")
