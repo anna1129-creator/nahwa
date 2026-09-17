@@ -26,14 +26,10 @@ class Cosmetic:
         d["pao_month"] = self.pao_month
         return d
 
+    def __repr__(self):
+        return f"Cosmetic({self.brand},{self.name},{self.dating},{self.pao_month})"
 def from_dict(d):
     return Cosmetic(d["brand"],d["name"],d["open"],d["pao_month"])
-
-
-
-
-
-
 
 
 if __name__ == "__main__":
