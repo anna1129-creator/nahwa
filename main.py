@@ -3,8 +3,8 @@ import storage
 
 
 while True:
-    print("======🌼=======\n1. 화장품 등록\n2. 내 화장대 보기\n3. 종료")
-    answer = input("1,2,3 중에 골라주세요:")
+    print("======🌼=======\n1. 화장품 등록\n2. 내 화장대 보기\n3.화장품 버리기\n 종료")
+    answer = input("1,2,3,4 중에 골라주세요:")
     if answer == "1":
         add_cos = {}
         add_cos["brand"]=input("브랜드를 입력하세요:")
@@ -48,9 +48,34 @@ while True:
                     print(f"제품명:{cos["name"]} 사용기한:{cos["expiry"]} 기한만료")
                 else :
                     print(f"제품명:{cos["name"]} 사용기한:{cos["expiry"]} {cos["left"]}일 남음")
-
     elif answer == "3":
+        while True:
+            del_cos = storage.load_all()
+            if not del_cos:
+                print("삭제할 화장품이 없어요")
+                break
+            else:
+                for num,cos  in enumerate(del_cos,1):
+                    print(f"{num}.{cos["name"]}")
+                try:
+                    del_num=int(input("삭제할 화장품 번호를 입력하세요:"))
+                    if del_num > len(del_cos) or del_num <= 0:
+                        print(f"1~{len(del_cos)} 중에 골라주세요")
+                    else:
+                        del_cosmetic = del_cos[del_num - 1]
+                        yn = input(f"{del_cosmetic["name"]}을 삭제할까요?(y/n)")
+                        if yn == "y":
+                            del_cos.pop(del_num -1)
+                            storage.save_all(del_cos)
+                            print(f"{del_cosmetic["name"]}(이)가 삭제 되었습니다.")
+                            break
+                        else:
+                            print("메뉴로 돌아갑니다.")
+                            break
+                except ValueError:
+                    print("숫자를 입력하세요.")
+    elif answer == "4":
         print("안녕히 가세요🌼")
         break
     else:
-        print("다시 1,2,3 중에 골라주세요")
+        print("다시 1,2,3,4 중에 골라주세요")
