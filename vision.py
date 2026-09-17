@@ -5,7 +5,6 @@ from google import genai
 from google.genai import types
 
 load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 
 #v2 (제품명에 브랜드명과 중복해서 날아옴)
@@ -20,6 +19,7 @@ JSON 으로 보내줘. 형식은 다음과 같아.
 {"brand": "...", "name": "...", "pao_month": 12}
 """
 def read_photo(photo_path):
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     with open (photo_path , "rb")as f:
         reads = f.read()
         사진 = types.Part.from_bytes(data=reads, mime_type="image/jpeg")
