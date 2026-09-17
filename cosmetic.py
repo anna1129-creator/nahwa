@@ -2,6 +2,11 @@ from datetime import date,timedelta
 import date_utils
 
 class Cosmetic:
+
+    TILT_DAYS = 14
+    WILT_DAYS = 7
+    FALLEN_DAYS = 0
+
     def __init__ (self,brand,name,dating,pao_month):
         self.brand = brand
         self.name = name
@@ -17,6 +22,16 @@ class Cosmetic:
     @property
     def is_expired(self):
         return self.left <=0
+    @property
+    def flower(self):
+        if self.left > self.TILT_DAYS:
+            return "bloom"
+        elif self.left > self.WILT_DAYS:
+            return "tilt"
+        elif self.left > self.FALLEN_DAYS:
+            return "wilt"
+        else:
+            return "fallen"
 
     def to_dict(self):
         d = {}
