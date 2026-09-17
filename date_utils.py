@@ -2,7 +2,7 @@
 화장품 만료일을 계산하는 코드
 개봉일자와 pao의 합 구하기
 """
-from datetime import date
+from datetime import date,timedelta
 import calendar
 
 
@@ -11,6 +11,11 @@ def to_date(a):
     d = date(int(b[0]), int(b[1]), int(b[2]))
     return d
 
+def day_ago(day:int, base = None):
+    if base is None:#함수가 실행될 때 날짜로
+        base = date.today()
+    result = base - timedelta(days = day)
+    return result
 
 def add_month(a, pao):
     y = a.year

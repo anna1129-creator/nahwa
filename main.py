@@ -1,9 +1,10 @@
 import date_utils
 import storage
+from datetime import date, timedelta
 
 
 while True:
-    print("======🌼=======\n1. 화장품 등록\n2. 내 화장대 보기\n3.화장품 버리기\n 종료")
+    print("=============\n1. 화장품 등록\n2. 내 화장대 보기\n3.화장품 버리기\n4.종료")
     answer = input("1,2,3,4 중에 골라주세요:")
     if answer == "1":
         add_cos = {}
@@ -16,13 +17,30 @@ while True:
                     continue
                 break
         while True:
-            try:
-                add_cos["open"]=input("화장품을 개봉한 날이 언제인가요?\n개봉일 (예: 2026-09-01)")
-                date_utils.to_date(add_cos["open"])
-            except (ValueError, IndexError):
-                print("2026-10-01과 같은 형식으로 입력해주세요.")
-                continue
-            break
+            choice =input("개봉일을 골라주세요\n1.오늘 2.일주일 전 3.한 달 전 4.두 달 전 5.직접 입력")
+            if choice == "5":
+                try:
+                    add_cos["open"]=input("화장품을 개봉일을 적어주세요\n개봉일 (예: 2026-09-01)")
+                    date_utils.to_date(add_cos["open"])
+                    break
+                except (ValueError, IndexError):
+                    print("2026-10-01과 같은 형식으로 입력해주세요.")
+                    continue
+            elif choice == "1":
+                add_cos["open"] = str(date_utils.day_ago(0))
+                break
+            elif choice == "2":
+                add_cos["open"] = str(date_utils.day_ago(7))
+                break
+            elif choice == "3":
+                add_cos["open"] = str(date_utils.day_ago(30))
+                break
+            elif choice == "4":
+                add_cos["open"] = str(date_utils.day_ago(60))
+                break
+            else:
+                print("개봉일을 골라주세요.")
+            continue
         while True:
             try:
                 add_cos["pao_month"]=(int(input("사용기한을 입력하세요:\n개봉 후 사용기한(단위:개월, 예: 12)")))
@@ -75,7 +93,7 @@ while True:
                 except ValueError:
                     print("숫자를 입력하세요.")
     elif answer == "4":
-        print("안녕히 가세요🌼")
+        print("안녕히 가세요")
         break
     else:
         print("다시 1,2,3,4 중에 골라주세요")
