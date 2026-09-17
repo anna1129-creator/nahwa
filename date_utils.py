@@ -41,9 +41,9 @@ def expiry_list(cosmetic):
         item = {}
         open_day = to_date(c["open"])
         item["name"] = c["name"]
-        start = add_month(open_day, c["pao_month"])
-        item["expiry"] = start
-        exp = (start - date.today()).days
+        expi = add_month(open_day, c["pao_month"])
+        item["expiry"] = expi
+        exp = (expi - date.today()).days
         item["left"] = exp
         expiry.append(item)
     expiry = sorted(expiry, key=lambda x: x["left"])
