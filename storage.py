@@ -25,8 +25,10 @@ def load_all(path=data_path):
 
 def save_all(items, path=data_path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf_8") as f:
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf_8") as f:
         json.dump(items, f, ensure_ascii=False) #한글 안 깨지게
+    os.replace(tmp_path , path)#중간에 오류나 종료되어 파일 없어지는 것을 방지
 
 def add_item(item, path=data_path):
     reads = load_all(path)
