@@ -18,8 +18,16 @@ class Cosmetic:
     def is_expired(self):
         return self.left <=0
 
+    def to_dict(self):
+        d = {}
+        d["brand"] = self.brand
+        d["name"] = self.name
+        d["open"] = self.dating
+        d["pao_month"] = self.pao_month
+        return d
 
-
+def from_dict(d):
+    return Cosmetic(d["brand"],d["name"],d["open"],d["pao_month"])
 
 
 
@@ -33,3 +41,5 @@ if __name__ == "__main__":
     print(c.name,c.dating)
     print(c.expiry)
     print(c.left)
+    d = c.to_dict()
+    print(from_dict(d).to_dict() == d)  
