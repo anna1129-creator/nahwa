@@ -16,6 +16,9 @@ def load_all(path=data_path):
     try:
         with open(path, "r", encoding="utf_8") as f:
             reads = json.load(f)
+    except json.JSONDecodeError:
+        os.replace(path, path + ".broken")
+        reads = []
     except FileNotFoundError:
         reads = []
     return reads
