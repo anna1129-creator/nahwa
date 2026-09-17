@@ -1,6 +1,7 @@
 import date_utils
 import storage
 from datetime import date, timedelta
+from cosmetic import from_dict
 
 
 while True:
@@ -28,19 +29,22 @@ while True:
                     continue
             elif choice == "1":
                 add_cos["open"] = str(date_utils.day_ago(0))
+                print(f"개봉일: {add_cos["open"]}")
                 break
             elif choice == "2":
                 add_cos["open"] = str(date_utils.day_ago(7))
+                print(f"개봉일: {add_cos["open"]}")
                 break
             elif choice == "3":
                 add_cos["open"] = str(date_utils.day_ago(30))
+                print(f"개봉일: {add_cos["open"]}")
                 break
             elif choice == "4":
                 add_cos["open"] = str(date_utils.day_ago(60))
+                print(f"개봉일: {add_cos["open"]}")
                 break
             else:
-                print("개봉일을 골라주세요.")
-            continue
+                print("1~5 중에 골라주세요.")
         while True:
             try:
                 add_cos["pao_month"]=(int(input("사용기한을 입력하세요:\n개봉 후 사용기한(단위:개월, 예: 12)")))
@@ -60,12 +64,15 @@ while True:
         if not my_cos:
             print("아직 등록된 화장품이 없어요.")
         else:
-            my_cosmetic = date_utils.expiry_list(my_cos)
+            objs = []
+            for d in my_cos:                         
+                objs.append(from_dict(d))
+            my_cosmetic = sorted(objs, key=lambda x: x.left)
             for cos in my_cosmetic:
-                if cos["left"] <= 0:
-                    print(f"제품명:{cos["name"]} 사용기한:{cos["expiry"]} 기한만료")
+                if cos.is_expired:
+                    print(f"제품명:{cos.name} 사용기한:{cos.expiry} 기한만료")
                 else :
-                    print(f"제품명:{cos["name"]} 사용기한:{cos["expiry"]} {cos["left"]}일 남음")
+                    print(f"제품명:{cos.name} 사용기한:{cos.expiry} {cos.left}일 남음")
     elif answer == "3":
         while True:
             del_cos = storage.load_all()
