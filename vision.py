@@ -23,13 +23,17 @@ def read_photo(photo_path):
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     with open (photo_path , "rb")as f:
         reads = f.read()
-        사진 = types.Part.from_bytes(data=reads, mime_type="image/jpeg")
-    response = client.models.generate_content(
+    사진 = types.Part.from_bytes(data=reads, mime_type="image/jpeg")
+    try:
+        response = client.models.generate_content(
 
-              model = MODEL,
-              contents=[사진, 프롬프트],
-              config=types.GenerateContentConfig(response_mime_type="application/json"),
-          )
+        model = MODEL,
+        contents=[사진, 프롬프트],
+        config=types.GenerateContentConfig(response_mime_type="application/json"),
+    )
+    except Exception:
+        usage.add_usage(MODEL,0,0,"error")
+        raise
     ai_read = clean_result(response.text)
     if ai_read.get("pao_month") is None:
         result="unreadable"
@@ -38,6 +42,7 @@ def read_photo(photo_path):
     usage.add_usage(MODEL,response.usage_metadata.prompt_token_count,
                     response.usage_metadata.candidates_token_count,result)
     return ai_read
+    
 def clean_result(text):
     try:
         f = json.loads(text)
