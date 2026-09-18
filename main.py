@@ -5,7 +5,7 @@ from cosmetic import from_dict
 
 
 while True:
-    print("=============\n1. 화장품 등록\n2. 내 화장대 보기\n3.화장품 버리기\n4.종료")
+    print("=============\n1.화장품 등록\n2.내 화장대 보기\n3.화장품 버리기\n4.종료")
     answer = input("1,2,3,4 중에 골라주세요:")
     if answer == "1":
         add_cos = {}
