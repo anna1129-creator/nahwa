@@ -3,9 +3,10 @@ import json
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+import usage
 
 load_dotenv()
-
+MODEL="gemini-3.6-flash"
 
 #v2 (제품명에 브랜드명과 중복해서 날아옴)
 프롬프트="""
@@ -24,11 +25,18 @@ def read_photo(photo_path):
         reads = f.read()
         사진 = types.Part.from_bytes(data=reads, mime_type="image/jpeg")
     response = client.models.generate_content(
-              model="gemini-3.6-flash",
+
+              model = MODEL,
               contents=[사진, 프롬프트],
               config=types.GenerateContentConfig(response_mime_type="application/json"),
           )
     ai_read = clean_result(response.text)
+    if ai_read.get("pao_month") is None:
+        result="unreadable"
+    else:
+        result="success"
+    usage.add_usage(MODEL,response.usage_metadata.prompt_token_count,
+                    response.usage_metadata.candidates_token_count,result)
     return ai_read
 def clean_result(text):
     try:
@@ -59,4 +67,12 @@ if __name__ == "__main__":
     a = clean_result(비정상)
     print(a)
 
+   
+    결과 = read_photo("samples/test1.jpg") 
+    print("인식 결과:", 결과)
 
+    기록 = usage.load_usage()
+    print("기록 건수:", len(기록))
+    print("마지막 기록:", 기록[-1])
+    print("이번 달 비용:", usage.month_cost(), "원")
+    print("예산 초과:", usage.over_budget())
