@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 PRICE_IN = float(os.getenv("PRICE_INPUT_PER_1M_KRW",0))
 PRICE_OUT = float(os.getenv("PRICE_OUTPUT_PER_1M_KRW",0))
-
+BUDGET = float(os.getenv("MONTHLY_BUDGET_KRW", 0))
 USAGE_PATH = os.path.join(storage.base_dir, "data", "usage.json")
 def add_usage(model, input_tokens, output_tokens, result, path=USAGE_PATH):
     usage = {}
@@ -47,3 +47,9 @@ def month_cost(path=USAGE_PATH):
         if r["when"].startswith(month):
             picked.append(r)
     return total_cost(picked)
+
+def over_budget(path=USAGE_PATH, budget=BUDGET):
+    if budget <= 0:
+        return False 
+    else:
+        return month_cost(path) > budget
