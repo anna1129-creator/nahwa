@@ -45,6 +45,14 @@ def ask_pao():
             print("1 이상으로 입력해주세요.")
             continue
         return pao_m
+def ask_name():
+     while True:
+        naming = input("제품명을 입력하세요:")
+        naming = naming.strip()
+        if naming == "" :
+            print("제품명을 다시 확인해주세요")
+            continue
+        return naming
             
 while True:
     print("=============\n1.화장품 등록\n2.내 화장대 보기\n3.화장품 버리기\n4.종료")
@@ -55,19 +63,17 @@ while True:
         if answer2 == "y":
             photo_path = input("사진 경로:")
             ai_read = vision.read_photo(photo_path)
+            if ai_read["brand"] is None:
+                ai_read["brand"]=input("브랜드를 입력하세요:")
+            if ai_read["name"] is None:
+                ai_read["name"] = ask_name()
             if ai_read["pao_month"] is None:
                 ai_read["pao_month"] = ask_pao()
             add_cos = ai_read
             print(ai_read)
         elif answer2 == "n":
             add_cos["brand"]=input("브랜드를 입력하세요:")
-            while True:
-                    add_cos["name"]=input("제품명을 입력하세요:")
-                    add_cos["name"]=add_cos["name"].strip()
-                    if add_cos["name"] == "" :
-                        print("제품명을 다시 확인해주세요")
-                        continue
-                    break
+            add_cos["name"] = ask_name()
             add_cos["pao_month"] = ask_pao()
         else: 
             print("메뉴로 돌아갑니다.")
