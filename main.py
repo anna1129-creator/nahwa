@@ -180,8 +180,8 @@ while True:
                         del_cosmetic = del_cos[del_num - 1]
                         yn = input(f"{del_cosmetic["name"]}을 삭제할까요?(y/n)")
                         if yn == "y":
-                            reson = ask_reason()
-                            report.add_record(reson,
+                            reason = ask_reason()
+                            report.add_record(reason,
                                               date_utils.days_open(del_cosmetic["open"]),
                                                                    del_cosmetic["pao_month"],
                                                                    del_cosmetic["brand"],
