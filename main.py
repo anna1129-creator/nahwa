@@ -34,6 +34,18 @@ def ask_open():
             return opened
         else:
             print("1~5 중에 골라주세요.")
+def ask_pao():
+    while True:
+        try:
+            pao_m = (int(input("사용기한을 입력하세요:\n개봉 후 사용기한(단위:개월, 예: 12)")))
+        except ValueError :
+            print("숫자로 입력해주세요.")
+            continue
+        if pao_m <= 0:
+            print("1 이상으로 입력해주세요.")
+            continue
+        return pao_m
+            
 while True:
     print("=============\n1.화장품 등록\n2.내 화장대 보기\n3.화장품 버리기\n4.종료")
     answer = input("1,2,3,4 중에 골라주세요:")
@@ -43,6 +55,8 @@ while True:
         if answer2 == "y":
             photo_path = input("사진 경로:")
             ai_read = vision.read_photo(photo_path)
+            if ai_read["pao_month"] is None:
+                ai_read["pao_month"] = ask_pao()
             add_cos = ai_read
             print(ai_read)
         elif answer2 == "n":
@@ -54,16 +68,7 @@ while True:
                         print("제품명을 다시 확인해주세요")
                         continue
                     break
-            while True:
-                try:
-                    add_cos["pao_month"]=(int(input("사용기한을 입력하세요:\n개봉 후 사용기한(단위:개월, 예: 12)")))
-                except ValueError :
-                    print("숫자로 입력해주세요.")
-                    continue
-                if add_cos["pao_month"] <= 0:
-                    print("1 이상으로 입력해주세요.")
-                    continue
-                break
+            add_cos["pao_month"] = ask_pao()
         else: 
             print("메뉴로 돌아갑니다.")
             continue
