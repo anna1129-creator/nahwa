@@ -5,6 +5,21 @@ from cosmetic import from_dict
 import vision
 import usage
 
+def ask_reason():
+    while True:
+        choice = input("왜 버리시나요?\n1.다 썼어요\n2.기한이 지났어요\n3.안 맞아요\n4.잘못 등록했어요\n 0.대답 안 함")
+        if choice == "0":
+            return "no_answer"
+        if choice == "1":
+            return "used_up"
+        if choice == "2":
+            return "expired"
+        if choice == "3":
+            return "not_suitable"
+        if choice == "4":
+            return "mistake"
+        else :
+            print("0~4 중에 골라주세요.")
 def ask_open():
     while True:
         choice =input("개봉일을 골라주세요\n1.오늘 2.일주일 전 3.한 달 전 4.두 달 전 5.직접 입력 0.취소")
