@@ -62,7 +62,15 @@ while True:
         answer2 = input ("사진으로 등록하시겠습니까?(y/n)")
         if answer2 == "y":
             photo_path = input("사진 경로:")
-            ai_read = vision.read_photo(photo_path)
+            try:
+                ai_read = vision.read_photo(photo_path)
+            except Exception as e:
+                print("사진 인식에 실패했어요:", e)
+                yn = input("직접 입력할까요?(y/n)")
+                if yn != "y":
+                    continue
+                else:
+                    ai_read = {"brand": None, "name": None, "pao_month": None}
             if ai_read["brand"] is None:
                 ai_read["brand"]=input("브랜드를 입력하세요:")
             if ai_read["name"] is None:
