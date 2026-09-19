@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from cosmetic import from_dict
 import vision
 import usage
+import report
 
 def ask_reason():
     while True:
@@ -179,6 +180,12 @@ while True:
                         del_cosmetic = del_cos[del_num - 1]
                         yn = input(f"{del_cosmetic["name"]}을 삭제할까요?(y/n)")
                         if yn == "y":
+                            reson = ask_reason()
+                            report.add_record(reson,
+                                              date_utils.days_open(del_cosmetic["open"]),
+                                                                   del_cosmetic["pao_month"],
+                                                                   del_cosmetic["brand"],
+                                                                   del_cosmetic["name"])
                             del_cos.pop(del_num -1)
                             storage.save_all(del_cos)
                             print(f"{del_cosmetic["name"]}(이)가 삭제 되었습니다.")

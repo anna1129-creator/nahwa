@@ -48,3 +48,8 @@ def expiry_list(cosmetic):
         expiry.append(item)
     expiry = sorted(expiry, key=lambda x: x["left"])
     return expiry
+
+def days_open(open_day):
+    opened = to_date(open_day)
+    openD = (date.today()-opened).days
+    return openD
