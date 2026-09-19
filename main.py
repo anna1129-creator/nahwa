@@ -2,6 +2,7 @@ import date_utils
 import storage
 from datetime import date, timedelta
 from cosmetic import from_dict
+import vision
 
 def ask_open():
     while True:
@@ -38,25 +39,35 @@ while True:
     answer = input("1,2,3,4 중에 골라주세요:")
     if answer == "1":
         add_cos = {}
-        add_cos["brand"]=input("브랜드를 입력하세요:")
-        while True:
-                add_cos["name"]=input("제품명을 입력하세요:")
-                add_cos["name"]=add_cos["name"].strip()
-                if add_cos["name"] == "" :
-                    print("제품명을 다시 확인해주세요")
+        answer2 = input ("사진으로 등록하시겠습니까?(y/n)")
+        if answer2 == "y":
+            photo_path = input("사진 경로:")
+            ai_read = vision.read_photo(photo_path)
+            add_cos = ai_read
+            print(ai_read)
+        elif answer2 == "n":
+            add_cos["brand"]=input("브랜드를 입력하세요:")
+            while True:
+                    add_cos["name"]=input("제품명을 입력하세요:")
+                    add_cos["name"]=add_cos["name"].strip()
+                    if add_cos["name"] == "" :
+                        print("제품명을 다시 확인해주세요")
+                        continue
+                    break
+            while True:
+                try:
+                    add_cos["pao_month"]=(int(input("사용기한을 입력하세요:\n개봉 후 사용기한(단위:개월, 예: 12)")))
+                except ValueError :
+                    print("숫자로 입력해주세요.")
+                    continue
+                if add_cos["pao_month"] <= 0:
+                    print("1 이상으로 입력해주세요.")
                     continue
                 break
+        else: 
+            print("메뉴로 돌아갑니다.")
+            continue
         add_cos["open"]=ask_open()
-        while True:
-            try:
-                add_cos["pao_month"]=(int(input("사용기한을 입력하세요:\n개봉 후 사용기한(단위:개월, 예: 12)")))
-            except ValueError :
-                print("숫자로 입력해주세요.")
-                continue
-            if add_cos["pao_month"] <= 0:
-                print("1 이상으로 입력해주세요.")
-                continue
-            break
         storage.add_item(add_cos)
         cal_pao = date_utils.to_date(add_cos["open"])
         cal_pao = date_utils.add_month(cal_pao,add_cos["pao_month"])
