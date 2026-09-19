@@ -39,25 +39,39 @@ def ask_open():
             print("1~5 중에 골라주세요.")
 def ask_pao():
     while True:
-        try:
-            pao_m = (int(input("사용기한을 입력하세요(취소:-1):\n개봉 후 사용기한(단위:개월, 예: 12)")))
-        except ValueError :
-            print("숫자로 입력해주세요.")
-            continue
-        if pao_m == -1:
+        raw = input("사용기한(개월, 예:12) 0.취소 b.뒤로 :")
+        if raw == "0":
             return "CANCEL"
+        if raw == "b":
+            return "BACK"
+        try:
+            pao_m = int(raw)
+        except ValueError :
+            print("숫자로 입력해주세요:")
+            continue
         if pao_m <= 0:
             print("1 이상으로 입력해주세요.")
             continue
         return pao_m
 def ask_name():
      while True:
-        naming = input("제품명을 입력하세요:")
+        naming = input("제품명을 입력하세요 0.취소 b.뒤로:")
         naming = naming.strip()
+        if naming == "0":
+            return "CANCEL"
+        if naming == "b":
+            return "BACK"
         if naming == "" :
             print("제품명을 다시 확인해주세요")
             continue
         return naming
+def ask_brand():
+    brand = input("브랜드를 입력하세요 0.취소 b.뒤로")
+    if brand == "0":
+        return "CANCEL"
+    if brand == "b":
+        return "BACK"
+    return brand
             
 while True:
     print("=============\n1.화장품 등록\n2.내 화장대 보기\n3.화장품 버리기\n4.종료")
@@ -93,18 +107,28 @@ while True:
             steps.append("pao_month")
         steps.append("open")
         i = 0
+        cancel = False
         while i <len(steps):
             key = steps[i]
             if key == "brand":
-                ans = input("브랜드를 입력하세요")
+                ans = ask_brand()
             elif key == "name":
                 ans = ask_name()
             elif key == "pao_month":
                 ans = ask_pao()
             else:
                 ans = ask_open()
+            if ans == "CANCEL":
+                cancel = True
+                break
+            if ans == "BACK":
+                if i > 0:
+                    i = i - 1
+                continue
             add_cos[key] = ans
             i = i+1
+        if cancel:
+            continue
         storage.add_item(add_cos)
         cal_pao = date_utils.to_date(add_cos["open"])
         cal_pao = date_utils.add_month(cal_pao,add_cos["pao_month"])
