@@ -7,7 +7,9 @@ import usage
 
 def ask_open():
     while True:
-        choice =input("개봉일을 골라주세요\n1.오늘 2.일주일 전 3.한 달 전 4.두 달 전 5.직접 입력")
+        choice =input("개봉일을 골라주세요\n1.오늘 2.일주일 전 3.한 달 전 4.두 달 전 5.직접 입력 0.취소")
+        if choice == "0":
+            return "CANCEL"
         if choice == "5":
             try:
                 opened =input("화장품을 개봉일을 적어주세요\n개봉일 (예: 2026-09-01)")
@@ -38,10 +40,12 @@ def ask_open():
 def ask_pao():
     while True:
         try:
-            pao_m = (int(input("사용기한을 입력하세요:\n개봉 후 사용기한(단위:개월, 예: 12)")))
+            pao_m = (int(input("사용기한을 입력하세요(취소:-1):\n개봉 후 사용기한(단위:개월, 예: 12)")))
         except ValueError :
             print("숫자로 입력해주세요.")
             continue
+        if pao_m == -1:
+            return "CANCEL"
         if pao_m <= 0:
             print("1 이상으로 입력해주세요.")
             continue
@@ -80,18 +84,28 @@ while True:
                 ai_read["brand"]=input("브랜드를 입력하세요:")
             if ai_read["name"] is None:
                 ai_read["name"] = ask_name()
+                if ai_read["name"] == "CANCEL":
+                    continue
             if ai_read["pao_month"] is None:
                 ai_read["pao_month"] = ask_pao()
+                if ai_read["pao_month"] == "CANCEL":
+                    continue
             add_cos = ai_read
             print(ai_read)
         elif answer2 == "n":
             add_cos["brand"]=input("브랜드를 입력하세요:")
             add_cos["name"] = ask_name()
+            if add_cos["name"] == "CANCEL":
+                continue
             add_cos["pao_month"] = ask_pao()
+            if add_cos["pao_month"] == "CANCEL":
+                continue
         else: 
             print("메뉴로 돌아갑니다.")
             continue
         add_cos["open"]=ask_open()
+        if add_cos["open"] == "CANCEL":
+            continue
         storage.add_item(add_cos)
         cal_pao = date_utils.to_date(add_cos["open"])
         cal_pao = date_utils.add_month(cal_pao,add_cos["pao_month"])
