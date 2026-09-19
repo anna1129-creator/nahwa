@@ -68,44 +68,43 @@ while True:
         if answer2 == "y":
             if usage.over_budget():
                 print("이번 달 사진 인식 예산을 다 썼어요. 직접 입력으로 등록합니다.")
-                ai_read = {"brand": None, "name": None, "pao_month": None}
+                add_cos = {"brand": None, "name": None, "pao_month": None}
             else:
                 photo_path = input("사진 경로:")
                 try:
-                    ai_read = vision.read_photo(photo_path)
+                    add_cos = vision.read_photo(photo_path)
                 except Exception as e:
                     print("사진 인식에 실패했어요:", e)
                     yn = input("직접 입력할까요?(y/n)")
                     if yn != "y":
                         continue
                     else:
-                        ai_read = {"brand": None, "name": None, "pao_month": None}
-            if ai_read["brand"] is None:
-                ai_read["brand"]=input("브랜드를 입력하세요:")
-            if ai_read["name"] is None:
-                ai_read["name"] = ask_name()
-                if ai_read["name"] == "CANCEL":
-                    continue
-            if ai_read["pao_month"] is None:
-                ai_read["pao_month"] = ask_pao()
-                if ai_read["pao_month"] == "CANCEL":
-                    continue
-            add_cos = ai_read
-            print(ai_read)
+                        add_cos = {"brand": None, "name": None, "pao_month": None}
         elif answer2 == "n":
-            add_cos["brand"]=input("브랜드를 입력하세요:")
-            add_cos["name"] = ask_name()
-            if add_cos["name"] == "CANCEL":
-                continue
-            add_cos["pao_month"] = ask_pao()
-            if add_cos["pao_month"] == "CANCEL":
-                continue
-        else: 
-            print("메뉴로 돌아갑니다.")
+            add_cos = {"brand": None, "name": None, "pao_month": None}
+        else:
             continue
-        add_cos["open"]=ask_open()
-        if add_cos["open"] == "CANCEL":
-            continue
+        steps = []
+        if add_cos["brand"] is None:
+            steps.append("brand")
+        if add_cos["name"] is None:
+            steps.append("name")
+        if add_cos["pao_month"] is None:
+            steps.append("pao_month")
+        steps.append("open")
+        i = 0
+        while i <len(steps):
+            key = steps[i]
+            if key == "brand":
+                ans = input("브랜드를 입력하세요")
+            elif key == "name":
+                ans = ask_name()
+            elif key == "pao_month":
+                ans = ask_pao()
+            else:
+                ans = ask_open()
+            add_cos[key] = ans
+            i = i+1
         storage.add_item(add_cos)
         cal_pao = date_utils.to_date(add_cos["open"])
         cal_pao = date_utils.add_month(cal_pao,add_cos["pao_month"])
