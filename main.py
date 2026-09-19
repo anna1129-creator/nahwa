@@ -3,6 +3,36 @@ import storage
 from datetime import date, timedelta
 from cosmetic import from_dict
 
+def ask_open():
+    while True:
+        choice =input("개봉일을 골라주세요\n1.오늘 2.일주일 전 3.한 달 전 4.두 달 전 5.직접 입력")
+        if choice == "5":
+            try:
+                opened =input("화장품을 개봉일을 적어주세요\n개봉일 (예: 2026-09-01)")
+                date_utils.to_date(opened)
+                print(f"개봉일은 {opened}입니다.")
+                return opened
+            except (ValueError, IndexError):
+                print("2026-10-01과 같은 형식으로 입력해주세요.")
+                continue
+        elif choice == "1":
+            opened = str(date_utils.day_ago(0))
+            print(f"개봉일: {opened}")
+            return opened 
+        elif choice == "2":
+            opened = str(date_utils.day_ago(7))
+            print(f"개봉일: {opened}")
+            return opened
+        elif choice == "3":
+            opened = str(date_utils.day_ago(30))
+            print(f"개봉일: {opened}")
+            return opened
+        elif choice == "4":
+            opened = str(date_utils.day_ago(60))
+            print(f"개봉일: {opened}")
+            return opened
+        else:
+            print("1~5 중에 골라주세요.")
 while True:
     print("=============\n1.화장품 등록\n2.내 화장대 보기\n3.화장품 버리기\n4.종료")
     answer = input("1,2,3,4 중에 골라주세요:")
@@ -16,34 +46,7 @@ while True:
                     print("제품명을 다시 확인해주세요")
                     continue
                 break
-        while True:
-            choice =input("개봉일을 골라주세요\n1.오늘 2.일주일 전 3.한 달 전 4.두 달 전 5.직접 입력")
-            if choice == "5":
-                try:
-                    add_cos["open"]=input("화장품을 개봉일을 적어주세요\n개봉일 (예: 2026-09-01)")
-                    date_utils.to_date(add_cos["open"])
-                    break
-                except (ValueError, IndexError):
-                    print("2026-10-01과 같은 형식으로 입력해주세요.")
-                    continue
-            elif choice == "1":
-                add_cos["open"] = str(date_utils.day_ago(0))
-                print(f"개봉일: {add_cos["open"]}")
-                break
-            elif choice == "2":
-                add_cos["open"] = str(date_utils.day_ago(7))
-                print(f"개봉일: {add_cos["open"]}")
-                break
-            elif choice == "3":
-                add_cos["open"] = str(date_utils.day_ago(30))
-                print(f"개봉일: {add_cos["open"]}")
-                break
-            elif choice == "4":
-                add_cos["open"] = str(date_utils.day_ago(60))
-                print(f"개봉일: {add_cos["open"]}")
-                break
-            else:
-                print("1~5 중에 골라주세요.")
+        add_cos["open"]=ask_open()
         while True:
             try:
                 add_cos["pao_month"]=(int(input("사용기한을 입력하세요:\n개봉 후 사용기한(단위:개월, 예: 12)")))
