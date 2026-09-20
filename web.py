@@ -6,7 +6,12 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "나화에 오신 것을 환영합니다"
+    return """
+    <link rel = "stylesheet" href="/static/style.css">
+    <h1>나화</h1>
+    <a href = "/list"> 내 화장대</a>
+    <a href = "/add"> 화장품 등록</a>
+"""
 @app.route("/list")
 def cos_list():
     items = storage.load_all()
@@ -17,6 +22,7 @@ def cos_list():
     html = """
     <link rel = "stylesheet" href="/static/style.css">
     <h1>내 화장대</h1>
+    <a href="/add"> + 화장품 등록 </a>
     <table>
 """
     html += f"<tr><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th></tr>"
@@ -41,6 +47,8 @@ def add_form():
         return redirect("/list")
     return """
     <link rel="stylesheet" href="/static/style.css">
+    <a href = "/list"> 내 화장대</a>
+    <h1>화장품 등록</h1>
     <form method = "post" action = "/add">
         <label>브랜드 <input name="brand"></label><br>
         <label>제품명 <input name="name"></label><br>
