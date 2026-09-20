@@ -15,24 +15,10 @@ def cos_list():
         objs.append(from_dict(c))
     objs = sorted(objs, key= lambda x:x.left)
     html = """
-    <style>
-        :root {
-        --butter: #FFEDA8;
-        --butter-light: #FFF7DC;
-        --butter-deep: #E0C05A;
-        --ink: #3A3226;
-        }
-        body { background: var(--butter-light); color: var(--ink); font-family: sans-serif; }
-        table { border-collapse: collapse;}
-        th { background: var(--butter);}
-        th, td{border: 1px solid var(--butter-deep); padding: 8px 12px;}
-
-        td:nth-child(3), td:nth_child(4) {text-align: center;}
-        td:nth-child(5) {text-align: right;}
-    </style>
-      <h1>내 화장대</h1>
-      <table>
-      """
+    <link rel = "stylesheet" href="/static/style.css">
+    <h1>내 화장대</h1>
+    <table>
+"""
     html += f"<tr><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th></tr>"
     for cos in objs:
         if cos.is_expired:
@@ -54,6 +40,7 @@ def add_form():
         storage.add_item(item)
         return redirect("/list")
     return """
+    <link rel="stylesheet" href="/static/style.css">
     <form method = "post" action = "/add">
         <label>브랜드 <input name="brand"></label><br>
         <label>제품명 <input name="name"></label><br>

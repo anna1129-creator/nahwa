@@ -1,0 +1,15 @@
+
+        :root {
+        --butter: #FFEDA8;
+        --butter-light: #FFF7DC;
+        --butter-deep: #E0C05A;
+        --ink: #3A3226;
+        }
+        body { background: var(--butter-light); color: var(--ink); font-family: sans-serif; }
+        table { border-collapse: collapse;}
+        th { background: var(--butter);}
+        th, td{border: 1px solid var(--butter-deep); padding: 8px 12px;}
+
+        td:nth-child(3), td:nth_child(4) {text-align: center;}
+        td:nth-child(5) {text-align: right;}
+ 
