@@ -12,7 +12,7 @@ def home():
     <a href = "/list"> 내 화장대</a>
     <a href = "/add"> 화장품 등록</a>
 """
-@app.route("/delete/<int:i>", methods=["GET","POST"])
+@app.route("/list")
 def cos_list():
     items = storage.load_all()
     rows = []
@@ -25,13 +25,13 @@ def cos_list():
     <a href="/add"> + 화장품 등록 </a>
     <table>
 """
-    html += f"<tr><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th></tr>"
+    html += f"<tr><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th></tr>"
     for i, cos in rows:
         if cos.is_expired:
             left_text = f"{abs(cos.left)}일 지남"
         else:
             left_text = f"{cos.left}일 남음"
-        html+= f"<tr><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.expiry}</td><td>{left_text}</td><td><a href='/delete/{i}'>삭제</a></td></tr><th></th>"
+        html+= f"<tr><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.expiry}</td><td>{left_text}</td><td><a href='/delete/{i}'>삭제</a></td></tr>"
     html += "</table>"
     return html
 
