@@ -7,11 +7,12 @@ class Cosmetic:
     WILT_DAYS = 7
     FALLEN_DAYS = 0
 
-    def __init__ (self,brand,name,dating,pao_month):
+    def __init__ (self,brand,name,dating,pao_month,id=None):
         self.brand = brand
         self.name = name
         self.dating = dating
         self.pao_month = pao_month
+        self.id = id
     @property
     def expiry(self):
         open_day = date_utils.to_date(self.dating)
@@ -39,12 +40,13 @@ class Cosmetic:
         d["name"] = self.name
         d["open"] = self.dating
         d["pao_month"] = self.pao_month
+        d["id"] = self.id
         return d
 
     def __repr__(self):
-        return f"Cosmetic({self.brand},{self.name},{self.dating},{self.pao_month})"
+        return f"Cosmetic({self.brand},{self.name},{self.dating},{self.pao_month},{self.id})"
 def from_dict(d):
-    return Cosmetic(d["brand"],d["name"],d["open"],d["pao_month"])
+    return Cosmetic(d["brand"],d["name"],d["open"],d["pao_month"],d.get("id"))
 
 
 if __name__ == "__main__":

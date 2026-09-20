@@ -17,10 +17,10 @@ def home():
 @app.route("/list")
 def cos_list():
     items = storage.load_all()
-    rows = []
-    for i,c in enumerate(items):
-        rows.append((i,from_dict(c)))
-    rows = sorted(rows, key= lambda x:x[1].left)
+    objs = []
+    for c in items:
+        objs.append(from_dict(c))
+    objs = sorted(objs, key= lambda x:x.left)
     html = """
     <link rel = "stylesheet" href="/static/style.css">
     <h1>내 화장대</h1>
@@ -28,12 +28,12 @@ def cos_list():
     <table>
 """
     html += f"<tr><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th></tr>"
-    for i, cos in rows:
+    for cos in objs:
         if cos.is_expired:
             left_text = f"{abs(cos.left)}일 지남"
         else:
             left_text = f"{cos.left}일 남음"
-        html+= f"<tr><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.expiry}</td><td>{left_text}</td><td><a href='/delete/{i}'>삭제</a></td></tr>"
+        html+= f"<tr><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.expiry}</td><td>{left_text}</td><td><a href='/delete/{cos.id}'>삭제</a></td></tr>"
     html += "</table>"
     return html
 
@@ -45,6 +45,7 @@ def add_form():
         item["name"] = request.form["name"]
         item["open"] = request.form["open"]
         item["pao_month"] = int(request.form["pao_month"])
+        item["id"] = storage.next_id(storage.load_all())
         storage.add_item(item)
         return redirect("/list")
     return """
@@ -60,10 +61,15 @@ def add_form():
     </form>
 """
 
-@app.route("/delete/<int:i>", methods=["GET", "POST"])
-def delete(i):
+@app.route("/delete/<int:cid>", methods=["GET", "POST"])
+def delete(cid):
     items = storage.load_all()
-    cos = items[i]
+    cos = None
+    for c in items:
+        if c["id"] == cid:
+            cos = c
+    if cos is None:
+        return "없는 화장품이에요. <a href='/list'>목록으로</a>"
     if request.method == "POST":
         report.add_record(
             request.form["reason"],
@@ -71,7 +77,7 @@ def delete(i):
             cos["pao_month"],
             cos["brand"],
             cos["name"])
-        items.pop(i)
+        items.remove(cos)
         storage.save_all(items)
         return redirect("/list")
     return f"""

@@ -34,3 +34,12 @@ def add_item(item, path=data_path):
     reads = load_all(path)
     reads.append(item)
     save_all(reads, path)
+
+def next_id(items):
+    if not items:
+        return 1
+    biggest = 0
+    for c in items:
+        if c["id"]>biggest:
+            biggest = c["id"]
+    return biggest + 1
