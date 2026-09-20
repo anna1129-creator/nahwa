@@ -1,6 +1,8 @@
 from flask import Flask, request, redirect
 import storage
 from cosmetic import from_dict
+import report
+import date_utils
 
 app = Flask(__name__)
 
@@ -57,5 +59,32 @@ def add_form():
         <button type="submit">저장</button>
     </form>
 """
+
+@app.route("/delete/<int:i>", methods=["GET", "POST"])
+def delete(i):
+    items = storage.load_all()
+    cos = items[i]
+    if request.method == "POST":
+        report.add_record(
+            request.form["reason"],
+            date_utils.days_open(cos["open"]),
+            cos["pao_month"],
+            cos["brand"],
+            cos["name"])
+        items.pop(i)
+        storage.save_all(items)
+        return redirect("/list")
+    return f"""
+    <link rel="stylesheet" href="/static/style.css">
+    <h1>{cos['name']}을 버릴까요?</h1>
+    <form method="post">
+      <button name="reason" value="used_up">다 썼어요</button>
+      <button name="reason" value="expired">기한이 지나서</button>
+      <button name="reason" value="not_suitable">안 맞아서</button>
+      <button name="reason" value="mistake">잘못 등록했어요</button>
+    </form>
+    <a href="/list">취소</a>
+    """
+
 
 app.run(debug=True)
