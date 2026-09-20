@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request, redirect
 import storage
 from cosmetic import from_dict
 
@@ -42,4 +42,25 @@ def cos_list():
         html+= f"<tr><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.expiry}</td><td>{left_text}</td></tr>"
     html += "</table>"
     return html
+
+@app.route("/add", methods=["GET", "POST"])
+def add_form():
+    if request.method == "POST":
+        item = {}
+        item["brand"]= request.form["brand"]
+        item["name"] = request.form["name"]
+        item["open"] = request.form["open"]
+        item["pao_month"] = int(request.form["pao_month"])
+        storage.add_item(item)
+        return redirect("/list")
+    return """
+    <form method = "post" action = "/add">
+        <label>브랜드 <input name="brand"></label><br>
+        <label>제품명 <input name="name"></label><br>
+        <label>개봉일 <input name="open" type="date"></label><br>
+        <label>사용기한 <input name="pao_month" type="number"> 개월</label>
+        <button type="submit">저장</button>
+    </form>
+"""
+
 app.run(debug=True)
