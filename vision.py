@@ -4,6 +4,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 import usage
+from PIL import Image
+import io
 
 load_dotenv()
 MODEL=os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
@@ -19,7 +21,7 @@ MODEL=os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 JSON 으로 보내줘. 형식은 다음과 같아.
 {"brand": "...", "name": "...", "pao_month": 12}
 """
-def read_photo(image_bytes):
+def ask_ai(image_bytes):
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     사진 = types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg")
     try:
@@ -40,7 +42,14 @@ def read_photo(image_bytes):
     usage.add_usage(MODEL,response.usage_metadata.prompt_token_count,
                     response.usage_metadata.candidates_token_count,result)
     return ai_read
-    
+
+def read_photo(image_bytes):
+    small = shrink(image_bytes)
+    ai = ask_ai(small)
+    if ai.get("pao_month")is None and len(small) < len(image_bytes):
+        ai = ask_ai(image_bytes)
+    return ai
+
 def clean_result(text):
     try:
         f = json.loads(text)
@@ -60,6 +69,16 @@ def clean_result(text):
     except json.JSONDecodeError:
         f = {'brand': None, 'name': None, 'pao_month': None}
         return f
+
+def shrink(image_bytes, max_side=1024):
+    img = Image.open(io.BytesIO(image_bytes))
+    img.thumbnail((max_side, max_side))
+    out = io.BytesIO()
+    img.save(out, format="JPEG", quality=85)
+    result = out.getvalue()
+    if len(result) >= len(image_bytes):
+        return image_bytes
+    return result
 
 if __name__ == "__main__":
     # ai_read = read_photo("samples/test.jpg")
