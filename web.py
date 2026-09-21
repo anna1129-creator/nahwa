@@ -8,14 +8,14 @@ import vision
 
 app = Flask(__name__)
 FLOWER = {"bloom": "🌸", "tilt": "🌼", "wilt": "🥀", "fallen": "🍂"}
-def form_html(item=None):
+def form_html(item=None, action="/add", title="화장품 등록"):
     if item is None:
         item = {"brand": "", "name": "", "open": "", "pao_month": ""}
     return f"""
     <link rel="stylesheet" href="/static/style.css">
     <a href="/list">내 화장대</a>
-    <h1>화장품 등록</h1>
-    <form method="post" action="/add">
+    <h1>{title}</h1>
+    <form method="post" action="{action}">
         <label>브랜드 <input name="brand" value="{item.get('brand') or ''}" required></label><br>
         <label>제품명 <input name="name" value="{item.get('name') or ''}" required></label><br>
         <label>개봉일 <input name="open" type="date" value="{item.get('open') or ''}" required></label><br>
@@ -45,13 +45,13 @@ def cos_list():
     <a href="/photo"> 화장품 등록 </a>
     <table>
 """
-    html += "<tr><th></th><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th></tr>"
+    html += "<tr><th></th><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th><th></th></tr>"
     for cos in objs:
         if cos.is_expired:
             left_text = f"{abs(cos.left)}일 지남"
         else:
             left_text = f"{cos.left}일 남음"
-        html+= f"<tr><td>{FLOWER[cos.flower]}</td><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.expiry}</td><td>{left_text}</td><td><a href='/delete/{cos.id}'>삭제</a></td></tr>"
+        html+= f"<tr><td>{FLOWER[cos.flower]}</td><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.expiry}</td><td>{left_text}</td><td><a href='/edit/{cos.id}'>수정</a></td><td><a href='/delete/{cos.id}'>삭제</a></td></tr>"
     html += "</table>"
     return html
 
@@ -128,5 +128,24 @@ def photo_form():
     <a href="/add">사진 없이 직접 입력할게요</a>
     <a href="/list">취소</a>
     """
-
+@app.route("/edit/<int:cid>", methods=["GET","POST"])
+def edit(cid):
+    items = storage.load_all()
+    cos = None
+    for c in items:
+        if c["id"] == cid:
+            cos=c
+    if cos is None:
+        return "없는 화장품이에요. <a href='/list'>목록으로</a>"
+    if request.method == "POST":
+        cos["brand"] = request.form["brand"]
+        cos["name"] = request.form["name"]
+        cos["open"] = request.form["open"]
+        try:
+            cos["pao_month"] = int(request.form["pao_month"])
+        except ValueError:
+            return "사용기한은 숫자로 입력해주세요. <a href='/list'>목록으로</a>"
+        storage.save_all(items)
+        return redirect("/list")
+    return form_html(cos, f"/edit/{cid}", "화장품 수정")
 app.run(debug=True)
