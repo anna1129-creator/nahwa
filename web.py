@@ -29,6 +29,7 @@ def home():
     return """
     <link rel = "stylesheet" href="/static/style.css">
     <h1>나화</h1>
+    <a href = "/photo"> 사진으로 등록</a>
     <a href = "/list"> 내 화장대</a>
     <a href = "/add"> 화장품 등록</a>
 """
@@ -42,10 +43,11 @@ def cos_list():
     html = """
     <link rel = "stylesheet" href="/static/style.css">
     <h1>내 화장대</h1>
+    <a href="/photo"> 사진으로 등록 </a>
     <a href="/add"> + 화장품 등록 </a>
     <table>
 """
-    html += f"<tr><th></th><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th></tr>"
+    html += "<tr><th></th><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th></tr>"
     for cos in objs:
         if cos.is_expired:
             left_text = f"{abs(cos.left)}일 지남"
@@ -62,7 +64,7 @@ def add_form():
         item["brand"]= request.form["brand"]
         item["name"] = request.form["name"]
         item["open"] = request.form["open"]
-        
+
         try:
             item["pao_month"] = int(request.form["pao_month"])
         except ValueError:
