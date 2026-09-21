@@ -111,7 +111,9 @@ def photo_form():
     return """
     <link rel="stylesheet" href="/static/style.css">
     <h1>사진으로 등록</h1>
-    <form method="post" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data"
+        onsubmit="this.querySelector('button').disabled =true;
+                  this.querySelector('button').textContent = '인식 중...';">
       <input type="file" name="photo" accept="image/*">
       <button type="submit">인식하기</button>
     </form>
