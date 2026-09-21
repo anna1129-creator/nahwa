@@ -6,7 +6,7 @@ from google.genai import types
 import usage
 
 load_dotenv()
-MODEL="gemini-3.6-flash"
+MODEL=os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 
 #v2 (제품명에 브랜드명과 중복해서 날아옴)
 프롬프트="""
