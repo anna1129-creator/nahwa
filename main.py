@@ -102,7 +102,8 @@ while True:
             else:
                 photo_path = input("사진 경로:")
                 try:
-                    add_cos = vision.read_photo(photo_path)
+                    with open(photo_path, "rb") as f:
+                        add_cos = vision.read_photo(f.read())
                 except Exception as e:
                     print("사진 인식에 실패했어요:", e)
                     yn = input("직접 입력할까요?(y/n)")

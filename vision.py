@@ -19,11 +19,9 @@ MODEL="gemini-3.6-flash"
 JSON 으로 보내줘. 형식은 다음과 같아.
 {"brand": "...", "name": "...", "pao_month": 12}
 """
-def read_photo(photo_path):
+def read_photo(image_bytes):
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    with open (photo_path , "rb")as f:
-        reads = f.read()
-    사진 = types.Part.from_bytes(data=reads, mime_type="image/jpeg")
+    사진 = types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg")
     try:
         response = client.models.generate_content(
 
@@ -73,9 +71,9 @@ if __name__ == "__main__":
     print(a)
 
    
-    결과 = read_photo("samples/test1.jpg") 
-    print("인식 결과:", 결과)
-
+   
+    with open("samples/test1.jpg", "rb")as f:
+        결과 = read_photo(f.read())  
     기록 = usage.load_usage()
     print("기록 건수:", len(기록))
     print("마지막 기록:", 기록[-1])
