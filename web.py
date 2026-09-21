@@ -29,9 +29,8 @@ def home():
     return """
     <link rel = "stylesheet" href="/static/style.css">
     <h1>나화</h1>
-    <a href = "/photo"> 사진으로 등록</a>
+    <a href = "/photo"> 화장품 등록</a>
     <a href = "/list"> 내 화장대</a>
-    <a href = "/add"> 화장품 등록</a>
 """
 @app.route("/list")
 def cos_list():
@@ -43,8 +42,7 @@ def cos_list():
     html = """
     <link rel = "stylesheet" href="/static/style.css">
     <h1>내 화장대</h1>
-    <a href="/photo"> 사진으로 등록 </a>
-    <a href="/add"> + 화장품 등록 </a>
+    <a href="/photo"> 화장품 등록 </a>
     <table>
 """
     html += "<tr><th></th><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th></tr>"
@@ -127,6 +125,7 @@ def photo_form():
       <input type="file" name="photo" accept="image/*">
       <button type="submit">인식하기</button>
     </form>
+    <a href="/add">사진 없이 직접 입력할게요</a>
     <a href="/list">취소</a>
     """
 
