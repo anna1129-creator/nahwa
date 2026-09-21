@@ -3,8 +3,25 @@ import storage
 from cosmetic import from_dict
 import report
 import date_utils
+import usage
+import vision
 
 app = Flask(__name__)
+def form_html(item=None):
+    if item is None:
+        item = {"brand": "", "name": "", "open": "", "pao_month": ""}
+    return f"""
+    <link rel="stylesheet" href="/static/style.css">
+    <a href="/list">내 화장대</a>
+    <h1>화장품 등록</h1>
+    <form method="post" action="/add">
+        <label>브랜드 <input name="brand" value="{item.get('brand') or ''}"></label><br>
+        <label>제품명 <input name="name" value="{item.get('name') or ''}"></label><br>
+        <label>개봉일 <input name="open" type="date" value="{item.get('open') or ''}"></label><br>
+        <label>사용기한 <input name="pao_month" type="number" value="{item.get('pao_month') or ''}"> 개월</label>
+        <button type="submit">저장</button>
+    </form>
+"""
 
 @app.route("/")
 def home():
@@ -48,18 +65,7 @@ def add_form():
         item["id"] = storage.next_id(storage.load_all())
         storage.add_item(item)
         return redirect("/list")
-    return """
-    <link rel="stylesheet" href="/static/style.css">
-    <a href = "/list"> 내 화장대</a>
-    <h1>화장품 등록</h1>
-    <form method = "post" action = "/add">
-        <label>브랜드 <input name="brand"></label><br>
-        <label>제품명 <input name="name"></label><br>
-        <label>개봉일 <input name="open" type="date"></label><br>
-        <label>사용기한 <input name="pao_month" type="number"> 개월</label>
-        <button type="submit">저장</button>
-    </form>
-"""
+    return form_html()
 
 @app.route("/delete/<int:cid>", methods=["GET", "POST"])
 def delete(cid):
@@ -91,6 +97,25 @@ def delete(cid):
     </form>
     <a href="/list">취소</a>
     """
-
+@app.route("/photo", methods=["GET","POST"])
+def photo_form():
+    if request.method == "POST":
+        data = request.files["photo"].read()
+        if usage.over_budget():
+            return "이번 달 예산을 다 썼어요 <a href='/add'>직접 입력</a>"
+        try:
+            ai = vision.read_photo(data)
+        except Exception as e:
+            return f"인식에 실패했어요: {e} <br><a href='/add'>직접입력</a>"
+        return form_html(ai)
+    return """
+    <link rel="stylesheet" href="/static/style.css">
+    <h1>사진으로 등록</h1>
+    <form method="post" enctype="multipart/form-data">
+      <input type="file" name="photo" accept="image/*">
+      <button type="submit">인식하기</button>
+    </form>
+    <a href="/list">취소</a>
+    """
 
 app.run(debug=True)
