@@ -7,6 +7,7 @@ import usage
 import vision
 
 app = Flask(__name__)
+FLOWER = {"bloom": "🌸", "tilt": "🌼", "wilt": "🥀", "fallen": "🍂"}
 def form_html(item=None):
     if item is None:
         item = {"brand": "", "name": "", "open": "", "pao_month": ""}
@@ -15,10 +16,10 @@ def form_html(item=None):
     <a href="/list">내 화장대</a>
     <h1>화장품 등록</h1>
     <form method="post" action="/add">
-        <label>브랜드 <input name="brand" value="{item.get('brand') or ''}"></label><br>
-        <label>제품명 <input name="name" value="{item.get('name') or ''}"></label><br>
-        <label>개봉일 <input name="open" type="date" value="{item.get('open') or ''}"></label><br>
-        <label>사용기한 <input name="pao_month" type="number" value="{item.get('pao_month') or ''}"> 개월</label>
+        <label>브랜드 <input name="brand" value="{item.get('brand') or ''}" required></label><br>
+        <label>제품명 <input name="name" value="{item.get('name') or ''}" required></label><br>
+        <label>개봉일 <input name="open" type="date" value="{item.get('open') or ''}" required></label><br>
+        <label>사용기한 <input name="pao_month" type="number" min="1" value="{item.get('pao_month') or ''}" required> 개월</label>
         <button type="submit">저장</button>
     </form>
 """
@@ -44,13 +45,13 @@ def cos_list():
     <a href="/add"> + 화장품 등록 </a>
     <table>
 """
-    html += f"<tr><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th></tr>"
+    html += f"<tr><th></th><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th></tr>"
     for cos in objs:
         if cos.is_expired:
             left_text = f"{abs(cos.left)}일 지남"
         else:
             left_text = f"{cos.left}일 남음"
-        html+= f"<tr><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.expiry}</td><td>{left_text}</td><td><a href='/delete/{cos.id}'>삭제</a></td></tr>"
+        html+= f"<tr><td>{FLOWER[cos.flower]}</td><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.expiry}</td><td>{left_text}</td><td><a href='/delete/{cos.id}'>삭제</a></td></tr>"
     html += "</table>"
     return html
 
@@ -61,7 +62,14 @@ def add_form():
         item["brand"]= request.form["brand"]
         item["name"] = request.form["name"]
         item["open"] = request.form["open"]
-        item["pao_month"] = int(request.form["pao_month"])
+        
+        try:
+            item["pao_month"] = int(request.form["pao_month"])
+        except ValueError:
+            return "사용기한은 숫자로 입력해주세요. <a href='/add>돌아가기</a>"
+        if item["pao_month"] <=0:
+            return "사용기한은 1 이상이어야 해요. <a href='/add>돌아가기</a>"
+        
         item["id"] = storage.next_id(storage.load_all())
         storage.add_item(item)
         return redirect("/list")
