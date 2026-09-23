@@ -31,3 +31,24 @@ def add_item(item):
     )
     conn.commit()
     conn.close()
+
+def get_item(cid):
+    conn = connect()
+    row = conn.execute("SELECT * FROM cosmetics WHERE id = ?", (cid,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+def update_item(item):
+    conn = connect()
+    conn.execute(
+        "UPDATE cosmetics SET brand=?, name=?, open_date=?, pao_month=?, exp=? WHERE id=?",
+        (item["brand"], item["name"], item["open_date"],
+         item["pao_month"], item.get("exp"), item["id"]))
+    conn.commit()
+    conn.close()
+
+def delete_item(cid):
+    conn = connect()
+    conn.execute("DELETE FROM cosmetics WHERE id = ?", (cid,))
+    conn.commit()
+    conn.close()
