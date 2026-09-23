@@ -14,12 +14,15 @@ class Cosmetic:
         self.pao_month = pao_month
         self.id = id
     @property
-    def expiry(self):
+    def pao_expiry(self):
         open_day = date_utils.to_date(self.dating)
         return date_utils.add_month(open_day, self.pao_month)
     @property
+    def use_by(self):
+        return self.pao_expiry
+    @property
     def left(self):
-        return (self.expiry - date.today()).days
+        return (self.use_by - date.today()).days
     @property
     def is_expired(self):
         return self.left <=0
@@ -38,7 +41,7 @@ class Cosmetic:
         d = {}
         d["brand"] = self.brand
         d["name"] = self.name
-        d["open"] = self.dating
+        d["open_date"] = self.dating
         d["pao_month"] = self.pao_month
         d["id"] = self.id
         return d
@@ -46,7 +49,7 @@ class Cosmetic:
     def __repr__(self):
         return f"Cosmetic({self.brand},{self.name},{self.dating},{self.pao_month},{self.id})"
 def from_dict(d):
-    return Cosmetic(d["brand"],d["name"],d["open"],d["pao_month"],d.get("id"))
+    return Cosmetic(d["brand"],d["name"],d["open_date"],d["pao_month"],d.get("id"))
 
 
 if __name__ == "__main__":
