@@ -5,8 +5,25 @@ import report
 import date_utils
 import usage
 import vision
+import os
+from flask import session
+from authlib.integrations.flask_client import OAuth
+from dotenv import load_dotenv
+from flask import url_for
 
+load_dotenv()
 app = Flask(__name__)
+app.secret_key = os.getenv("FLASK_SECRET_KEY")
+
+oauth = OAuth(app)
+google = oauth.register(
+    name="google",
+    client_id=os.getenv("GOOGLE_CLIENT_ID"),
+    client_secret=os.getenv('GOOGLE_CLIENT_SECRET'),
+    server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+    client_kwargs={"scope":"openid"},
+
+)
 FLOWER = {"bloom": "🌸", "tilt": "🌼", "wilt": "🥀", "fallen": "🍂"}
 def form_html(item=None, action="/add", title="화장품 등록"):
     if item is None:
@@ -23,6 +40,16 @@ def form_html(item=None, action="/add", title="화장품 등록"):
         <button type="submit">저장</button>
     </form>
 """
+@app.route("/login")
+def login():
+    return google.authorize_redirect(url_for("callback", _external=True))
+
+@app.route("/callback")
+def callback():
+    token = google.authorize_access_token()
+    sub = token["userinfo"]["sub"]
+    session["user_id"]= storage.get_or_create_user(sub)
+    return redirect("/list")
 
 @app.route("/")
 def home():

@@ -17,12 +17,19 @@ CREATE TABLE IF NOT EXISTS cosmetics(
     exp TEXT
 )
 """)
+conn.execute("""
+CREATE TABLE IF NOT EXISTS users(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    google_sub TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+)
+""")
 
-for c in storage.load_all():
-    conn.execute(
-        "INSERT INTO cosmetics (brand,name,open_date,pao_month) VALUES(?,?,?,?)",
-        (c["brand"],c["name"],c["open"],c["pao_month"])
-    )
+for t in ["cosmetics", "deleted"]:
+    try:
+        conn.execute(f"ALTER TABLE {t} ADD COLUMN user_id INTEGER")
+    except sqlite3.OperationalError:
+        pass      
 
 conn.execute("""
 CREATE TABLE IF NOT EXISTS usage(
@@ -35,11 +42,7 @@ CREATE TABLE IF NOT EXISTS usage(
 )
 """)
 
-for u in usage.load_usage():
-    conn.execute(
-        "INSERT INTO usage (model, input_tokens, output_tokens, result, created_at) VALUES (?,?,?,?,?)",
-        (u["model"],u["input_tokens"],u["output_tokens"],u["result"],u["when"])
-    )
+
 
 conn.execute("""
 CREATE TABLE IF NOT EXISTS deleted(
@@ -52,11 +55,6 @@ CREATE TABLE IF NOT EXISTS deleted(
     created_at TEXT NOT NULL
 ) """)
 
-for d in report.load_record():
-    conn.execute(
-        "INSERT INTO deleted (reason, days_open, pao_month, brand, name, created_at) VALUES(?,?,?,?,?,?)",
-        (d["reason"], d["days_open"],d["pao_month"],d["brand"],d["name"],d["when"])
-    )
 print("테이블을 만들었습니다.")
 conn.commit()
 conn.close()

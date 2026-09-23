@@ -4,6 +4,7 @@
 """
 import sqlite3
 import os
+from datetime import datetime
 base_dir = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(base_dir, "data", "nahwa.db")
 # JSON 에는 날짜 자료형이 없어서 글자로 저장
@@ -52,3 +53,17 @@ def delete_item(cid):
     conn.execute("DELETE FROM cosmetics WHERE id = ?", (cid,))
     conn.commit()
     conn.close()
+
+def get_or_create_user(google_sub):
+    conn = connect()
+    row = conn.execute("SELECT id FROM users WHERE google_sub = ?", (google_sub,)).fetchone()
+    if row is None:
+        cur = conn.execute(
+            "INSERT INTO users (google_sub, created_at) VALUES (?,?)",
+            (google_sub, datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+        uid = cur.lastrowid
+        conn.commit()
+    else:
+        uid = row["id"]
+    conn.close()
+    return uid
