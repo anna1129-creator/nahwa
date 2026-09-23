@@ -1,18 +1,19 @@
-import storage
-import os
+from storage import connect
 from datetime import datetime
 
-REPORT_PATH = os.path.join(storage.base_dir, "data", "deleted.json")
 
-def add_record(reason, days_open, pao_month, brand, name, path=REPORT_PATH):
-    record = {}
-    record["reason"] = reason
-    record["days_open"]=days_open
-    record["pao_month"]=pao_month
-    record["brand"]=brand
-    record["name"]=name
-    record["when"]=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    storage.add_item(record, path)
+def add_record(reason, days_open, pao_month, brand, name):
+    conn = connect()
+    conn.execute(
+        "INSERT INTO deleted (reason, days_open, pao_month, brand, name, created_at)"
+         "VALUES (?,?,?,?,?,?)",
+        (reason, days_open, pao_month, brand, name,
+         datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+    conn.commit()
+    conn.close()
 
-def load_record(path=REPORT_PATH):
-    return storage.load_all(path)
+def load_record():
+    conn = connect()
+    rows = conn.execute('SELECT * FROM deleted').fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
