@@ -32,17 +32,22 @@ def require_login():
         return None
     if session.get("user_id")is None:
         return redirect("/login")
-def page(title, body):
-    return f"""
-    <link rel="stylesheet" href="/static/style.css">
+def page(title, body, menu=True):
+    menu_html = """
     <input type="checkbox" id="menu-toggle" hidden>
     <label for="menu-toggle" class="hamburger">☰</label>
     <nav class="menu">
-        <a href="/list">내 화장대</a>
-        <a href="/photo">사진으로 등록</a>
-        <a href="/add">직접 입력</a>
-        <a href="/logout">로그아웃</a>
-    </nav>
+            <a href="/list">내 화장대</a>
+            <a href="/photo">사진으로 등록</a>
+            <a href="/add">직접 입력</a>
+            <a href="/logout">로그아웃</a>
+        </nav>
+        """
+    if not menu:
+        menu_html = ""
+    return f"""
+    <link rel="stylesheet" href="/static/style.css">
+    {menu_html}
     <h1>{title}</h1>
     {body}
 """
@@ -61,7 +66,14 @@ def form_html(item=None, action="/add", title="화장품 등록"):
 """)
 @app.route("/login")
 def login():
-    return google.authorize_redirect(url_for("callback", _external=True))
+    if session.get("user_id") is not None:
+        return redirect("/")
+    body ="""<a href="/login/google">Google로 로그인</a>
+            <p>공용 컴퓨터라면 사용 후 구글 계정에서도 로그아웃하세요</p>"""
+    return page("로그인 하세요",body,menu=False)
+@app.route("/login/google")
+def login_google():
+    return google.authorize_redirect(url_for("callback", _external=True),prompt="select_account")
 
 @app.route("/callback")
 def callback():
