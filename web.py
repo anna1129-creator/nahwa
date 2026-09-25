@@ -11,6 +11,7 @@ from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 from flask import url_for
 
+
 load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
@@ -24,6 +25,14 @@ google = oauth.register(
     client_kwargs={"scope":"openid"},
 
 )
+@app.before_request
+def require_login():
+    open_address = ("/login", "/callback", "/static")
+    if request.path.startswith(open_address):
+        return None
+    if session.get("user_id")is None:
+        return redirect("/login")
+    
 FLOWER = {"bloom": "🌸", "tilt": "🌼", "wilt": "🥀", "fallen": "🍂"}
 def form_html(item=None, action="/add", title="화장품 등록"):
     if item is None:
@@ -61,7 +70,8 @@ def home():
 """
 @app.route("/list")
 def cos_list():
-    items = storage.load_all()
+    uid = session["user_id"]
+    items = storage.load_all(uid)
     objs = []
     for c in items:
         objs.append(from_dict(c))
@@ -84,6 +94,7 @@ def cos_list():
 
 @app.route("/add", methods=["GET", "POST"])
 def add_form():
+    uid = session["user_id"]
     if request.method == "POST":
         item = {}
         item["brand"]= request.form["brand"]
@@ -96,19 +107,14 @@ def add_form():
             return "사용기한은 숫자로 입력해주세요. <a href='/add>돌아가기</a>"
         if item["pao_month"] <=0:
             return "사용기한은 1 이상이어야 해요. <a href='/add>돌아가기</a>"
-        
-
-        storage.add_item(item)
+        storage.add_item(item,uid)
         return redirect("/list")
     return form_html()
 
 @app.route("/delete/<int:cid>", methods=["GET", "POST"])
 def delete(cid):
-    items = storage.load_all()
-    cos = None
-    for c in items:
-        if c["id"] == cid:
-            cos = c
+    uid = session["user_id"]
+    cos = storage.get_item(cid, uid)
     if cos is None:
         return "없는 화장품이에요. <a href='/list'>목록으로</a>"
     if request.method == "POST":
@@ -118,7 +124,7 @@ def delete(cid):
             cos["pao_month"],
             cos["brand"],
             cos["name"])
-        storage.delete_item(cid)
+        storage.delete_item(cid, uid)
         return redirect("/list")
     return f"""
     <link rel="stylesheet" href="/static/style.css">
@@ -156,7 +162,8 @@ def photo_form():
     """
 @app.route("/edit/<int:cid>", methods=["GET","POST"])
 def edit(cid):
-    cos = storage.get_item(cid)
+    uid = session["user_id"]
+    cos = storage.get_item(cid,uid)
     if cos is None:
         return "없는 화장품이에요. <a href='/list'>목록으로</a>"
     if request.method == "POST":
@@ -167,7 +174,7 @@ def edit(cid):
             cos["pao_month"] = int(request.form["pao_month"])
         except ValueError:
             return "사용기한은 숫자로 입력해주세요. <a href='/list'>목록으로</a>"
-        storage.update_item(cos)
+        storage.update_item(cos, uid)
         return redirect("/list")
     return form_html(cos, f"/edit/{cid}", "화장품 수정")
 app.run(debug=True)

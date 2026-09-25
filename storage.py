@@ -18,39 +18,39 @@ def connect():
     conn.row_factory = sqlite3.Row
     return conn
 
-def load_all():
+def load_all(user_id):
     conn = connect()
-    rows = conn.execute("SELECT * FROM cosmetics").fetchall()
+    rows = conn.execute("SELECT * FROM cosmetics WHERE user_id = ?", (user_id,)).fetchall()
     conn.close()
     return [dict(r) for r in rows]
 
-def add_item(item):
+def add_item(item, user_id):
     conn = connect()
     conn.execute(
-        "INSERT INTO cosmetics (brand, name, open_date, pao_month, exp) VALUES (?,?,?,?,?)",
-        (item["brand"],item["name"],item["open_date"],item["pao_month"],item.get("exp"))
+        "INSERT INTO cosmetics (brand, name, open_date, pao_month, exp, user_id) VALUES (?,?,?,?,?,?)",
+        (item["brand"],item["name"],item["open_date"],item["pao_month"],item.get("exp"),user_id)
     )
     conn.commit()
     conn.close()
 
-def get_item(cid):
+def get_item(cid, user_id):
     conn = connect()
-    row = conn.execute("SELECT * FROM cosmetics WHERE id = ?", (cid,)).fetchone()
+    row = conn.execute("SELECT * FROM cosmetics WHERE id = ? AND user_id = ?", (cid, user_id)).fetchone()
     conn.close()
     return dict(row) if row else None
 
-def update_item(item):
+def update_item(item, user_id):
     conn = connect()
     conn.execute(
-        "UPDATE cosmetics SET brand=?, name=?, open_date=?, pao_month=?, exp=? WHERE id=?",
+        "UPDATE cosmetics SET brand=?, name=?, open_date=?, pao_month=?, exp=? WHERE id=? AND user_id=?",
         (item["brand"], item["name"], item["open_date"],
-         item["pao_month"], item.get("exp"), item["id"]))
+         item["pao_month"], item.get("exp"), item["id"], user_id))
     conn.commit()
     conn.close()
 
-def delete_item(cid):
+def delete_item(cid, user_id):
     conn = connect()
-    conn.execute("DELETE FROM cosmetics WHERE id = ?", (cid,))
+    conn.execute("DELETE FROM cosmetics WHERE id = ? AND user_id=?", (cid, user_id))
     conn.commit()
     conn.close()
 
