@@ -72,11 +72,16 @@ def callback():
 
 @app.route("/")
 def home():
-    body = """
+    uid = session["user_id"]
+    s = report.summary(uid)
+    body = f"""
+    <p> 🌼 곧 지나요 {s['임박']}개 </p>
+    <p> 🍂 지났어요 {s['지남']}개 </p>
     <a href = "/photo"> 사진으로 등록</a>
     <a href = "/list"> 내 화장대</a>
 """
     return page("나화",body)
+
 @app.route("/list")
 def cos_list():
     uid = session["user_id"]
