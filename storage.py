@@ -5,11 +5,13 @@
 import sqlite3
 import os
 from datetime import datetime
+import date_utils
 base_dir = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(base_dir, "data", "nahwa.db")
 # JSON 에는 날짜 자료형이 없어서 글자로 저장
-# 만료일과 남은 일수는 개봉일과 PAO 로 언제든 계산되고,
-# 저장해두면 날이 지날수록 틀린 값이 되니 저장하지 않음
+# left는 매일 달라지기 때문에 저장하지 않음 
+# 대가로(add_item/update_item)을 동시에 고쳐야 함
+# pao_expiry는 개봉일과 pao로 fix되는 거라 저장
 # 목록 보기·알림·꽃 상태처럼 읽기만 필요한 곳이 많아서
 # 함수를 따로 나눔. 테스트할 때 진짜 화장대를 건드리지 않기 위해 경로 따로 받음
 # sql문으로 전환=동시 쓰기로 데이터가 사라지는 문제 해결을 위해 
@@ -27,8 +29,15 @@ def load_all(user_id):
 def add_item(item, user_id):
     conn = connect()
     conn.execute(
-        "INSERT INTO cosmetics (brand, name, open_date, pao_month, exp, user_id) VALUES (?,?,?,?,?,?)",
-        (item["brand"],item["name"],item["open_date"],item["pao_month"],item.get("exp"),user_id)
+        "INSERT INTO cosmetics (brand, name, open_date, pao_month, exp, pao_expiry,user_id)"
+        "VALUES (?,?,?,?,?,?,?)",
+        (item["brand"],
+         item["name"],
+         item["open_date"],
+         item["pao_month"],
+         item.get("exp"),
+         str(date_utils.add_month(date_utils.to_date(item["open_date"]),item["pao_month"])),
+         user_id)
     )
     conn.commit()
     conn.close()
@@ -42,9 +51,15 @@ def get_item(cid, user_id):
 def update_item(item, user_id):
     conn = connect()
     conn.execute(
-        "UPDATE cosmetics SET brand=?, name=?, open_date=?, pao_month=?, exp=? WHERE id=? AND user_id=?",
-        (item["brand"], item["name"], item["open_date"],
-         item["pao_month"], item.get("exp"), item["id"], user_id))
+        "UPDATE cosmetics SET brand=?, name=?, open_date=?, pao_month=?, exp=? ,pao_expiry=? WHERE id=? AND user_id=?",
+        (item["brand"],
+          item["name"], 
+         item["open_date"],
+         item["pao_month"], 
+         item.get("exp"),
+         str(date_utils.add_month(date_utils.to_date(item["open_date"]),item["pao_month"])), 
+         item["id"],
+         user_id))
     conn.commit()
     conn.close()
 
