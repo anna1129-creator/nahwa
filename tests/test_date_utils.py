@@ -1,11 +1,15 @@
 from datetime import date
 import date_utils
 
+def test_to_date():
+    결과 = date_utils.to_date("2026-09-25")
+    assert 결과 == date(2026, 9, 25)
+
 def test_day_ago_5일전():
     결과 = date_utils.day_ago(5, base=date(2026, 9, 10))
     assert 결과 == date(2026, 9, 5)
 
-def test_add_month_평균():
+def test_add_month_일반():
     결과 = date_utils.add_month(date(2026,1,15),6)
     assert 결과 == date(2026, 7, 15)
 
