@@ -32,15 +32,25 @@ def require_login():
         return None
     if session.get("user_id")is None:
         return redirect("/login")
-    
+def page(title, body):
+    return f"""
+    <link rel="stylesheet" href="/static/style.css">
+    <input type="checkbox" id="menu-toggle" hidden>
+    <label for="menu-toggle" class="hamburger">☰</label>
+    <nav class="menu">
+        <a href="/list">내 화장대</a>
+        <a href="/photo">사진으로 등록</a>
+        <a href="/add">직접 입력</a>
+        <a href="/logout">로그아웃</a>
+    </nav>
+    <h1>{title}</h1>
+    {body}
+"""
 FLOWER = {"bloom": "🌸", "tilt": "🌼", "wilt": "🥀", "fallen": "🍂"}
 def form_html(item=None, action="/add", title="화장품 등록"):
     if item is None:
         item = {"brand": "", "name": "", "open_date": "", "pao_month": ""}
-    return f"""
-    <link rel="stylesheet" href="/static/style.css">
-    <a href="/list">내 화장대</a>
-    <h1>{title}</h1>
+    return page(title, f"""
     <form method="post" action="{action}">
         <label>브랜드 <input name="brand" value="{item.get('brand') or ''}" required></label><br>
         <label>제품명 <input name="name" value="{item.get('name') or ''}" required></label><br>
@@ -48,7 +58,7 @@ def form_html(item=None, action="/add", title="화장품 등록"):
         <label>사용기한 <input name="pao_month" type="number" min="1" value="{item.get('pao_month') or ''}" required> 개월</label>
         <button type="submit">저장</button>
     </form>
-"""
+""")
 @app.route("/login")
 def login():
     return google.authorize_redirect(url_for("callback", _external=True))
@@ -58,16 +68,15 @@ def callback():
     token = google.authorize_access_token()
     sub = token["userinfo"]["sub"]
     session["user_id"]= storage.get_or_create_user(sub)
-    return redirect("/list")
+    return redirect("/")
 
 @app.route("/")
 def home():
-    return """
-    <link rel = "stylesheet" href="/static/style.css">
-    <h1>나화</h1>
-    <a href = "/photo"> 화장품 등록</a>
+    body = """
+    <a href = "/photo"> 사진으로 등록</a>
     <a href = "/list"> 내 화장대</a>
 """
+    return page("나화",body)
 @app.route("/list")
 def cos_list():
     uid = session["user_id"]
@@ -76,12 +85,7 @@ def cos_list():
     for c in items:
         objs.append(from_dict(c))
     objs = sorted(objs, key= lambda x:x.left)
-    html = """
-    <link rel = "stylesheet" href="/static/style.css">
-    <h1>내 화장대</h1>
-    <a href="/photo"> 화장품 등록 </a>
-    <table>
-"""
+    html = "<table>"
     html += "<tr><th></th><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th><th></th></tr>"
     for cos in objs:
         if cos.is_expired:
@@ -90,7 +94,7 @@ def cos_list():
             left_text = f"{cos.left}일 남음"
         html+= f"<tr><td>{FLOWER[cos.flower]}</td><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.use_by}</td><td>{left_text}</td><td><a href='/edit/{cos.id}'>수정</a></td><td><a href='/delete/{cos.id}'>삭제</a></td></tr>"
     html += "</table>"
-    return html
+    return page("내 화장대", html) 
 
 @app.route("/add", methods=["GET", "POST"])
 def add_form():
@@ -126,9 +130,7 @@ def delete(cid):
             cos["name"])
         storage.delete_item(cid, uid)
         return redirect("/list")
-    return f"""
-    <link rel="stylesheet" href="/static/style.css">
-    <h1>{cos['name']}을 버릴까요?</h1>
+    return page(f"{cos['name']}을 버릴까요?", f"""
     <form method="post">
       <button name="reason" value="used_up">다 썼어요</button>
       <button name="reason" value="expired">기한이 지나서</button>
@@ -136,7 +138,7 @@ def delete(cid):
       <button name="reason" value="mistake">잘못 등록했어요</button>
     </form>
     <a href="/list">취소</a>
-    """
+    """)
 @app.route("/photo", methods=["GET","POST"])
 def photo_form():
     if request.method == "POST":
@@ -148,9 +150,7 @@ def photo_form():
         except Exception as e:
             return f"인식에 실패했어요: {e} <br><a href='/add'>직접입력</a>"
         return form_html(ai)
-    return """
-    <link rel="stylesheet" href="/static/style.css">
-    <h1>사진으로 등록</h1>
+    return page("사진으로 등록","""
     <form method="post" enctype="multipart/form-data"
         onsubmit="this.querySelector('button').disabled =true;
                   this.querySelector('button').textContent = '인식 중...';">
@@ -159,7 +159,7 @@ def photo_form():
     </form>
     <a href="/add">사진 없이 직접 입력할게요</a>
     <a href="/list">취소</a>
-    """
+    """)
 @app.route("/edit/<int:cid>", methods=["GET","POST"])
 def edit(cid):
     uid = session["user_id"]
@@ -177,4 +177,9 @@ def edit(cid):
         storage.update_item(cos, uid)
         return redirect("/list")
     return form_html(cos, f"/edit/{cid}", "화장품 수정")
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/login")
 app.run(debug=True)

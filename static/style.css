@@ -10,6 +10,8 @@
         th { background: var(--butter);}
         th, td{border: 1px solid var(--butter-deep); padding: 8px 12px;}
 
-        td:nth-child(3), td:nth_child(4) {text-align: center;}
-        td:nth-child(5) {text-align: right;}
- 
+        td:nth-child(4), td:nth-child(5) {text-align: center;}
+        td:nth-child(6) {text-align: right;}
+        .hamburger { font-size: 24px; cursor: pointer; }
+        .menu { display: none; }
+        #menu-toggle:checked ~ .menu { display: block; }
