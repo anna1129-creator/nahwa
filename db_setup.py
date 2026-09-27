@@ -25,6 +25,17 @@ CREATE TABLE IF NOT EXISTS users(
 )
 """)
 
+conn.execute("""
+CREATE TABLE IF NOT EXISTS push_subscriptions(
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL,
+  endpoint    TEXT NOT NULL UNIQUE,
+  p256dh      TEXT NOT NULL,
+  auth        TEXT NOT NULL,
+  created_at  TEXT NOT NULL
+  )
+""")
+
 for t in ["cosmetics", "deleted"]:
     try:
         conn.execute(f"ALTER TABLE {t} ADD COLUMN user_id INTEGER")
@@ -62,5 +73,8 @@ CREATE TABLE IF NOT EXISTS deleted(
 ) """)
 
 print("테이블을 만들었습니다.")
+print("push_subscriptions 칸:", [c[1] for c in conn.execute("PRAGMA table_info(push_subscriptions)")])
 conn.commit()
 conn.close()
+
+

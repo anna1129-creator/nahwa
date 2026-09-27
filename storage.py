@@ -82,3 +82,11 @@ def get_or_create_user(google_sub):
         uid = row["id"]
     conn.close()
     return uid
+
+def save_subscription(user_id, endpoint, p256dh, auth):
+    conn = connect()
+    conn.execute(
+        "INSERT OR REPLACE INTO push_subscriptions (user_id, endpoint, p256dh, auth, created_at) VALUES (?,?,?,?,?)", 
+        (user_id, endpoint, p256dh, auth, datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+    conn.commit()
+    conn.close()
