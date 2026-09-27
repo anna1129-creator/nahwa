@@ -20,8 +20,12 @@ photos/
 *.jpeg
 *.png
 !assets/**
+!static/icon-*.png
+!static/icon-source.jpg
+
 
 # 에디터·OS
 .vscode/
 Thumbs.db
 desktop.ini
+

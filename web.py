@@ -1,4 +1,4 @@
-from flask import Flask, request, redirect
+from flask import Flask, request, redirect, send_from_directory
 import storage
 from cosmetic import from_dict
 import report
@@ -27,13 +27,14 @@ google = oauth.register(
 )
 @app.before_request
 def require_login():
-    open_address = ("/login", "/callback", "/static")
+    open_address = ("/login", "/callback", "/static", "/sw.js")
     if request.path.startswith(open_address):
         return None
     if session.get("user_id")is None:
         return redirect("/login")
 def page(title, body, menu=True):
     menu_html = """
+    <a href="/">홈</a>
     <input type="checkbox" id="menu-toggle" hidden>
     <label for="menu-toggle" class="hamburger">☰</label>
     <nav class="menu">
@@ -46,7 +47,11 @@ def page(title, body, menu=True):
     if not menu:
         menu_html = ""
     return f"""
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel= "manifest" href="/static/manifest.json">
+    <link rel="apple-touch-icon" href="/static/icon-192.png">
     <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/app.js" defer></script>
     {menu_html}
     <h1>{title}</h1>
     {body}
@@ -87,6 +92,7 @@ def home():
     uid = session["user_id"]
     s = report.summary(uid)
     body = f"""
+    <button id = "notify-btn">알림 받기</button>
     <p> 🌼 곧 지나요 {s['임박']}개 </p>
     <p> 🍂 지났어요 {s['지남']}개 </p>
     <a href = "/photo"> 사진으로 등록</a>
@@ -195,6 +201,9 @@ def edit(cid):
         return redirect("/list")
     return form_html(cos, f"/edit/{cid}", "화장품 수정")
 
+@app.route("/sw.js")
+def service_worker():
+    return send_from_directory("static", "sw.js")
 @app.route("/logout")
 def logout():
     session.clear()
