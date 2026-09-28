@@ -100,6 +100,17 @@ def home():
 """
     return page("나화",body)
 
+@app.route("/subscribe", methods=["POST"])
+def subscribe():
+    uid = session["user_id"]
+    sub = request.get_json()
+    if not sub or "endpoint" not in sub:
+        return {"ok": False}, 400
+    storage.save_subscription(uid, sub["endpoint"], 
+                                  sub["keys"]["p256dh"], 
+                                  sub["keys"]["auth"])
+    return {"ok": True}
+    
 @app.route("/list")
 def cos_list():
     uid = session["user_id"]

@@ -1,15 +1,26 @@
+const VAPID_PUBLIC_KEY = "BCZsjt2jD6Y9VaIDaUFge1yoUiLQ78y4eDL0lJ3xODwO7wmdoPWX-rqLgUQxNjhUSxv6e904e-TqN1RGd6hbw2I";
+
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js");
+    navigator.serviceWorker.register("/sw.js");
 }
 
-const bnt= document.getElementById("notify-btn");
+const bnt = document.getElementById("notify-btn");
 
 if (bnt) {
-    bnt.addEventListener("click", async () =>{
+    bnt.addEventListener("click", async () => {
         const result = await Notification.requestPermission();
         if (result === "granted") {
             const reg = await navigator.serviceWorker.ready;
-            reg.showNotification("나화", {body: "알림이 켜졌어요 🌸"});
+            const sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: VAPID_PUBLIC_KEY,
+            });
+
+            await fetch("/subscribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(sub),
+            }); reg.showNotification("나화", { body: "알림이 켜졌어요 🌸" });
         }
     });
 }
