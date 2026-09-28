@@ -90,3 +90,11 @@ def save_subscription(user_id, endpoint, p256dh, auth):
         (user_id, endpoint, p256dh, auth, datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
     conn.commit()
     conn.close()
+
+def load_subscriptions(user_id):
+    conn = connect()
+    rows = conn.execute(
+        "SELECT endpoint, p256dh, auth FROM push_subscriptions "
+        "WHERE user_id = ?",(user_id,)).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
