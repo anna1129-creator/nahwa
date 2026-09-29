@@ -10,6 +10,7 @@ from flask import session
 from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 from flask import url_for
+from markupsafe import escape
 
 
 load_dotenv()
@@ -62,10 +63,10 @@ def form_html(item=None, action="/add", title="화장품 등록"):
         item = {"brand": "", "name": "", "open_date": "", "pao_month": ""}
     return page(title, f"""
     <form method="post" action="{action}">
-        <label>브랜드 <input name="brand" value="{item.get('brand') or ''}" required></label><br>
-        <label>제품명 <input name="name" value="{item.get('name') or ''}" required></label><br>
-        <label>개봉일 <input name="open_date" type="date" value="{item.get('open_date') or ''}" required></label><br>
-        <label>사용기한 <input name="pao_month" type="number" min="1" value="{item.get('pao_month') or ''}" required> 개월</label>
+        <label>브랜드 <input name="brand" value="{escape(item.get('brand') or '')}" required></label><br>
+        <label>제품명 <input name="name" value="{escape(item.get('name') or '')}" required></label><br>
+        <label>개봉일 <input name="open_date" type="date" value="{escape(item.get('open_date') or '')}" required></label><br>
+        <label>사용기한 <input name="pao_month" type="number" min="1" value="{escape(item.get('pao_month') or '')}" required> 개월</label>
         <button type="submit">저장</button>
     </form>
 """)
@@ -126,7 +127,7 @@ def cos_list():
             left_text = f"{abs(cos.left)}일 지남"
         else:
             left_text = f"{cos.left}일 남음"
-        html+= f"<tr><td>{FLOWER[cos.flower]}</td><td>{cos.brand}</td><td>{cos.name}</td><td>{cos.dating}</td><td>{cos.use_by}</td><td>{left_text}</td><td><a href='/edit/{cos.id}'>수정</a></td><td><a href='/delete/{cos.id}'>삭제</a></td></tr>"
+        html+= f"<tr><td>{FLOWER[cos.flower]}</td><td>{escape(cos.brand)}</td><td>{escape(cos.name)}</td><td>{cos.dating}</td><td>{cos.use_by}</td><td>{left_text}</td><td><a href='/edit/{cos.id}'>수정</a></td><td><a href='/delete/{cos.id}'>삭제</a></td></tr>"
     html += "</table>"
     return page("내 화장대", html) 
 
@@ -165,7 +166,8 @@ def delete(cid):
             uid)
         storage.delete_item(cid, uid)
         return redirect("/list")
-    return page(f"{cos['name']}을 버릴까요?", f"""
+    return page(f"{escape(cos['name'])}을 버릴까요?", 
+        f"""
     <form method="post">
       <button name="reason" value="used_up">다 썼어요</button>
       <button name="reason" value="expired">기한이 지나서</button>
