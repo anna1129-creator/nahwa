@@ -2,19 +2,20 @@ from storage import connect
 from datetime import datetime, date, timedelta
 
 
-def add_record(reason, days_open, pao_month, brand, name):
+def add_record(reason, days_open, pao_month, brand, name, user_id):
     conn = connect()
     conn.execute(
-        "INSERT INTO deleted (reason, days_open, pao_month, brand, name, created_at)"
-         "VALUES (?,?,?,?,?,?)",
+        "INSERT INTO deleted (reason, days_open, pao_month, brand, name, created_at, user_id)"
+         "VALUES (?,?,?,?,?,?,?)",
         (reason, days_open, pao_month, brand, name,
-         datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+         datetime.now().strftime("%Y-%m-%d %H:%M:%S"),user_id))
     conn.commit()
     conn.close()
 
-def load_record():
+def load_record(user_id):
     conn = connect()
-    rows = conn.execute('SELECT * FROM deleted').fetchall()
+    rows = conn.execute('SELECT * FROM deleted WHERE user_id = ?', 
+                        (user_id,)).fetchall()
     conn.close()
     return [dict(r) for r in rows]
 

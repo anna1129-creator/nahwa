@@ -161,7 +161,8 @@ def delete(cid):
             date_utils.days_open(cos["open_date"]),
             cos["pao_month"],
             cos["brand"],
-            cos["name"])
+            cos["name"],
+            uid)
         storage.delete_item(cid, uid)
         return redirect("/list")
     return page(f"{cos['name']}을 버릴까요?", f"""
