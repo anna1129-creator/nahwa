@@ -24,3 +24,18 @@ if (bnt) {
         }
     });
 }
+
+const openDate = document.querySelector('input[name="open_date"]');
+
+if (openDate) {
+    openDate.form.addEventListener("submit",(event) => {
+        const now = new Date();
+        const today = now.getFullYear() + "-"
+            + String(now.getMonth() + 1).padStart(2, "0") + "-"
+            + String(now.getDate()).padStart(2, "0");
+
+            if (openDate.value > today && !confirm("개봉일이 오늘보다 뒤예요. 이대로 저장할까요?")){
+                event.preventDefault();
+            }
+    });
+}
