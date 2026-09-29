@@ -57,6 +57,8 @@ def page(title, body, menu=True):
     <h1>{title}</h1>
     {body}
 """
+def oops(message, back="/list"):
+    return page("oopsy! 잠시만요", f"<p>{message}</p><a href='{back}'>돌아가기</a>")
 FLOWER = {"bloom": "🌸", "tilt": "🌼", "wilt": "🥀", "fallen": "🍂"}
 def form_html(item=None, action="/add", title="화장품 등록"):
     if item is None:
@@ -142,13 +144,13 @@ def add_form():
         try:
             date_utils.to_date(item['open_date'])
         except (ValueError, IndexError):
-            return "개봉일을 다시 확인해주세요. <a href='/add'>돌아가기</a>"
+            return oops("개봉일을 다시 확인해주세요.", "/add")
         try:
             item["pao_month"] = int(request.form["pao_month"])
         except ValueError:
-            return "개봉 후 사용기간은 숫자로 입력해주세요. <a href='/add'>돌아가기</a>"
+            return oops("개봉 후 사용기간은 숫자로 입력해주세요.", "/add")
         if item["pao_month"] <=0:
-            return "개봉 후 사용기간은 1 이상이어야 해요. <a href='/add'>돌아가기</a>"
+            return oops("개봉 후 사용기간은 1 이상이어야 해요.", "/add")
         storage.add_item(item,uid)
         return redirect("/list")
     return form_html()
@@ -158,7 +160,7 @@ def delete(cid):
     uid = session["user_id"]
     cos = storage.get_item(cid, uid)
     if cos is None:
-        return "없는 화장품이에요. <a href='/list'>목록으로</a>"
+        return oops("없는 화장품이에요.", '/list')
     if request.method == "POST":
         report.add_record(
             request.form["reason"],
@@ -184,11 +186,11 @@ def photo_form():
     if request.method == "POST":
         data = request.files["photo"].read()
         if usage.over_budget():
-            return "이번 달 예산을 다 썼어요 <a href='/add'>직접 입력</a>"
+            return oops("이번 달 예산을 다 썼어요", "/add")
         try:
             ai = vision.read_photo(data)
-        except Exception as e:
-            return f"인식에 실패했어요: {e} <br><a href='/add'>직접입력</a>"
+        except Exception:
+            return oops("사진을 못 읽었어요. 직접 입력해주세요", "/add")
         return form_html(ai)
     return page("사진으로 등록","""
     <form method="post" enctype="multipart/form-data"
@@ -205,7 +207,7 @@ def edit(cid):
     uid = session["user_id"]
     cos = storage.get_item(cid,uid)
     if cos is None:
-        return "없는 화장품이에요. <a href='/list'>목록으로</a>"
+        return oops("없는 화장품이에요.", "/list")
     if request.method == "POST":
         cos["brand"] = request.form["brand"]
         cos["name"] = request.form["name"]
@@ -213,13 +215,13 @@ def edit(cid):
         try: 
             date_utils.to_date(cos['open_date'])
         except (ValueError, IndexError):
-            return "개봉일을 다시 확인해주세요. <a href='/list'>돌아가기</a>"
+            return oops("개봉일을 다시 확인해주세요.", "/list")
         try:
             cos["pao_month"] = int(request.form["pao_month"])
         except ValueError:
-            return "개봉 후 사용기간은 숫자로 입력해주세요. <a href='/list'>목록으로</a>"
+            return oops("개봉 후 사용기간은 숫자로 입력해주세요.",'/list')
         if cos["pao_month"] <=0:
-            return "개봉 후 사용기간은 1 이상이어야 해요. <a href='/list'>돌아가기</a>"
+            return oops("개봉 후 사용기간은 1 이상이어야 해요.", '/list')
         storage.update_item(cos, uid)
         return redirect("/list")
     return form_html(cos, f"/edit/{cid}", "화장품 수정")
