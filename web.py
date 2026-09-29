@@ -66,7 +66,7 @@ def form_html(item=None, action="/add", title="화장품 등록"):
         <label>브랜드 <input name="brand" value="{escape(item.get('brand') or '')}" required></label><br>
         <label>제품명 <input name="name" value="{escape(item.get('name') or '')}" required></label><br>
         <label>개봉일 <input name="open_date" type="date" value="{escape(item.get('open_date') or '')}" required></label><br>
-        <label>사용기한 <input name="pao_month" type="number" min="1" value="{escape(item.get('pao_month') or '')}" required> 개월</label>
+        <label>개봉 후 사용기간 <input name="pao_month" type="number" min="1" value="{escape(item.get('pao_month') or '')}" required> 개월</label>
         <button type="submit">저장</button>
     </form>
 """)
@@ -146,9 +146,9 @@ def add_form():
         try:
             item["pao_month"] = int(request.form["pao_month"])
         except ValueError:
-            return "사용기한은 숫자로 입력해주세요. <a href='/add'>돌아가기</a>"
+            return "개봉 후 사용기간은 숫자로 입력해주세요. <a href='/add'>돌아가기</a>"
         if item["pao_month"] <=0:
-            return "사용기한은 1 이상이어야 해요. <a href='/add'>돌아가기</a>"
+            return "개봉 후 사용기간은 1 이상이어야 해요. <a href='/add'>돌아가기</a>"
         storage.add_item(item,uid)
         return redirect("/list")
     return form_html()
@@ -217,9 +217,9 @@ def edit(cid):
         try:
             cos["pao_month"] = int(request.form["pao_month"])
         except ValueError:
-            return "사용기한은 숫자로 입력해주세요. <a href='/list'>목록으로</a>"
+            return "개봉 후 사용기간은 숫자로 입력해주세요. <a href='/list'>목록으로</a>"
         if cos["pao_month"] <=0:
-            return "사용기한은 1 이상이어야 해요. <a href='/list'>돌아가기</a>"
+            return "개봉 후 사용기간은 1 이상이어야 해요. <a href='/list'>돌아가기</a>"
         storage.update_item(cos, uid)
         return redirect("/list")
     return form_html(cos, f"/edit/{cid}", "화장품 수정")
