@@ -139,13 +139,16 @@ def add_form():
         item["brand"]= request.form["brand"]
         item["name"] = request.form["name"]
         item["open_date"] = request.form["open_date"]
-
+        try:
+            date_utils.to_date(item['open_date'])
+        except (ValueError, IndexError):
+            return "개봉일을 다시 확인해주세요. <a href='/add'>돌아가기</a>"
         try:
             item["pao_month"] = int(request.form["pao_month"])
         except ValueError:
-            return "사용기한은 숫자로 입력해주세요. <a href='/add>돌아가기</a>"
+            return "사용기한은 숫자로 입력해주세요. <a href='/add'>돌아가기</a>"
         if item["pao_month"] <=0:
-            return "사용기한은 1 이상이어야 해요. <a href='/add>돌아가기</a>"
+            return "사용기한은 1 이상이어야 해요. <a href='/add'>돌아가기</a>"
         storage.add_item(item,uid)
         return redirect("/list")
     return form_html()
@@ -207,10 +210,16 @@ def edit(cid):
         cos["brand"] = request.form["brand"]
         cos["name"] = request.form["name"]
         cos["open_date"] = request.form["open_date"]
+        try: 
+            date_utils.to_date(cos['open_date'])
+        except (ValueError, IndexError):
+            return "개봉일을 다시 확인해주세요. <a href='/list'>돌아가기</a>"
         try:
             cos["pao_month"] = int(request.form["pao_month"])
         except ValueError:
             return "사용기한은 숫자로 입력해주세요. <a href='/list'>목록으로</a>"
+        if cos["pao_month"] <=0:
+            return "사용기한은 1 이상이어야 해요. <a href='/list'>돌아가기</a>"
         storage.update_item(cos, uid)
         return redirect("/list")
     return form_html(cos, f"/edit/{cid}", "화장품 수정")
