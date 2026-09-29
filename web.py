@@ -43,6 +43,7 @@ def page(title, body, menu=True):
             <a href="/photo">사진으로 등록</a>
             <a href="/add">직접 입력</a>
             <a href="/logout">로그아웃</a>
+            <a href="/account/delete">계정 삭제</a>
         </nav>
         """
     if not menu:
@@ -236,3 +237,25 @@ def logout():
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+@app.route("/account/delete", methods=["GET", "POST"])
+def delete_account():
+    uid = session["user_id"]
+    if request.method == "POST":
+        storage.delete_user(uid)
+        return logout()
+    return page("나화 계정을 지울까요?", 
+            """
+        <p>계정을 삭제하면 아래 정보가 바로 지워지고 되돌릴 수 없어요</p>
+        <ul>
+         <li>내 화장대에 등록한 화장품</li>
+         <li>버린 화장품 기록</li>
+         <li>알림 설정</li>
+        </ul>
+        <p>구글 계정은 그대로 남아요. 따로 보관하는 정보는 없어요.</p>
+        <form method="post">
+          <button>계정 삭제</button>
+        </form>
+        <a href="/">취소</a>
+        """)
+    

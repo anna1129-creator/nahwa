@@ -98,3 +98,12 @@ def load_subscriptions(user_id):
         "WHERE user_id = ?",(user_id,)).fetchall()
     conn.close()
     return [dict(r) for r in rows]
+
+def delete_user(user_id):
+    conn = connect()
+    conn.execute("DELETE FROM cosmetics WHERE user_id=?",(user_id,))
+    conn.execute("DELETE FROM deleted WHERE user_id=?",(user_id,))
+    conn.execute("DELETE FROM push_subscriptions WHERE user_id=?",(user_id,))
+    conn.execute("DELETE FROM users WHERE id=?",(user_id, ))
+    conn.commit()
+    conn.close()
