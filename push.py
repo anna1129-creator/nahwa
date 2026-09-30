@@ -1,25 +1,31 @@
 import os
 import json
 from dotenv import load_dotenv
-from pywebpush import webpush
 import storage
 import message
 from cosmetic import from_dict
+from pywebpush import webpush, WebPushException
 
 load_dotenv()
 
 def send_to_user(user_id, title, body):
     for sub in storage.load_subscriptions(user_id):
-        webpush(
-            subscription_info={
-                "endpoint": sub['endpoint'],
-                "keys": {"p256dh":sub["p256dh"],
-                "auth" : sub["auth"]},
-                },
-            data=json.dumps({"title": title, "body": body}),
-            vapid_private_key=os.getenv("VAPID_PRIVATE_KEY"),
-            vapid_claims={"sub": os.getenv("VAPID_SUBJECT")},
-        )
+        try:
+            webpush(
+                subscription_info={
+                    "endpoint": sub['endpoint'],
+                    "keys": {"p256dh":sub["p256dh"],
+                    "auth" : sub["auth"]},
+                    },
+                data=json.dumps({"title": title, "body": body}),
+                vapid_private_key=os.getenv("VAPID_PRIVATE_KEY"),
+                vapid_claims={"sub": os.getenv("VAPID_SUBJECT")},
+            )
+        except WebPushException as e:
+            if e.status_code in (404, 410):
+                storage.delete_subscription(user_id,sub["endpoint"])
+            else:
+                print("알림 실패:", e)
 
 def send_today(user_id):
     items = []
