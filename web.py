@@ -108,11 +108,12 @@ def home():
 def subscribe():
     uid = session["user_id"]
     sub = request.get_json()
-    if not sub or "endpoint" not in sub:
+    if not sub or "endpoint" not in sub or "keys" not in sub or "p256dh" not in sub['keys'] or "auth" not in sub["keys"]:
         return {"ok": False}, 400
     storage.save_subscription(uid, sub["endpoint"], 
                                   sub["keys"]["p256dh"], 
                                   sub["keys"]["auth"])
+    
     return {"ok": True}
     
 @app.route("/list")
