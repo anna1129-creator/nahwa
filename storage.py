@@ -29,8 +29,8 @@ def load_all(user_id):
 def add_item(item, user_id):
     conn = connect()
     conn.execute(
-        "INSERT INTO cosmetics (brand, name, open_date, pao_month, exp, pao_expiry, category,user_id)"
-        "VALUES (?,?,?,?,?,?,?,?)",
+        "INSERT INTO cosmetics (brand, name, open_date, pao_month, exp, pao_expiry, category, pao_guessed,user_id)"
+        "VALUES (?,?,?,?,?,?,?,?,?)",
         (item["brand"],
          item["name"],
          item["open_date"],
@@ -38,6 +38,7 @@ def add_item(item, user_id):
          item.get("exp"),
          str(date_utils.add_month(date_utils.to_date(item["open_date"]),item["pao_month"])),
          item.get("category"),
+         item.get("pao_guessed" ,0),
          user_id)
     )
     conn.commit()
@@ -52,7 +53,7 @@ def get_item(cid, user_id):
 def update_item(item, user_id):
     conn = connect()
     conn.execute(
-        "UPDATE cosmetics SET brand=?, name=?, open_date=?, pao_month=?, exp=? ,pao_expiry=? ,category=? WHERE id=? AND user_id=?",
+        "UPDATE cosmetics SET brand=?, name=?, open_date=?, pao_month=?, exp=? ,pao_expiry=? ,category=?, pao_guessed=? WHERE id=? AND user_id=?",
         (item["brand"],
           item["name"], 
          item["open_date"],
@@ -60,6 +61,7 @@ def update_item(item, user_id):
          item.get("exp"),
          str(date_utils.add_month(date_utils.to_date(item["open_date"]),item["pao_month"])),
          item.get("category"),
+         item.get("pao_guessed",0),
          item["id"],
          user_id))
     conn.commit()

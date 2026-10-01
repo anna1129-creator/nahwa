@@ -164,9 +164,11 @@ def add_form():
             return oops("개봉일을 다시 확인해주세요.", "/add")
         if request.form["pao_month"] == "":
             item["pao_month"] = category.guess_pao(item["category"])
+            item["pao_guessed"] = 1
             if item["pao_month"] is None:
                 return oops("종류를 고르거나 개봉 후 사용기간을 입력해주세요.", "/list")
         else:
+            item["pao_guessed"] = 0
             try:
                 item["pao_month"] = int(request.form["pao_month"])
             except ValueError:
@@ -241,9 +243,11 @@ def edit(cid):
             return oops("개봉일을 다시 확인해주세요.", "/list")
         if request.form["pao_month"] == "":
             cos["pao_month"] = category.guess_pao(cos["category"])
+            cos["pao_guessed"] = 1
             if cos["pao_month"] is None:
                 return oops("종류를 고르거나 개봉 후 사용기간을 입력해주세요.", "/list")
         else:
+            cos["pao_guessed"] = 0
             try:
                 cos["pao_month"] = int(request.form["pao_month"])
             except ValueError:
