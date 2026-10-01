@@ -99,7 +99,7 @@ def home():
     <button id = "notify-btn">알림 받기</button>
     <p> 🌼 곧 지나요 {s['임박']}개 </p>
     <p> 🍂 지났어요 {s['지남']}개 </p>
-    <a href = "/photo"> 사진으로 등록</a>
+    <a href = "/photo"> 등록</a>
     <a href = "/list"> 내 화장대</a>
 """
     return page("나화",body)
