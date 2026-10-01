@@ -11,6 +11,7 @@ from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 from flask import url_for
 from markupsafe import escape
+import category
 
 
 load_dotenv()
@@ -60,6 +61,17 @@ def page(title, body, menu=True):
 """
 def oops(message, back="/list"):
     return page("oopsy! 잠시만요", f"<p>{message}</p><a href='{back}'>돌아가기</a>")
+
+def category_html(selected=""):
+    html = ""
+    for big, smalls in category.CATEGORIES.items():
+        html += f"<details><summary>{big}</summary>"
+        for small in smalls:
+            checked = "checked" if small == selected else ""
+            html += f'<label><input type="radio" name = "category" value="{small}" {checked}> {small}</label>'
+        html += "</details>"
+    return html
+
 FLOWER = {"bloom": "🌸", "tilt": "🌼", "wilt": "🥀", "fallen": "🍂"}
 def form_html(item=None, action="/add", title="화장품 등록"):
     if item is None:
@@ -70,6 +82,8 @@ def form_html(item=None, action="/add", title="화장품 등록"):
         <label>제품명 <input name="name" value="{escape(item.get('name') or '')}" required></label><br>
         <label>개봉일 <input name="open_date" type="date" value="{escape(item.get('open_date') or '')}" required></label><br>
         <label>개봉 후 사용기간 <input name="pao_month" type="number" min="1" value="{escape(item.get('pao_month') or '')}" required> 개월</label>
+        <p>종류</p>
+        {category_html(item.get('category') or '')}
         <button type="submit">저장</button>
     </form>
 """)
@@ -143,6 +157,7 @@ def add_form():
         item["brand"]= request.form["brand"]
         item["name"] = request.form["name"]
         item["open_date"] = request.form["open_date"]
+        item["category"] = request.form.get("category")
         try:
             date_utils.to_date(item['open_date'])
         except (ValueError, IndexError):
@@ -214,6 +229,7 @@ def edit(cid):
         cos["brand"] = request.form["brand"]
         cos["name"] = request.form["name"]
         cos["open_date"] = request.form["open_date"]
+        cos["category"] = request.form.get("category")
         try: 
             date_utils.to_date(cos['open_date'])
         except (ValueError, IndexError):

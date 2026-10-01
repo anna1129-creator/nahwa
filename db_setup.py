@@ -48,6 +48,12 @@ except sqlite3.OperationalError:
     pass
 print("cosmetics 칸:", [c[1] for c in conn.execute("PRAGMA table_info(cosmetics)")])
 
+try:
+    conn.execute("ALTER TABLE cosmetics ADD COLUMN category TEXT")
+except sqlite3.OperationalError:
+    pass
+print("cosmetics 칸:", [c[1] for c in conn.execute("PRAGMA table_info(cosmetics)")])
+
 conn.execute("""
 CREATE TABLE IF NOT EXISTS usage(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
