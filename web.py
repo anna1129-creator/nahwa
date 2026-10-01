@@ -81,7 +81,7 @@ def form_html(item=None, action="/add", title="화장품 등록"):
         <label>브랜드 <input name="brand" value="{escape(item.get('brand') or '')}" required></label><br>
         <label>제품명 <input name="name" value="{escape(item.get('name') or '')}" required></label><br>
         <label>개봉일 <input name="open_date" type="date" value="{escape(item.get('open_date') or '')}" required></label><br>
-        <label>개봉 후 사용기간 <input name="pao_month" type="number" min="1" value="{escape(item.get('pao_month') or '')}" required> 개월</label>
+        <label>개봉 후 사용기간 <input name="pao_month" type="number" min="1" value="{escape(item.get('pao_month') or '')}"> 개월</label>
         <p>종류</p>
         {category_html(item.get('category') or '')}
         <button type="submit">저장</button>
@@ -162,10 +162,15 @@ def add_form():
             date_utils.to_date(item['open_date'])
         except (ValueError, IndexError):
             return oops("개봉일을 다시 확인해주세요.", "/add")
-        try:
-            item["pao_month"] = int(request.form["pao_month"])
-        except ValueError:
-            return oops("개봉 후 사용기간은 숫자로 입력해주세요.", "/add")
+        if request.form["pao_month"] == "":
+            item["pao_month"] = category.guess_pao(item["category"])
+            if item["pao_month"] is None:
+                return oops("종류를 고르거나 개봉 후 사용기간을 입력해주세요.", "/list")
+        else:
+            try:
+                item["pao_month"] = int(request.form["pao_month"])
+            except ValueError:
+                return oops("개봉 후 사용기간은 숫자로 입력해주세요.", "/add")
         if item["pao_month"] <=0:
             return oops("개봉 후 사용기간은 1 이상이어야 해요.", "/add")
         storage.add_item(item,uid)
@@ -234,10 +239,16 @@ def edit(cid):
             date_utils.to_date(cos['open_date'])
         except (ValueError, IndexError):
             return oops("개봉일을 다시 확인해주세요.", "/list")
-        try:
-            cos["pao_month"] = int(request.form["pao_month"])
-        except ValueError:
-            return oops("개봉 후 사용기간은 숫자로 입력해주세요.",'/list')
+        if request.form["pao_month"] == "":
+            cos["pao_month"] = category.guess_pao(cos["category"])
+            if cos["pao_month"] is None:
+                return oops("종류를 고르거나 개봉 후 사용기간을 입력해주세요.", "/list")
+        else:
+            try:
+                cos["pao_month"] = int(request.form["pao_month"])
+            except ValueError:
+                return oops("개봉 후 사용기간은 숫자로 입력해주세요.", "/list")
+
         if cos["pao_month"] <=0:
             return oops("개봉 후 사용기간은 1 이상이어야 해요.", '/list')
         storage.update_item(cos, uid)
