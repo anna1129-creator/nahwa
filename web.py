@@ -236,8 +236,14 @@ def logout():
     session.clear()
     return redirect("/login")
 
-if __name__ == "__main__":
-    app.run(debug=True)
+@app.route("/unsubscribe", methods=["POST"])
+def unsubscribe():
+    uid= session["user_id"]
+    sub = request.get_json()
+    if not sub or 'endpoint' not in sub:
+        return {"ok":False}, 400
+    storage.delete_subscription(uid,sub["endpoint"])
+    return {"ok":True}
 
 @app.route("/account/delete", methods=["GET", "POST"])
 def delete_account():
@@ -259,4 +265,7 @@ def delete_account():
         </form>
         <a href="/">취소</a>
         """)
-    
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

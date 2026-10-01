@@ -39,3 +39,22 @@ if (openDate) {
             }
     });
 }
+
+const logoutLink = document.querySelector('a[href="/logout"]');
+
+if (logoutLink) {
+    logoutLink.addEventListener("click", async (event) => {
+        event.preventDefault();
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) {
+            await fetch("/unsubscribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(sub),
+            });
+            await sub.unsubscribe();
+        }
+        location.href = "/logout";
+    });
+}
