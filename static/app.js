@@ -137,6 +137,36 @@ if (logoutLink) {
     });
 }
 
+// 홈: 나화몬을 누르면 말풍선이 한 가지씩 바뀌고, 다 보면 처음 말로 돌아온다
+const monBtn = document.getElementById("mon-btn");
+
+if (monBtn) {
+    const monSay = document.getElementById("mon-say");
+    const monTap = document.getElementById("mon-tap");
+    const firstSay = monSay.innerHTML;
+    const tips = [
+        "<b>알고 있었나요?</b><br>상자의 날짜는 <b>뜯기 전</b>까지예요.",
+        "뜯은 뒤에는 상자의<br><b>통 그림(6M, 12M)</b>만큼만 써요.",
+        "<b>뜯은 날</b>만 적어 두면<br>나화가 세어 줄게요.",
+    ];
+    let step = 0;
+
+    monBtn.addEventListener("click", () => {
+        step = (step + 1) % (tips.length + 1);
+        if (step === 0) {
+            monSay.innerHTML = firstSay;
+            monTap.textContent = "눌러 보세요";
+            return;
+        }
+        let dots = "";
+        for (let i = 1; i <= tips.length; i++) {
+            dots += i === step ? "<b>●</b>" : "○";
+        }
+        monSay.innerHTML = tips[step - 1] + '<div class="dots3">' + dots + "</div>";
+        monTap.textContent = "또 눌러 보세요";
+    });
+}
+
 const paoInput = document.querySelector('input[name="pao_month"]');
 
 document.querySelectorAll('input[name="pao_pick"]').forEach((pick) => {

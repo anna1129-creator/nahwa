@@ -237,9 +237,9 @@ def home():
     body = f"""
     <div class="date">{today.month}월 {today.day}일 {weekday}요일</div>
     <h1 class="hl">오늘의 화장대</h1>
-    <div class="note"><div class="tape"></div><div class="row">
-        {img("nahwamon_hi", 104)}
-        <div class="grow">{say}</div>
+    <div class="note"><div class="tape"></div><span class="tap" id="mon-tap">눌러 보세요</span><div class="row">
+        <button type="button" class="mon" id="mon-btn" aria-label="나화몬 이야기">{img("nahwamon_hi", 104)}</button>
+        <div class="grow" id="mon-say">{say}</div>
     </div></div>
     <div class="stk">
         <div class="rnd"><div class="num">{s['임박']}</div>곧 지나요</div>
@@ -247,7 +247,7 @@ def home():
     </div>
     {tag}
     <div class="btns">
-        <a class="btn main" href="/photo">화장품 등록</a>
+        <a class="btn main wide" href="/photo">화장품 등록</a>
         <a class="btn" href="/list">내 화장대</a>
         <a class="btn" href="/alarm">{img("ic_bell", 24)}알림</a>
     </div>
@@ -336,7 +336,18 @@ def cos_list():
             <div class="rt">{img("fl_pink_" + cos.flower, 52)}<span class="pill {hot}">{left_text}</span></div>
         </div></div>"""
     if not objs:
-        html = f'<div class="empty">{img("nahwamon_hi", 110)}<br>아직 화장품이 없어요.<br><a href="/photo">첫 화장품 등록하기</a></div>'
+        # 등록 전: 빈 꽃밭과 첫 꽃 심기 버튼만 보여 준다
+        html = f"""
+        <div class="st">아직 꽃이 없어요</div>
+        <div class="gp">
+            <div class="hill" style="left:-50px;width:300px;height:120px"></div>
+            <div class="hill" style="right:-70px;width:330px;height:136px"></div>
+            <div class="hole">여기에<br>첫 꽃이 피어요</div>
+            <div class="gp-mon">{img("nahwamon_hi", 96)}</div>
+        </div>
+        <div class="lead">화장품을 <b>뜯은 날</b>을 적으면 꽃이 피고,<br>사용기간이 끝나 가면 꽃이 시들어요.<br>시들기 전에 알려 드릴게요.</div>
+        <a class="save" href="/photo">첫 꽃 심기 (화장품 등록)</a>"""
+        return page("내 화장대", html)
     stages = []
     for cos in objs:
         stages.append(cos.flower)
