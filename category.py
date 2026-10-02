@@ -24,3 +24,17 @@ PAO_GUESS = {
 
 def guess_pao(small):
     return PAO_GUESS.get(small)
+
+
+FRIEND = {"기초": "f_drop", "피부": "f_puff", "색조": "f_lip"}
+
+def big_of(small):
+    for big, smalls in CATEGORIES.items():
+        if small in smalls:
+            return big
+    return None
+
+def friend(small):
+    if small in ("크림·로션", "선크림"):
+        return "f_cream"
+    return FRIEND.get(big_of(small), "nahwamon")

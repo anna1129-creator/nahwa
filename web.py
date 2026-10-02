@@ -12,6 +12,8 @@ from dotenv import load_dotenv
 from flask import url_for
 from markupsafe import escape
 import category
+import fortune
+from datetime import date
 
 
 load_dotenv()
@@ -25,7 +27,6 @@ google = oauth.register(
     client_secret=os.getenv('GOOGLE_CLIENT_SECRET'),
     server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
     client_kwargs={"scope":"openid"},
-
 )
 @app.before_request
 def require_login():
@@ -34,66 +35,152 @@ def require_login():
         return None
     if session.get("user_id")is None:
         return redirect("/login")
-def page(title, body, menu=True):
-    menu_html = """
-    <a href="/">홈</a>
+def img(name, width):
+    return f'<img src="/static/img/{name}.svg" width="{width}" alt="">'
+
+def tabs_html(center):
+    if center == "plus":
+        mid = '<a class="fab" href="/photo">+</a>'
+    else:
+        mid = f'<a class="fab home" href="/">{img("ic_home", 38)}</a>'
+    return f"""
+    <nav class="tabs">
+        <a href="/fortune">{img("ic_cookie", 34)}포춘쿠키</a>
+        <a href="/list">{img("ic_mirror", 34)}화장대</a>
+        {mid}
+        <button type="button" id="notify-btn">{img("ic_bell", 34)}알림</button>
+        <label for="menu-toggle">{img("ic_more", 34)}더보기</label>
+    </nav>
+    """
+
+def page(title, body, menu=True, tab="home", cls=""):
+    menu_html = f"""
     <input type="checkbox" id="menu-toggle" hidden>
-    <label for="menu-toggle" class="hamburger">☰</label>
+    <div class="top">
+        <a class="logo" href="/"><span class="en">nahwa</span><span class="ko">나화</span></a>
+        <label for="menu-toggle" class="hamburger">{img("ic_more", 30)}</label>
+    </div>
     <nav class="menu">
-            <a href="/list">내 화장대</a>
-            <a href="/photo">사진으로 등록</a>
-            <a href="/add">직접 입력</a>
-            <a href="/logout">로그아웃</a>
-            <a href="/account/delete">계정 삭제</a>
-        </nav>
-        """
+        <a href="/list">내 화장대</a>
+        <a href="/photo">사진으로 등록</a>
+        <a href="/add">직접 입력</a>
+        <a href="/logout">로그아웃</a>
+        <a href="/account/delete">계정 삭제</a>
+    </nav>
+    """
+    tabs = tabs_html(tab)
+    if tab == "":
+        tabs = ""
     if not menu:
         menu_html = ""
-    return f"""
+        tabs = ""
+    h1 = f"<h1>{title}</h1>"
+    if title == "":
+        h1 = ""
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel= "manifest" href="/static/manifest.json">
+    <title>나화</title>
+    <link rel="manifest" href="/static/manifest.json">
     <link rel="apple-touch-icon" href="/static/icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Dongle:wght@700&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
     <script src="/static/app.js" defer></script>
+</head>
+<body class="{cls}">
     {menu_html}
-    <h1>{title}</h1>
+    {h1}
     {body}
+    {tabs}
+</body>
+</html>
 """
+
 def oops(message, back="/list"):
     return page("oopsy! 잠시만요", f"<p>{message}</p><a href='{back}'>돌아가기</a>")
 
 def category_html(selected=""):
-    html = ""
-    for big, smalls in category.CATEGORIES.items():
-        html += f"<details><summary>{big}</summary>"
-        for small in smalls:
+    bigs = ""
+    chips = ""
+    for i, (big, smalls) in enumerate(category.CATEGORIES.items()):
+        checked = "checked" if selected in smalls else ""
+        bigs += f'<input type="radio" name="big" id="big-{i}" hidden {checked}>'
+        bigs += f'<label class="bt" for="big-{i}">{img(category.FRIEND.get(big, "nahwamon"), 46)}{big}</label>'
+        chips += f'<div class="chips c{i}">'
+        for j, small in enumerate(smalls):
             checked = "checked" if small == selected else ""
-            html += f'<label><input type="radio" name = "category" value="{small}" {checked}> {small}</label>'
-        html += "</details>"
-    return html
+            chips += f'<input type="radio" name="category" id="cat-{i}-{j}" value="{small}" hidden {checked}>'
+            chips += f'<label class="chip" for="cat-{i}-{j}">{small}</label>'
+        chips += "</div>"
+    return f'<div class="cats">{bigs}{chips}</div>'
 
-FLOWER = {"bloom": "🌸", "tilt": "🌼", "wilt": "🥀", "fallen": "🍂"}
-def form_html(item=None, action="/add", title="화장품 등록"):
+def form_html(item=None, action="/add", title="화장품 등록", from_photo=False):
     if item is None:
         item = {"brand": "", "name": "", "open_date": "", "pao_month": ""}
+
+    pao = item.get("pao_month") or ""
+    if item.get("pao_guessed") or pao == "":
+        pick = "guess"
+        pao = ""
+    elif str(pao) in ("6", "12"):
+        pick = str(pao)
+    else:
+        pick = "direct"
+    jars = ""
+    for value, icon, text in [("6", "pao_6", "6개월"), ("12", "pao_12", "12개월"),
+                              ("direct", "pao_direct", "직접 입력"), ("guess", "pao_guess", "모르겠어요")]:
+        checked = "checked" if value == pick else ""
+        jars += f'<input type="radio" name="pao_pick" id="pp-{value}" value="{value}" hidden {checked}>'
+        jars += f'<label class="jb" for="pp-{value}">{img(icon, 42)}{text}</label>'
+
+    note = ""
+    if from_photo:
+        note = f"""
+        <div class="note"><div class="tape"></div><div class="row">
+            {img("nahwamon_hi", 84)}
+            <div class="grow">사진에서 읽어 왔어요.<br><b>점선 칸</b>과 틀린 곳만 고쳐 주세요!</div>
+        </div></div>"""
+
+    def box(key):
+        if from_photo and not item.get(key):
+            return 'class="in miss" placeholder="못 읽었어요. 직접 적어 주세요"'
+        return 'class="in"'
+
     return page(title, f"""
+    {note}
     <form method="post" action="{action}">
-        <label>브랜드 <input name="brand" value="{escape(item.get('brand') or '')}" required></label><br>
-        <label>제품명 <input name="name" value="{escape(item.get('name') or '')}" required></label><br>
-        <label>개봉일 <input name="open_date" type="date" value="{escape(item.get('open_date') or '')}" required></label><br>
-        <label>개봉 후 사용기간 <input name="pao_month" type="number" min="1" value="{escape(item.get('pao_month') or '')}"> 개월</label>
-        <p>종류</p>
+        <span class="lb">어떤 종류예요?</span>
         {category_html(item.get('category') or '')}
-        <button type="submit">저장</button>
+        <label class="lb" for="f-brand">브랜드</label>
+        <input id="f-brand" name="brand" value="{escape(item.get('brand') or '')}" {box('brand')} required>
+        <label class="lb" for="f-name">제품명</label>
+        <input id="f-name" name="name" value="{escape(item.get('name') or '')}" {box('name')} required>
+        <label class="lb" for="f-date">개봉일</label>
+        <input id="f-date" name="open_date" type="date" value="{escape(item.get('open_date') or '')}" {box('open_date')} required>
+        <span class="lb">상자에 어떤 그림이 있어요?</span>
+        <div class="jars">
+            {jars}
+            <div class="direct"><input class="in" name="pao_month" type="number" min="1" value="{pao}"> 개월</div>
+        </div>
+        <button type="submit" class="save">저장</button>
     </form>
 """)
+
 @app.route("/login")
 def login():
     if session.get("user_id") is not None:
         return redirect("/")
-    body ="""<a href="/login/google">Google로 로그인</a>
-            <p>공용 컴퓨터라면 사용 후 구글 계정에서도 로그아웃하세요</p>"""
-    return page("로그인 하세요",body,menu=False)
+    body = """
+<div class="splash">
+    <span class="logo big"><span class="en">nahwa</span><span class="ko">나화</span></span>
+    <div class="mean"><b>나</b>만의 <b>화</b>장대</div>
+    <a class="btn main" href="/login/google">Google로 로그인</a>
+    <p class="small">공용 컴퓨터라면 사용 후<br>구글 계정에서도 로그아웃하세요</p>
+</div>"""
+    return page("", body, menu=False)
+
 @app.route("/login/google")
 def login_google():
     return google.authorize_redirect(url_for("callback", _external=True),prompt="select_account")
@@ -109,14 +196,50 @@ def callback():
 def home():
     uid = session["user_id"]
     s = report.summary(uid)
+    today = date.today()
+    weekday = "월화수목금토일"[today.weekday()]
+
+    # 아직 안 지난 것 중에서 가장 급한 화장품 찾기
+    hurry = None
+    for c in storage.load_all(uid):
+        cos = from_dict(c)
+        if cos.left >= 0 and (hurry is None or cos.left < hurry.left):
+            hurry = cos
+            hurry.category = c.get("category")
+    tag = ""
+    if hurry is not None:
+        left_text = f"{hurry.left}일"
+        if hurry.left == 0:
+            left_text = "오늘"
+        tag = f"""
+        <a class="tag" href="/list"><div class="row">
+            {img(category.friend(hurry.category), 48)}
+            <div class="grow"><div class="brand">가장 급해요</div><div class="name">{escape(hurry.name)}</div></div>
+            <div class="stamp">{left_text}</div>
+        </div></a>"""
+
+    say = f"곧 지나는 화장품이<br><b>{s['임박']}개</b> 있어요!"
+    if s['임박'] == 0:
+        say = "서둘러 쓸 화장품이<br>없어요. 좋아요!"
     body = f"""
-    <button id = "notify-btn">알림 받기</button>
-    <p> 🌼 곧 지나요 {s['임박']}개 </p>
-    <p> 🍂 지났어요 {s['지남']}개 </p>
-    <a href = "/photo"> 등록</a>
-    <a href = "/list"> 내 화장대</a>
+    <div class="date">{today.month}월 {today.day}일 {weekday}요일</div>
+    <h1 class="hl">오늘의 화장대</h1>
+    <div class="note"><div class="tape"></div><div class="row">
+        {img("nahwamon_hi", 104)}
+        <div class="grow">{say}</div>
+    </div></div>
+    <div class="stk">
+        <div class="rnd"><div class="num">{s['임박']}</div>곧 지나요</div>
+        <div class="rnd w"><div class="num">{s['지남']}</div>지났어요</div>
+    </div>
+    {tag}
+    <div class="btns">
+        <a class="btn main" href="/photo">화장품 등록</a>
+        <a class="btn" href="/list">내 화장대</a>
+        <label class="btn" for="notify-btn">{img("ic_bell", 24)}알림</label>
+    </div>
 """
-    return page("나화",body)
+    return page("", body, tab="plus", cls="dots")
 
 @app.route("/subscribe", methods=["POST"])
 def subscribe():
@@ -130,24 +253,81 @@ def subscribe():
     
     return {"ok": True}
     
+def garden_html(stages):
+    """꽃밭. 다섯 송이까지는 한 줄, 넘으면 급한 것을 앞줄에 크게, 나머지를 뒷줄에 작게 심는다.
+    그리는 꽃은 서른 송이까지(앞줄 6 + 뒷줄 24). 전체 수는 제목에 적는다."""
+    arc = """<svg width="110" height="66" viewBox="0 0 110 66">
+        <path id="arc" d="M15 46A46 46 0 0 1 95 46" fill="none"/>
+        <text font-family="Dongle" font-weight="700" font-size="27" fill="#8B5E34" letter-spacing="0.5" text-anchor="middle">
+        <textPath href="#arc" startOffset="50%">돌아가기</textPath></text></svg>"""
+    home_btn = f'<a class="hb" href="/">{arc}{img("nahwamon", 80)}</a>'
+    height = 164
+    if len(stages) <= 5:
+        front = ""
+        for stage in stages:
+            front += img("fl_pink_" + stage, 60)
+        rows = f'<div class="gf" style="bottom:30px;padding:0 12px 0 22px">{front}{home_btn}</div>'
+    else:
+        per = 6
+        front = ""
+        for stage in stages[:per]:
+            front += img("fl_pink_" + stage, 46)
+        rows = f'<div class="gf" style="bottom:28px;padding:0 6px 0 12px">{front}{home_btn}</div>'
+        back = stages[per:per + 24]
+        line = 0
+        for start in range(0, len(back), 8):
+            small = ""
+            for stage in back[start:start + 8]:
+                small += img("fl_pink_" + stage, 32)
+            rows = f'<div class="gf" style="bottom:{66 + 16 * line}px;padding:0 120px 0 {14 + 10 * (line % 2)}px">{small}</div>' + rows
+            line += 1
+        height = 174 + 16 * line
+    return f"""
+    <div class="garden" style="height:{height}px">
+        <div class="gt">내 꽃밭 <small>{len(stages)}송이</small></div>
+        <div class="hill" style="left:-40px;width:300px;height:110px"></div>
+        <div class="hill" style="right:-60px;width:320px;height:124px"></div>
+        {rows}
+    </div>"""
+
 @app.route("/list")
 def cos_list():
     uid = session["user_id"]
-    items = storage.load_all(uid)
     objs = []
-    for c in items:
-        objs.append(from_dict(c))
+    for c in storage.load_all(uid):
+        cos = from_dict(c)
+        cos.category = c.get("category")
+        cos.pao_guessed = c.get("pao_guessed")
+        objs.append(cos)
     objs = sorted(objs, key= lambda x:x.left)
-    html = "<table>"
-    html += "<tr><th></th><th>브랜드</th><th>제품명</th><th>개봉일</th><th>만료일</th><th>남은 일수</th><th></th><th></th></tr>"
+    html = ""
     for cos in objs:
-        if cos.is_expired:
+        if cos.left < 0:
             left_text = f"{abs(cos.left)}일 지남"
+        elif cos.left == 0:
+            left_text = "오늘까지"
         else:
-            left_text = f"{cos.left}일 남음"
-        html+= f"<tr><td>{FLOWER[cos.flower]}</td><td>{escape(cos.brand)}</td><td>{escape(cos.name)}</td><td>{cos.dating}</td><td>{cos.use_by}</td><td>{left_text}</td><td><a href='/edit/{cos.id}'>수정</a></td><td><a href='/delete/{cos.id}'>삭제</a></td></tr>"
-    html += "</table>"
-    return page("내 화장대", html) 
+            left_text = f"{cos.left}일"
+        hot = "hot" if cos.left <= cos.WILT_DAYS else ""
+        kind = f" · {escape(cos.category)}" if cos.category else ""
+        guess = '<span class="gs">예상</span>' if cos.pao_guessed else ""
+        html += f"""
+        <div class="card"><div class="row">
+            {img(category.friend(cos.category), 54)}
+            <div class="grow">
+                <div class="brand">{escape(cos.brand)}{kind}</div>
+                <div class="name">{escape(cos.name)}</div>
+                <div class="under">{img("pao", 26)}{cos.pao_month}개월 {guess}</div>
+                <div class="under"><a href="/edit/{cos.id}">수정</a><a href="/delete/{cos.id}">삭제</a></div>
+            </div>
+            <div class="rt">{img("fl_pink_" + cos.flower, 52)}<span class="pill {hot}">{left_text}</span></div>
+        </div></div>"""
+    if not objs:
+        html = f'<div class="empty">{img("nahwamon_hi", 110)}<br>아직 화장품이 없어요.<br><a href="/photo">첫 화장품 등록하기</a></div>'
+    stages = []
+    for cos in objs:
+        stages.append(cos.flower)
+    return page("내 화장대", html + garden_html(stages), tab="", cls="list")
 
 @app.route("/add", methods=["GET", "POST"])
 def add_form():
@@ -215,17 +395,30 @@ def photo_form():
             ai = vision.read_photo(data)
         except Exception:
             return oops("사진을 못 읽었어요. 직접 입력해주세요", "/add")
-        return form_html(ai)
-    return page("사진으로 등록","""
-    <form method="post" enctype="multipart/form-data"
-        onsubmit="this.querySelector('button').disabled =true;
-                  this.querySelector('button').textContent = '인식 중...';">
-      <input type="file" name="photo" accept="image/*">
-      <button type="submit">인식하기</button>
+        return form_html(ai, title="맞게 읽었나요?", from_photo=True)
+    send = "document.body.classList.add('reading'); this.form.submit();"
+    return page("사진으로 등록", f"""
+    <label class="vf" for="cam">
+        <s class="c1"></s><s class="c2"></s><s class="c3"></s><s class="c4"></s>
+        {img("nahwamon", 108)}
+        <span class="ask">상자가 네모 안에<br>들어오게 찍어 주세요</span>
+        <span class="wait">읽고 있어요...<br>잠시만 기다려 주세요</span>
+    </label>
+    <div class="tips">
+        <div class="tip">{img("pao_12", 44)}이 그림이<br>보이게</div>
+        <div class="tip">{img("f_drop", 44)}글자가<br>또렷하게</div>
+        <div class="tip">{img("f_puff", 44)}밝은<br>곳에서</div>
+    </div>
+    <label class="shot" for="cam">{img("ic_cam", 46)}</label>
+    <div class="lk"><label for="album">앨범에서 고르기</label> · <a href="/add">직접 입력</a></div>
+    <form method="post" enctype="multipart/form-data">
+        <input type="file" name="photo" id="cam" accept="image/*" capture="environment" hidden onchange="{send}">
     </form>
-    <a href="/add">사진 없이 직접 입력할게요</a>
-    <a href="/list">취소</a>
+    <form method="post" enctype="multipart/form-data">
+        <input type="file" name="photo" id="album" accept="image/*" hidden onchange="{send}">
+    </form>
     """)
+
 @app.route("/edit/<int:cid>", methods=["GET","POST"])
 def edit(cid):
     uid = session["user_id"]
@@ -296,6 +489,17 @@ def delete_account():
         </form>
         <a href="/">취소</a>
         """)
+
+@app.route("/fortune")
+def fortune_page():
+    uid = session["user_id"]
+    say = fortune.pick(uid, date.today())
+    body = f"""
+    <div class="cookie">{img("ic_cookie", 170)}</div>
+    <div class="note say"><div class="tape"></div>{escape(say)}</div>
+    <div class="row bye">{img("nahwamon_hi", 96)}<div>하루에 하나씩 꺼내 드려요.<br>내일 또 만나요!</div></div>
+    """
+    return page("오늘의 포춘쿠키", body)
 
 
 if __name__ == "__main__":

@@ -58,3 +58,19 @@ if (logoutLink) {
         location.href = "/logout";
     });
 }
+
+const paoInput = document.querySelector('input[name="pao_month"]');
+
+document.querySelectorAll('input[name="pao_pick"]').forEach((pick) => {
+    pick.addEventListener("change", () => {
+        if (pick.value === "guess") {
+            paoInput.value = "";
+        } else if (pick.value !== "direct") {
+            paoInput.value = pick.value;
+        }
+    });
+});
+
+window.addEventListener("pageshow", () => {
+    document.body.classList.remove("reading");
+});
