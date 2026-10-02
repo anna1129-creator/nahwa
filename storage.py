@@ -118,3 +118,11 @@ def delete_user(user_id):
     conn.execute("DELETE FROM users WHERE id=?",(user_id, ))
     conn.commit()
     conn.close()
+
+def find_user(google_sub):
+    conn = connect()
+    row = conn.execute("SELECT id FROM users WHERE google_sub = ?", (google_sub,)).fetchone()
+    conn.close()
+    if row is None:
+        return None
+    return row["id"]

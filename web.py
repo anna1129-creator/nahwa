@@ -64,6 +64,7 @@ def page(title, body, menu=True, tab="home", cls=""):
         <a href="/list">내 화장대</a>
         <a href="/photo">사진으로 등록</a>
         <a href="/add">직접 입력</a>
+        <a href="/welcome">나화 이야기</a>
         <a href="/logout">로그아웃</a>
         <a href="/account/delete">계정 삭제</a>
     </nav>
@@ -189,7 +190,10 @@ def login_google():
 def callback():
     token = google.authorize_access_token()
     sub = token["userinfo"]["sub"]
+    first_time = storage.find_user(sub) is None
     session["user_id"]= storage.get_or_create_user(sub)
+    if first_time:
+        return redirect("/welcome")
     return redirect("/")
 
 @app.route("/")
@@ -501,6 +505,51 @@ def fortune_page():
     """
     return page("오늘의 포춘쿠키", body)
 
+
+@app.route("/welcome")
+def welcome():
+    today = date.today()
+    box_date = f"{today.year + 2}.{today.month:02d}.{today.day:02d}"
+    body = f"""
+    <div class="top">
+        <span class="logo"><span class="en">nahwa</span><span class="ko">나화</span></span>
+        <a class="skip" href="/">건너뛰기</a>
+    </div>
+    <div class="toon">
+        <section class="cut" id="cut1">
+            <span class="no">1 / 4</span><a class="nx" href="#cut2">넘기기 ›</a>
+            <div class="cap">가입을 축하해요!</div>
+            <div class="pic">{img("nahwamon_hi", 150)}</div>
+            <div class="sb">시작하기 전에<br><b>퀴즈 하나</b>만 풀어 봐요!</div>
+        </section>
+        <section class="cut" id="cut2">
+            <span class="no">2 / 4</span><a class="nx" href="#cut3">넘기기 ›</a>
+            <div class="cap">더 써도 될까요?</div>
+            <div class="pic">
+                <div class="pbox"><div class="lbl">크림</div><div class="exp">{box_date} 까지</div></div>
+                {img("pao_6", 96)}
+            </div>
+            <div class="big">상자 날짜는 <b>2년 남은</b> 크림.<br><b>8개월 전</b>에 뜯었어요.</div>
+            <div><a class="pick" href="#cut3">써도 돼요</a><a class="pick" href="#cut3">이제 그만</a></div>
+        </section>
+        <section class="cut" id="cut3">
+            <span class="no">3 / 4</span><a class="nx" href="#cut4">넘기기 ›</a>
+            <div class="cap">정답은 "이제 그만"</div>
+            <div class="pic">{img("pao_6", 130)}<div class="eq">뜯고<br>6개월</div></div>
+            <div class="big">뜯은 뒤에는 상자 날짜가 아니라<br><b>이 그림</b>이 기한이에요.<br>벌써 두 달이 지났어요.</div>
+            <div><span class="pick">써도 돼요</span><span class="pick on">이제 그만</span></div>
+        </section>
+        <section class="cut" id="cut4">
+            <span class="no">4 / 4</span>
+            <div class="cap">그래서 나화가 있어요</div>
+            <div class="pic">{img("ic_bell", 64)}{img("nahwamon_hi", 120)}</div>
+            <div class="sb"><b>뜯은 날</b>을 기억했다가<br>지나기 전에 알려 줄게요.</div>
+            <a class="go" href="/photo">첫 화장품 등록하기</a>
+            <a class="later" href="/">나중에 할게요</a>
+        </section>
+    </div>
+    """
+    return page("", body, menu=False, cls="welcome")
 
 if __name__ == "__main__":
     app.run(debug=True)
