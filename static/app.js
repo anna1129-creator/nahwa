@@ -1,13 +1,89 @@
-const VAPID_PUBLIC_KEY = "BCZsjt2jD6Y9VaIDaUFge1yoUiLQ78y4eDL0lJ3xODwO7wmdoPWX-rqLgUQxNjhUSxv6e904e-TqN1RGd6hbw2I";
+// 서버가 페이지에 적어 준 공개 키를 쓰고, 없으면(내 컴퓨터) 아래 키를 쓴다
+const LOCAL_KEY = "BCZsjt2jD6Y9VaIDaUFge1yoUiLQ78y4eDL0lJ3xODwO7wmdoPWX-rqLgUQxNjhUSxv6e904e-TqN1RGd6hbw2I";
+const keyMeta = document.querySelector('meta[name="vapid-key"]');
+const VAPID_PUBLIC_KEY = (keyMeta && keyMeta.content) || LOCAL_KEY;
+const canPush = "serviceWorker" in navigator && "PushManager" in window;
 
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js");
 }
 
+// 이 브라우저의 구독을 서버에 알려 준다
+async function saveSubscription(sub) {
+    await fetch("/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sub),
+    });
+}
+
+// 이 브라우저의 구독을 서버와 브라우저 양쪽에서 지운다
+async function dropSubscription() {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+        await fetch("/unsubscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(sub),
+        });
+        await sub.unsubscribe();
+    }
+}
+
+// 구독을 만들 때 쓴 키가 지금 키와 같은지 (키가 바뀌면 예전 구독으로는 알림이 안 간다)
+function sameKey(sub) {
+    const text = VAPID_PUBLIC_KEY + "=".repeat((4 - VAPID_PUBLIC_KEY.length % 4) % 4);
+    const raw = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+    const old = new Uint8Array(sub.options.applicationServerKey || []);
+    if (old.length !== raw.length) {
+        return false;
+    }
+    for (let i = 0; i < raw.length; i++) {
+        if (old[i] !== raw.charCodeAt(i)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+const alarmOn = document.getElementById("alarm-on");
+const alarmOff = document.getElementById("alarm-off");
+const alarmWait = document.getElementById("alarm-wait");
+const alarmMsg = document.getElementById("alarm-msg");
+
+// 알림 화면: 이 브라우저에서 켜져 있는지 보고 맞는 쪽을 보여 준다
+async function showAlarmState() {
+    if (!alarmOn) {
+        return;
+    }
+    let sub = null;
+    if (canPush) {
+        const reg = await navigator.serviceWorker.ready;
+        sub = await reg.pushManager.getSubscription();
+        if (sub && !sameKey(sub)) {
+            await dropSubscription();
+            sub = null;
+        }
+        if (sub) {
+            await saveSubscription(sub);
+        }
+    } else {
+        alarmMsg.textContent = "이 브라우저에서는 알림을 쓸 수 없어요. 아이폰은 홈 화면에 추가한 뒤에 켤 수 있어요.";
+    }
+    alarmWait.hidden = true;
+    alarmOn.hidden = !sub;
+    alarmOff.hidden = !!sub;
+}
+showAlarmState();
+
 const bnt = document.getElementById("notify-btn");
 
 if (bnt) {
     bnt.addEventListener("click", async () => {
+        if (!canPush) {
+            return;
+        }
         const result = await Notification.requestPermission();
         if (result === "granted") {
             const reg = await navigator.serviceWorker.ready;
@@ -16,12 +92,21 @@ if (bnt) {
                 applicationServerKey: VAPID_PUBLIC_KEY,
             });
 
-            await fetch("/subscribe", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(sub),
-            }); reg.showNotification("나화", { body: "알림이 켜졌어요 🌸" });
+            await saveSubscription(sub);
+            reg.showNotification("나화", { body: "알림이 켜졌어요 🌸" });
+            showAlarmState();
+        } else {
+            alarmMsg.textContent = "알림이 막혀 있어요. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요.";
         }
+    });
+}
+
+const alarmOffBtn = document.getElementById("alarm-off-btn");
+
+if (alarmOffBtn) {
+    alarmOffBtn.addEventListener("click", async () => {
+        await dropSubscription();
+        showAlarmState();
     });
 }
 
@@ -45,15 +130,8 @@ const logoutLink = document.querySelector('a[href="/logout"]');
 if (logoutLink) {
     logoutLink.addEventListener("click", async (event) => {
         event.preventDefault();
-        const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.getSubscription();
-        if (sub) {
-            await fetch("/unsubscribe", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(sub),
-            });
-            await sub.unsubscribe();
+        if (canPush) {
+            await dropSubscription();
         }
         location.href = "/logout";
     });

@@ -409,6 +409,50 @@ body.list { padding-bottom: 230px; }
 .mean b { font-family: "Dongle", sans-serif; font-weight: 700; font-size: 64px; line-height: .7; color: var(--brown); vertical-align: -5px; }
 .small { font-size: 16px; color: var(--gray); }
 
+/* ── 알림 ── */
+[hidden] { display: none !important; }
+.ctr { margin-top: 14px; text-align: center; }
+.lead { margin: 6px 0 10px; font-size: 22px; line-height: 1.35; text-align: center; }
+.lead b { color: var(--brown); }
+.step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--white);
+    border: 2px solid var(--butter);
+    border-radius: 18px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-size: 19px;
+    line-height: 1.25;
+}
+.step i {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--butter);
+    border: 2px solid var(--brown);
+    font-family: "Dongle", sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 26px;
+    text-align: center;
+    color: var(--brown);
+}
+.sec { font-family: "Dongle", sans-serif; font-weight: 700; font-size: 30px; line-height: 1; color: var(--brown); margin: 16px 2px 0; }
+.ab {
+    flex: none;
+    margin: 0;
+    padding: 1px 14px;
+    background: var(--white);
+    border: 2px solid var(--brown);
+    border-radius: 999px;
+    box-shadow: none;
+    font-size: 17px;
+}
+
 body.welcome { padding-bottom: 16px; }
 .skip { font-size: 16px; color: var(--gray); }
 .toon {

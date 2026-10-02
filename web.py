@@ -13,10 +13,18 @@ from flask import url_for
 from markupsafe import escape
 import category
 import fortune
-from datetime import date
+from datetime import date, timedelta
+import push
+import message
+import hmac
+import time
 
 
 load_dotenv()
+# 서버 시계가 한국 시간이 아니어도 "오늘"을 한국 날짜로 계산한다 (윈도우에는 tzset 이 없다)
+os.environ["TZ"] = "Asia/Seoul"
+if hasattr(time, "tzset"):
+    time.tzset()
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
@@ -30,7 +38,7 @@ google = oauth.register(
 )
 @app.before_request
 def require_login():
-    open_address = ("/login", "/callback", "/static", "/sw.js")
+    open_address = ("/login", "/callback", "/static", "/sw.js", "/cron")
     if request.path.startswith(open_address):
         return None
     if session.get("user_id")is None:
@@ -48,7 +56,7 @@ def tabs_html(center):
         <a href="/fortune">{img("ic_cookie", 34)}포춘쿠키</a>
         <a href="/list">{img("ic_mirror", 34)}화장대</a>
         {mid}
-        <button type="button" id="notify-btn">{img("ic_bell", 34)}알림</button>
+        <a href="/alarm">{img("ic_bell", 34)}알림</a>
         <label for="menu-toggle">{img("ic_more", 34)}더보기</label>
     </nav>
     """
@@ -84,6 +92,7 @@ def page(title, body, menu=True, tab="home", cls=""):
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>나화</title>
+    <meta name="vapid-key" content="{os.getenv('VAPID_PUBLIC_KEY', '')}">
     <link rel="manifest" href="/static/manifest.json">
     <link rel="apple-touch-icon" href="/static/icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Dongle:wght@700&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
@@ -240,7 +249,7 @@ def home():
     <div class="btns">
         <a class="btn main" href="/photo">화장품 등록</a>
         <a class="btn" href="/list">내 화장대</a>
-        <label class="btn" for="notify-btn">{img("ic_bell", 24)}알림</label>
+        <a class="btn" href="/alarm">{img("ic_bell", 24)}알림</a>
     </div>
 """
     return page("", body, tab="plus", cls="dots")
@@ -472,6 +481,62 @@ def unsubscribe():
         return {"ok":False}, 400
     storage.delete_subscription(uid,sub["endpoint"])
     return {"ok":True}
+
+@app.route("/alarm")
+def alarm_page():
+    uid = session["user_id"]
+    today = date.today()
+    coming = []
+    for c in storage.load_all(uid):
+        cos = from_dict(c)
+        nxt = message.next_alarm(cos.left)
+        if nxt is not None:
+            coming.append((nxt[0], cos.name, nxt[1]))
+    coming.sort(key=lambda x: x[0])
+    rows = ""
+    for days, name, text in coming[:5]:
+        day = today + timedelta(days=days)
+        when = f"{day.month}월 {day.day}일"
+        if days == 0:
+            when = "오늘"
+        rows += f"""
+        <div class="card"><div class="row">
+            <span class="pill">{when}</span>
+            <div class="grow"><div class="name">{escape(name)}</div><div class="brand">{text}</div></div>
+        </div></div>"""
+    if rows == "":
+        rows = '<p class="small">아직 올 알림이 없어요. 화장품을 등록하면 여기에 보여요.</p>'
+    body = f"""
+    <p class="small" id="alarm-wait">알림 상태를 확인하고 있어요...</p>
+    <div id="alarm-off" hidden>
+        <div class="ctr">{img("nahwamon", 110)}</div>
+        <div class="lead"><b>알림이 꺼져 있어요</b></div>
+        <div class="step"><i>1</i>끝나기 2주 전, 1주 전, 마지막 날에 알려 드려요</div>
+        <div class="step"><i>2</i>하루에 한 번, 저녁 8시쯤에만 보내요</div>
+        <button type="button" class="save" id="notify-btn">알림 켜기</button>
+        <p class="small" id="alarm-msg"></p>
+    </div>
+    <div id="alarm-on" hidden>
+        <div class="card"><div class="row">
+            {img("ic_bell", 40)}
+            <div class="grow"><div class="name">알림이 켜져 있어요</div><div class="brand">매일 저녁 8시쯤 · 하루에 한 번만</div></div>
+            <button type="button" class="ab" id="alarm-off-btn">끄기</button>
+        </div></div>
+        <h2 class="sec">앞으로 올 알림</h2>
+        {rows}
+        <p class="small">끝나기 2주 전, 1주 전, 마지막 날에 알려 드려요.</p>
+    </div>
+    """
+    return page("알림", body)
+
+@app.route("/cron/send")
+def cron_send():
+    # 바깥의 예약 서비스가 하루에 한 번 부르는 주소. 열쇠가 맞을 때만 알림을 보낸다.
+    key = os.getenv("CRON_KEY", "")
+    given = request.headers.get("X-Cron-Key", "")
+    if key == "" or not hmac.compare_digest(key.encode(), given.encode()):
+        return {"ok": False}, 404
+    return {"ok": True, "sent": push.send_all()}
 
 @app.route("/account/delete", methods=["GET", "POST"])
 def delete_account():

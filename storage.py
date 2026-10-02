@@ -103,6 +103,12 @@ def load_subscriptions(user_id):
     conn.close()
     return [dict(r) for r in rows]
 
+def subscribed_users():
+    conn = connect()
+    rows = conn.execute("SELECT DISTINCT user_id FROM push_subscriptions").fetchall()
+    conn.close()
+    return [r["user_id"] for r in rows]
+
 def delete_subscription(user_id, endpoint):
     conn = connect()
     conn.execute("DELETE FROM push_subscriptions WHERE user_id=? AND endpoint=?" ,

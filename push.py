@@ -38,3 +38,10 @@ def send_today(user_id):
     title, body = m
     send_to_user(user_id, title, body)
     return True
+
+def send_all():
+    sent = 0
+    for user_id in storage.subscribed_users():
+        if send_today(user_id):
+            sent += 1
+    return sent
