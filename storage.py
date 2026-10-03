@@ -4,8 +4,10 @@
 """
 import sqlite3
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 import date_utils
+import secrets
+
 base_dir = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(base_dir, "data", "nahwa.db")
 # JSON 에는 날짜 자료형이 없어서 글자로 저장
@@ -132,3 +134,26 @@ def find_user(google_sub):
     if row is None:
         return None
     return row["id"]
+
+def create_guest():
+    conn = connect()
+    sub = "guest:" + secrets.token_hex(8)
+    cur = conn.execute(
+        "INSERT INTO users (google_sub, created_at) VALUES (?, ?)",
+        (sub, datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+    uid = cur.lastrowid
+    conn.commit()
+    conn.close()
+    return uid
+
+def delete_old_guests(days=7):
+    cutoff = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
+    conn = connect()
+    rows = conn.execute(
+        "SELECT id FROM users WHERE google_sub LIKE ? AND created_at < ?",
+        ("guest:%", cutoff)).fetchall()
+    conn.close()
+    for r in rows:
+        delete_user(r["id"])
+    return len(rows)
+
