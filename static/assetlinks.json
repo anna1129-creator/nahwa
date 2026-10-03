@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nawha.nahwa",
+      "sha256_cert_fingerprints": [
+        "B5:5B:DD:40:FF:5D:22:89:57:75:85:4D:34:99:9B:B2:8F:7D:66:B8:E3:2A:AC:EA:AA:E9:2D:D3:31:5F:4D:A4"
+      ]
+    }
+  }
+]

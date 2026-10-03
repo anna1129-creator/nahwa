@@ -597,3 +597,14 @@ body.welcome { padding-bottom: 16px; }
     text-decoration: none;
 }
 .later { margin-top: 10px; font-size: 15px; color: var(--gray); }
+
+
+/* ── 개인정보처리방침 ── */
+.doc { font-size: 18px; line-height: 1.5; }
+.doc h2 { font-family: "Dongle", sans-serif; font-weight: 700; font-size: 32px; line-height: 1; color: var(--brown); margin: 22px 0 6px; }
+.doc p { margin: 6px 0; }
+.doc ul { margin: 6px 0; padding-left: 22px; }
+.doc table { width: 100%; border-collapse: collapse; margin: 6px 0; background: var(--white); }
+.doc th, .doc td { border: 1.5px solid var(--butter-deep); padding: 5px 8px; text-align: left; vertical-align: top; }
+.doc th { background: var(--butter); font-weight: normal; color: var(--brown); white-space: nowrap; }
+.doc b { color: var(--brown); }

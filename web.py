@@ -18,7 +18,7 @@ import push
 import message
 import hmac
 import time
-
+import privacy
 
 load_dotenv()
 # 서버 시계가 한국 시간이 아니어도 "오늘"을 한국 날짜로 계산한다 (윈도우에는 tzset 이 없다)
@@ -38,7 +38,7 @@ google = oauth.register(
 )
 @app.before_request
 def require_login():
-    open_address = ("/login", "/callback", "/static", "/sw.js", "/cron")
+    open_address = ("/login", "/callback", "/static", "/sw.js", "/cron", "/privacy", "/.well-known")
     if request.path.startswith(open_address):
         return None
     if session.get("user_id")is None:
@@ -73,6 +73,7 @@ def page(title, body, menu=True, tab="home", cls=""):
         <a href="/photo">사진으로 등록</a>
         <a href="/add">직접 입력</a>
         <a href="/welcome">나화 이야기</a>
+        <a href="/privacy">개인정보처리방침</a>
         <a href="/logout">로그아웃</a>
         <a href="/account/delete">계정 삭제</a>
     </nav>
@@ -188,6 +189,7 @@ def login():
     <div class="mean"><b>나</b>만의 <b>화</b>장대</div>
     <a class="btn main" href="/login/google">Google로 로그인</a>
     <p class="small">공용 컴퓨터라면 사용 후<br>구글 계정에서도 로그아웃하세요</p>
+    <p class="small"><a href="/privacy">개인정보처리방침</a></p>
 </div>"""
     return page("", body, menu=False)
 
@@ -542,7 +544,6 @@ def alarm_page():
 
 @app.route("/cron/send")
 def cron_send():
-    # 바깥의 예약 서비스가 하루에 한 번 부르는 주소. 열쇠가 맞을 때만 알림을 보낸다.
     key = os.getenv("CRON_KEY", "")
     given = request.headers.get("X-Cron-Key", "")
     if key == "" or not hmac.compare_digest(key.encode(), given.encode()):
@@ -626,6 +627,15 @@ def welcome():
     </div>
     """
     return page("", body, menu=False, cls="welcome")
+
+@app.route("/privacy")
+def privacy_page():
+    body = privacy.body() + '<p><a href="/">나화로 돌아가기</a></p>'
+    return page("개인정보처리방침", body, menu=False)
+
+@app.route("/.well-known/assetlinks.json")
+def assetlinks():
+    return send_from_directory("static", "assetlinks.json", mimetype="application/json")
 
 if __name__ == "__main__":
     app.run(debug=True)
