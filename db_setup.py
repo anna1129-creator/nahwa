@@ -35,6 +35,16 @@ CREATE TABLE IF NOT EXISTS push_subscriptions(
   created_at  TEXT NOT NULL
   )
 """)
+conn.execute("""
+CREATE TABLE IF NOT EXISTS deleted(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reason TEXT NOT NULL,
+    days_open INTEGER,
+    pao_month INTEGER,
+    brand TEXT,
+    name TEXT,
+    created_at TEXT NOT NULL
+) """)
 
 for t in ["cosmetics", "deleted"]:
     try:
@@ -71,19 +81,6 @@ CREATE TABLE IF NOT EXISTS usage(
     created_at TEXT NOT NULL
 )
 """)
-
-
-
-conn.execute("""
-CREATE TABLE IF NOT EXISTS deleted(
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    reason TEXT NOT NULL,
-    days_open INTEGER,
-    pao_month INTEGER,
-    brand TEXT,
-    name TEXT,
-    created_at TEXT NOT NULL
-) """)
 
 print("테이블을 만들었습니다.")
 print("push_subscriptions 칸:", [c[1] for c in conn.execute("PRAGMA table_info(push_subscriptions)")])
