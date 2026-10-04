@@ -82,6 +82,7 @@ def page(title, body, menu=True, tab="home", cls=""):
         <a href="/logout">로그아웃</a>
         <a href="/account/delete">계정 삭제</a>
     </nav>
+    <label for="menu-toggle" class="menu-close"></label>
     """
     tabs = tabs_html(tab)
     if tab == "":

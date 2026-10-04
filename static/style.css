@@ -99,6 +99,8 @@ button:active, .btn:active { background: var(--butter-deep); }
 }
 .menu a { display: block; padding: 6px 0; color: var(--ink); text-decoration: none; }
 #menu-toggle:checked ~ .menu { display: block; }
+.menu-close { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 25; }
+#menu-toggle:checked ~ .menu-close { display: block; }
 
 /* ── 아래 탭 ── */
 .tabs {
