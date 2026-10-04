@@ -1,0 +1,294 @@
+"""
+나화몬 정원 (작은 게임)
+씨앗 심기 → 1단계 기다리기 → 물 주기 → 2단계 기다리기 → 물 주기 → 3단계 기다리기 → 다 핀 꽃을 뽑아 꽃다발 통에 넣으면 점수
+시간은 전부 서버 시각으로 잰다 (폰 시계를 바꿔도 빨리 자라지 않게)
+"""
+from datetime import datetime, timedelta
+import math
+import storage
+
+FMT = "%Y-%m-%d %H:%M:%S"
+SLOTS = 6            # 밭 칸 수
+START_SEEDS = 6      # 처음 받는 씨앗
+DAILY_SEEDS = 2      # 하루에 한 번 정원에 오면 받는 씨앗 (게시판이 생기면 글·답글로 받게 바꿀 것)
+COUPON_EVERY = 100   # 점수 100점을 뽑기 쿠폰(포춘쿠키 하나 더)이나 테스트 티켓(심리테스트 한 번) 한 장으로 바꿀 수 있다. 쿠폰은 나중에 게시판에서도 쓸 것
+
+# 꽃 종류: (이름, 1·2·3단계에 기다리는 분, 점수). 오래 걸리는 꽃일수록 점수가 높다
+KINDS = {
+    "daisy": ("데이지", (5, 20, 60), 5),             # 5분 → 20분 → 1시간
+    "tulip": ("튤립", (30, 360, 1440), 25),          # 30분 → 6시간 → 하루
+    "rose": ("장미", (360, 1440, 4320), 70),         # 6시간 → 하루 → 3일
+}
+
+
+def stage(kind, planted_at, watered_at, watered2_at, now):
+    """지금 단계와 다음 단계까지 남은 초를 돌려준다.
+    seed: 1단계를 기다리는 씨앗 / water: 첫 물을 줄 수 있음
+    sprout: 2단계를 기다리는 새싹 / water2: 두 번째 물을 줄 수 있음
+    bud: 3단계를 기다리는 꽃봉오리 / bloom: 다 핌"""
+    waits = KINDS[kind][1]
+    if watered_at is None:
+        start, minutes, waiting, done = planted_at, waits[0], "seed", "water"
+    elif watered2_at is None:
+        start, minutes, waiting, done = watered_at, waits[1], "sprout", "water2"
+    else:
+        start, minutes, waiting, done = watered2_at, waits[2], "bud", "bloom"
+    left = (start + timedelta(minutes=minutes) - now).total_seconds()
+    if left > 0:
+        return (waiting, math.ceil(left))
+    return (done, 0)
+
+
+def clock(seconds):
+    """남은 초를 3:12, 1:02:05, 2일 5시간 처럼 보여 준다"""
+    d, rest = divmod(seconds, 86400)
+    h, rest = divmod(rest, 3600)
+    m, s = divmod(rest, 60)
+    if d:
+        if h:
+            return f"{d}일 {h}시간"
+        return f"{d}일"
+    if h:
+        return f"{h}:{m:02d}:{s:02d}"
+    return f"{m}:{s:02d}"
+
+
+def wait_text(minutes):
+    """기다리는 분을 5분, 6시간, 하루, 3일 처럼 짧게 적는다"""
+    if minutes < 60:
+        return f"{minutes}분"
+    if minutes < 1440:
+        return f"{minutes // 60}시간"
+    if minutes == 1440:
+        return "하루"
+    return f"{minutes // 1440}일"
+
+
+def points(score, made):
+    """지금 가진 점수. 꽃으로 쌓은 점수에서 쿠폰·티켓으로 바꾼 만큼(한 장에 100점)을 뺀다. made 는 바꾼 장수"""
+    return score - made * COUPON_EVERY
+
+
+def can_make(score, made):
+    """쿠폰이나 티켓 한 장으로 바꿀 만큼 점수가 모였나"""
+    return points(score, made) >= COUPON_EVERY
+
+
+def coupons(made, used):
+    """쓸 수 있는 뽑기 쿠폰 수. 바꾼 것에서 쓴 것을 뺀다."""
+    return max(0, made - used)
+
+
+def _connect():
+    conn = storage.connect()
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS garden_plots(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        slot INTEGER NOT NULL,
+        kind TEXT NOT NULL,
+        planted_at TEXT NOT NULL,
+        watered_at TEXT,
+        watered2_at TEXT,
+        UNIQUE(user_id, slot)
+    )""")
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS garden_stats(
+        user_id INTEGER PRIMARY KEY,
+        seeds INTEGER NOT NULL,
+        score INTEGER NOT NULL DEFAULT 0,
+        picked INTEGER NOT NULL DEFAULT 0,
+        gift_day TEXT,
+        coupons_made INTEGER NOT NULL DEFAULT 0,
+        coupons_used INTEGER NOT NULL DEFAULT 0,
+        coupon_day TEXT,
+        coupon_today INTEGER NOT NULL DEFAULT 0,
+        tickets_made INTEGER NOT NULL DEFAULT 0
+    )""")
+    # 쿠폰이 생기기 전에 만들어진 표에는 쿠폰 칸이 없다. 없는 칸만 붙인다
+    columns = [c[1] for c in conn.execute("PRAGMA table_info(garden_stats)")]
+    for name, kind in (("coupons_used", "INTEGER NOT NULL DEFAULT 0"), ("coupon_day", "TEXT"), ("coupon_today", "INTEGER NOT NULL DEFAULT 0"),
+                       ("tickets_made", "INTEGER NOT NULL DEFAULT 0")):
+        if name not in columns:
+            conn.execute(f"ALTER TABLE garden_stats ADD COLUMN {name} {kind}")
+    if "coupons_made" not in columns:
+        # 바꾼 수를 세기 전에 이미 쓴 쿠폰이 있으면, 그만큼은 바꾼 것으로 친다
+        conn.execute("ALTER TABLE garden_stats ADD COLUMN coupons_made INTEGER NOT NULL DEFAULT 0")
+        conn.execute("UPDATE garden_stats SET coupons_made = coupons_used")
+    return conn
+
+
+def _made(row):
+    """쿠폰과 티켓으로 바꾼 장수를 합친 것"""
+    return row["coupons_made"] + row["tickets_made"]
+
+
+def _to_time(text):
+    if text is None:
+        return None
+    return datetime.strptime(text, FMT)
+
+
+def _plot(conn, user_id, slot):
+    return conn.execute("SELECT * FROM garden_plots WHERE user_id=? AND slot=?", (user_id, slot)).fetchone()
+
+
+def _stage_of(row, now):
+    return stage(row["kind"], _to_time(row["planted_at"]), _to_time(row["watered_at"]), _to_time(row["watered2_at"]), now)
+
+
+def load(user_id, now=None):
+    """정원 화면에 필요한 것 전부. 처음 온 사람에게는 씨앗을 주고, 하루에 한 번 씨앗을 더 준다."""
+    now = now or datetime.now()
+    today = now.strftime("%Y-%m-%d")
+    conn = _connect()
+    row = conn.execute("SELECT * FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()
+    gift = 0
+    if row is None:
+        conn.execute("INSERT INTO garden_stats (user_id, seeds, gift_day) VALUES (?,?,?)", (user_id, START_SEEDS, today))
+        gift = START_SEEDS
+    elif row["gift_day"] != today:
+        conn.execute("UPDATE garden_stats SET seeds = seeds + ?, gift_day = ? WHERE user_id=?", (DAILY_SEEDS, today, user_id))
+        gift = DAILY_SEEDS
+    conn.commit()
+    stats = dict(conn.execute("SELECT * FROM garden_stats WHERE user_id=?", (user_id,)).fetchone())
+    plots = [None] * SLOTS
+    for r in conn.execute("SELECT * FROM garden_plots WHERE user_id=?", (user_id,)):
+        if 0 <= r["slot"] < SLOTS:
+            step, left = _stage_of(r, now)
+            plots[r["slot"]] = {"kind": r["kind"], "stage": step, "left": left}
+    conn.close()
+    return {"seeds": stats["seeds"], "score": points(stats["score"], _made(stats)), "picked": stats["picked"],
+            "gift": gift, "plots": plots,
+            "coupons": coupons(stats["coupons_made"], stats["coupons_used"]),
+            "can_make": can_make(stats["score"], _made(stats))}
+
+
+def score(user_id):
+    """지금 가진 점수만 본다. load 와 달리 씨앗을 주지 않는다 (나화몬 방에서 점수만 보여 줄 때 씀)."""
+    conn = _connect()
+    row = conn.execute("SELECT score, coupons_made, tickets_made FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()
+    conn.close()
+    if row is None:
+        return 0
+    return points(row["score"], _made(row))
+
+
+def coupon_count(user_id):
+    """쓸 수 있는 뽑기 쿠폰 수 (포춘쿠키 화면에서 씀). load 와 달리 씨앗을 주지 않는다."""
+    conn = _connect()
+    row = conn.execute("SELECT coupons_made, coupons_used FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()
+    conn.close()
+    if row is None:
+        return 0
+    return coupons(row["coupons_made"], row["coupons_used"])
+
+
+def _exchange(user_id, column):
+    """점수 100점을 쿠폰(coupons_made)이나 티켓(tickets_made) 한 장으로 바꾼다. 점수가 모자라면 아무 일도 하지 않는다."""
+    conn = _connect()
+    row = conn.execute("SELECT score, coupons_made, tickets_made FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()
+    ok = row is not None and can_make(row["score"], _made(row))
+    if ok:
+        conn.execute(f"UPDATE garden_stats SET {column} = {column} + 1 WHERE user_id=?", (user_id,))
+        conn.commit()
+    conn.close()
+    return ok
+
+
+def make_coupon(user_id):
+    """점수 100점을 뽑기 쿠폰 한 장으로 바꾼다."""
+    return _exchange(user_id, "coupons_made")
+
+
+def make_ticket(user_id):
+    """점수 100점을 테스트 티켓 한 장으로 바꾼다."""
+    return _exchange(user_id, "tickets_made")
+
+
+def tickets_made(user_id):
+    """정원에서 바꾼 테스트 티켓 수 (쓴 수는 quiz.py 가 센다)"""
+    conn = _connect()
+    row = conn.execute("SELECT tickets_made FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()
+    conn.close()
+    if row is None:
+        return 0
+    return row["tickets_made"]
+
+
+def use_coupon(user_id, now=None):
+    """뽑기 쿠폰 한 장을 쓴다. 오늘 쿠폰으로 연 것이 몇 번째인지 돌려준다. 쿠폰이 없으면 0."""
+    now = now or datetime.now()
+    today = now.strftime("%Y-%m-%d")
+    conn = _connect()
+    row = conn.execute("SELECT * FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()
+    count = 0
+    if row is not None and coupons(row["coupons_made"], row["coupons_used"]) > 0:
+        count = 1
+        if row["coupon_day"] == today:
+            count = row["coupon_today"] + 1
+        conn.execute("UPDATE garden_stats SET coupons_used = coupons_used + 1, coupon_day = ?, coupon_today = ? WHERE user_id=?",
+                     (today, count, user_id))
+        conn.commit()
+    conn.close()
+    return count
+
+
+def extra_today(user_id, now=None):
+    """오늘 쿠폰으로 더 연 수. 날이 바뀌면 0 으로 돌아간다."""
+    now = now or datetime.now()
+    conn = _connect()
+    row = conn.execute("SELECT coupon_day, coupon_today FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()
+    conn.close()
+    if row is None or row["coupon_day"] != now.strftime("%Y-%m-%d"):
+        return 0
+    return row["coupon_today"]
+
+
+def plant(user_id, slot, kind, now=None):
+    """빈 칸에 씨앗을 심는다. 씨앗이 없거나 칸이 차 있으면 아무 일도 하지 않는다."""
+    now = now or datetime.now()
+    if kind not in KINDS or not 0 <= slot < SLOTS:
+        return False
+    load(user_id, now)
+    conn = _connect()
+    seeds = conn.execute("SELECT seeds FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()["seeds"]
+    ok = seeds > 0 and _plot(conn, user_id, slot) is None
+    if ok:
+        conn.execute("INSERT INTO garden_plots (user_id, slot, kind, planted_at) VALUES (?,?,?,?)",
+                     (user_id, slot, kind, now.strftime(FMT)))
+        conn.execute("UPDATE garden_stats SET seeds = seeds - 1 WHERE user_id=?", (user_id,))
+        conn.commit()
+    conn.close()
+    return ok
+
+
+def water(user_id, slot, now=None):
+    """물 줄 때가 된 칸에만 물을 준다. 첫 물은 씨앗에, 두 번째 물은 새싹에 준다."""
+    now = now or datetime.now()
+    conn = _connect()
+    r = _plot(conn, user_id, slot)
+    step = _stage_of(r, now)[0] if r is not None else ""
+    ok = step in ("water", "water2")
+    if step == "water":
+        conn.execute("UPDATE garden_plots SET watered_at=? WHERE id=?", (now.strftime(FMT), r["id"]))
+    elif step == "water2":
+        conn.execute("UPDATE garden_plots SET watered2_at=? WHERE id=?", (now.strftime(FMT), r["id"]))
+    conn.commit()
+    conn.close()
+    return ok
+
+
+def pick(user_id, slot, now=None):
+    """다 핀 꽃을 뽑아 꽃다발 통에 넣고, 받은 점수를 돌려준다. 아직 안 폈으면 0."""
+    now = now or datetime.now()
+    conn = _connect()
+    r = _plot(conn, user_id, slot)
+    points = 0
+    if r is not None and _stage_of(r, now)[0] == "bloom":
+        points = KINDS[r["kind"]][2]
+        conn.execute("DELETE FROM garden_plots WHERE id=?", (r["id"],))
+        conn.execute("UPDATE garden_stats SET score = score + ?, picked = picked + 1 WHERE user_id=?", (points, user_id))
+        conn.commit()
+    conn.close()
+    return points

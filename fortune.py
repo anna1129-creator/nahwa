@@ -107,6 +107,12 @@ FORTUNES = [
     "지금 거울 속 당신의 모습은 이미 충분히 빛나고 예쁩니다"
 ]
 
-def pick(user_id, day):
-    """같은 사람은 같은 날 같은 글귀를 받는다. 날이 바뀌면 다시 뽑는다."""
-    return random.Random(f"{user_id}-{day}").choice(FORTUNES)
+def pick(user_id, day, extra=0):
+    """같은 사람은 같은 날 같은 글귀를 받는다. 날이 바뀌면 다시 뽑는다.
+    extra: 뽑기 쿠폰으로 더 연 쿠키의 번호(1부터). 그날 이미 나온 글귀는 다시 나오지 않는다."""
+    first = random.Random(f"{user_id}-{day}").choice(FORTUNES)
+    if extra == 0:
+        return first
+    rest = [f for f in dict.fromkeys(FORTUNES) if f != first]
+    random.Random(f"{user_id}-{day}-extra").shuffle(rest)
+    return rest[(extra - 1) % len(rest)]

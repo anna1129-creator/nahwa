@@ -20,6 +20,9 @@ import hmac
 import time
 import privacy
 import demo
+import garden
+import story
+import quiz
 
 load_dotenv()
 # 서버 시계가 한국 시간이 아니어도 "오늘"을 한국 날짜로 계산한다 (윈도우에는 tzset 이 없다)
@@ -73,7 +76,8 @@ def page(title, body, menu=True, tab="home", cls=""):
         <a href="/list">내 화장대</a>
         <a href="/photo">사진으로 등록</a>
         <a href="/add">직접 입력</a>
-        <a href="/welcome">나화 이야기</a>
+        <a href="/story">나화 이야기</a>
+        <a href="/garden">나화몬 정원</a>
         <a href="/privacy">개인정보처리방침</a>
         <a href="/logout">로그아웃</a>
         <a href="/account/delete">계정 삭제</a>
@@ -102,6 +106,7 @@ def page(title, body, menu=True, tab="home", cls=""):
     <link rel="apple-touch-icon" href="/static/icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Dongle:wght@700&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/sound.js" defer></script>
     <script src="/static/app.js" defer></script>
 </head>
 <body class="{cls}">
@@ -270,9 +275,10 @@ def home():
     </div>
     {tag}
     <div class="btns">
-        <a class="btn main wide" href="/photo">화장품 등록</a>
+        <a class="btn main" href="/photo">화장품 등록</a>
         <a class="btn" href="/list">내 화장대</a>
         <a class="btn" href="/alarm">{img("ic_bell", 24)}알림</a>
+        <a class="btn pale" href="/room">{img("nahwamon", 26)}나화몬 방</a>
     </div>
 """
     return page("", body, tab="plus", cls="dots")
@@ -605,10 +611,23 @@ def delete_account():
 @app.route("/fortune")
 def fortune_page():
     uid = session["user_id"]
-    say = fortune.pick(uid, date.today())
+    # 뽑기 쿠폰으로 더 연 쿠키가 있으면 그 쿠키를 보여 준다. day 는 app.js 가 "이 쿠키를 열었는지" 기억하는 이름이다
+    extra = garden.extra_today(uid)
+    say = fortune.pick(uid, date.today(), extra)
+    day = str(date.today())
+    hint = "병을 눌러 쿠키를 하나 꺼내 보세요"
+    if extra > 0:
+        day = f"{day}-{extra}"
+        hint = "쿠폰으로 하나 더! 병을 눌러 보세요"
+    left = garden.coupon_count(uid)
+    if left > 0:
+        more = f"""<form method="post" action="/fortune/more">
+            <button class="fc-btn">뽑기 쿠폰으로 하나 더 열기 ({left}장)</button></form>"""
+    else:
+        more = '<p class="small">나화몬 정원에서 100점을 모으면 뽑기 쿠폰으로 바꿀 수 있어요. <a href="/garden">정원 가기</a></p>'
     body = f"""
-    <div class="fc-hint" id="fc-hint">병을 눌러 쿠키를 하나 꺼내 보세요</div>
-    <div class="fc-stage" id="fc-stage" data-day="{date.today()}">
+    <div class="fc-hint" id="fc-hint">{hint}</div>
+    <div class="fc-stage" id="fc-stage" data-day="{day}">
         <div class="fc-jar">
             <img class="fc-top" src="/static/img/fc_cookie.svg" alt="">
             <img class="fc-glass" src="/static/img/fc_jar.svg" alt="">
@@ -622,14 +641,19 @@ def fortune_page():
         <span class="fc-crumb c1"></span><span class="fc-crumb c2"></span><span class="fc-crumb c3"></span>
         <div class="fc-slip"><p>{escape(say)}</p></div>
         <div class="fc-bye">{img("nahwamon_hi", 64)}<span>하루에 하나씩,<br>내일 또 만나요!</span></div>
+        <div class="fc-more">{more}</div>
     </div>
     """
     return page("오늘의 포춘쿠키",body)
 
+@app.route("/fortune/more", methods=["POST"])
+def fortune_more():
+    # 뽑기 쿠폰 한 장을 쓰고 쿠키를 하나 더 연다. 쿠폰이 없으면 아무 일도 일어나지 않는다
+    garden.use_coupon(session["user_id"])
+    return redirect("/fortune")
+
 @app.route("/welcome")
 def welcome():
-    today = date.today()
-    box_date = f"{today.year + 2}.{today.month:02d}.{today.day:02d}"
     body = f"""
     <div class="top">
         <span class="logo"><span class="en">nahwa</span><span class="ko">나화</span></span>
@@ -637,30 +661,39 @@ def welcome():
     </div>
     <div class="toon">
         <section class="cut" id="cut1">
-            <span class="no">1 / 4</span><a class="nx" href="#cut2">넘기기 ›</a>
+            <span class="no">1 / 5</span><a class="nx" href="#cut2">넘기기 ›</a>
             <div class="cap">가입을 축하해요!</div>
             <div class="pic">{img("nahwamon_hi", 150)}</div>
             <div class="sb">시작하기 전에<br><b>퀴즈 하나</b>만 풀어 봐요!</div>
         </section>
         <section class="cut" id="cut2">
-            <span class="no">2 / 4</span><a class="nx" href="#cut3">넘기기 ›</a>
-            <div class="cap">더 써도 될까요?</div>
+            <span class="no">2 / 5</span><a class="nx" href="#cut3">넘기기 ›</a>
+            <div class="cap">날짜가 두 개 있어요</div>
             <div class="pic">
-                <div class="pbox"><div class="lbl">크림</div><div class="exp">{box_date} 까지</div></div>
-                {img("pao_6", 96)}
+                {story.product("pao_12")}
+                <div class="tags">
+                    <div class="tagl">① <b>상자 날짜</b><br>뜯기 전까지</div>
+                    <div class="tagl">② <b>통 그림</b><br>뜯은 뒤 12개월</div>
+                </div>
             </div>
-            <div class="big">상자 날짜는 <b>2년 남은</b> 크림.<br><b>8개월 전</b>에 뜯었어요.</div>
-            <div><a class="pick" href="#cut3">써도 돼요</a><a class="pick" href="#cut3">이제 그만</a></div>
+            <div class="big">상자 아래를 보면 두 가지가<br><b>같이</b> 적혀 있어요.</div>
         </section>
         <section class="cut" id="cut3">
-            <span class="no">3 / 4</span><a class="nx" href="#cut4">넘기기 ›</a>
+            <span class="no">3 / 5</span><a class="nx" href="#cut4">넘기기 ›</a>
+            <div class="cap">더 써도 될까요?</div>
+            <div class="pic">{story.product("pao_6", "big")}</div>
+            <div class="big">상자 날짜는 <b>2년 남은</b> 크림.<br><b>8개월 전</b>에 뜯었어요.</div>
+            <div><a class="pick" href="#cut4">써도 돼요</a><a class="pick" href="#cut4">이제 그만</a></div>
+        </section>
+        <section class="cut" id="cut4">
+            <span class="no">4 / 5</span><a class="nx" href="#cut5">넘기기 ›</a>
             <div class="cap">정답은 "이제 그만"</div>
             <div class="pic">{img("pao_6", 130)}<div class="eq">뜯고<br>6개월</div></div>
             <div class="big">뜯은 뒤에는 상자 날짜가 아니라<br><b>이 그림</b>이 기한이에요.<br>벌써 두 달이 지났어요.</div>
             <div><span class="pick">써도 돼요</span><span class="pick on">이제 그만</span></div>
         </section>
-        <section class="cut" id="cut4">
-            <span class="no">4 / 4</span>
+        <section class="cut" id="cut5">
+            <span class="no">5 / 5</span>
             <div class="cap">그래서 나화가 있어요</div>
             <div class="pic">{img("ic_bell", 64)}{img("nahwamon_hi", 120)}</div>
             <div class="sb"><b>뜯은 날</b>을 기억했다가<br>지나기 전에 알려 줄게요.</div>
@@ -670,6 +703,340 @@ def welcome():
     </div>
     """
     return page("", body, menu=False, cls="welcome")
+
+def garden_slot():
+    """폼으로 받은 칸 번호. 숫자가 아니거나 없으면 -1 (없는 칸)"""
+    try:
+        return int(request.form.get("slot", ""))
+    except ValueError:
+        return -1
+
+@app.route("/garden")
+def garden_page():
+    uid = session["user_id"]
+    g = garden.load(uid)
+    spots = ""
+    for slot, plot in enumerate(g["plots"]):
+        if plot is None:
+            pic = '<div class="g-none"></div>'
+            if g["seeds"] > 0:
+                pill = f'<a class="g-pill add" href="/garden?plant={slot}">+ 씨앗 심기</a>'
+            else:
+                pill = '<span class="g-pill off">씨앗이 없어요</span>'
+        else:
+            name, waits, points = garden.KINDS[plot["kind"]]
+            hidden = f'<input type="hidden" name="slot" value="{slot}">'
+            step = plot["stage"]
+            # 그림: 씨앗(1단계) → 새싹(2단계) → 꽃봉오리(3단계) → 꽃
+            if step in ("seed", "water"):
+                pic = img("g_seed", 58)
+            elif step in ("sprout", "water2"):
+                pic = img("g_sprout", 58)
+            elif step == "bud":
+                pic = img("g_bud", 58)
+            else:
+                pic = img("g_" + plot["kind"], 58)
+            if step in ("water", "water2"):
+                pill = f'<form method="post" action="/garden/water">{hidden}<button class="g-pill water">물 주기</button></form>'
+            elif step == "bloom":
+                pill = f'<form method="post" action="/garden/pick">{hidden}<button class="g-pill go">뽑기 +{points}</button></form>'
+            else:
+                tail = "뒤 활짝" if step == "bud" else "뒤 물"
+                pill = f'<span class="g-pill wait"><span class="g-time" data-left="{plot["left"]}">{garden.clock(plot["left"])}</span><small>{tail}</small></span>'
+        spots += f'<div class="g-spot s{slot}">{pic}<div class="g-hole"></div>{pill}</div>'
+
+    # 빈 칸을 누르면 씨앗을 고르는 창이 아래에서 올라온다
+    sheet = ""
+    want = request.args.get("plant", "")
+    if want.isdigit() and int(want) < garden.SLOTS and g["plots"][int(want)] is None and g["seeds"] > 0:
+        seeds = ""
+        for kind, (name, waits, points) in garden.KINDS.items():
+            times = " → ".join(garden.wait_text(m) for m in waits)
+            seeds += f"""
+            <form method="post" action="/garden/plant">
+                <input type="hidden" name="slot" value="{want}"><input type="hidden" name="kind" value="{kind}">
+                <button class="g-sd">{img("g_" + kind, 40)}<b>{name}</b><span>{times}</span><em>{points}점</em></button>
+            </form>"""
+        sheet = f"""
+        <div class="g-dim"></div>
+        <div class="g-sheet">
+            <div class="g-h3">어떤 씨앗을 심을까요?</div>
+            <div class="g-seeds">{seeds}</div>
+            <p class="small">단계마다 기다리는 시간이에요. 오래 걸리는 꽃일수록 점수가 높아요. <a href="/garden">닫기</a></p>
+        </div>"""
+
+    gift = ""
+    if g["gift"]:
+        gift = f'<div class="g-gift">씨앗 {g["gift"]}개를 받았어요!</div>'
+    # 방금 쿠폰이나 티켓으로 바꿨으면 한 번 축하해 준다
+    win = ""
+    reward = session.pop("reward_new", "")
+    if reward == "coupon":
+        win = f"""
+    <div class="g-win">{img("g_coupon", 92)}
+        <div><b>뽑기 쿠폰 1장이 생겼어요!</b><br><a href="/fortune">포춘쿠키 하나 더 열러 가기</a></div>
+    </div>"""
+    elif reward == "ticket":
+        win = f"""
+    <div class="g-win">{img("g_ticket", 92)}
+        <div><b>테스트 티켓 1장이 생겼어요!</b><br><a href="/quiz">심리테스트 하러 가기</a></div>
+    </div>"""
+    # 바꾸는 곳: 점수 100점이 모이면 뽑기 쿠폰이나 테스트 티켓 중 하나로 직접 눌러서 바꾼다
+    need = garden.COUPON_EVERY
+    fill = min(100, g["score"] * 100 // need)
+    if g["can_make"]:
+        status = f"<b>{need}점</b>을 모았어요! 무엇으로 바꿀까요?"
+        change = f"""
+        <div class="g-swap">
+            <form method="post" action="/garden/coupon"><button class="g-cp-btn">{img("g_coupon", 50)}뽑기 쿠폰</button></form>
+            <form method="post" action="/garden/ticket"><button class="g-cp-btn">{img("g_ticket", 50)}테스트 티켓</button></form>
+        </div>"""
+    else:
+        status = f'바꾸기까지 <b>{g["score"]} / {need}점</b>'
+        change = f'<span class="g-cp-wait">{need - g["score"]}점 더 모으면 뽑기 쿠폰이나 테스트 티켓으로 바꿀 수 있어요</span>'
+    ready = " ready" if g["can_make"] else ""
+    coupon_box = f"""
+    <div class="g-cp{ready}">
+        <div class="g-cp-top"><span>{status}</span></div>
+        <div class="g-bar"><i style="width:{fill}%"></i></div>
+        {change}
+        <div class="g-have">가진 것: <a href="/fortune">뽑기 쿠폰 <b>{g["coupons"]}</b>장 ›</a><a href="/quiz">테스트 티켓 <b>{quiz.ticket_count(uid)}</b>장 ›</a></div>
+    </div>"""
+    bucket = "g_bucket" if g["picked"] > 0 else "g_bucket_empty"
+    body = f"""
+    <div class="g-chips">
+        <span class="g-chip">씨앗 <b>{g["seeds"]}</b></span>
+        <span class="g-chip">점수 <b>{g["score"]}</b></span>
+        <span class="g-chip">꽃다발 <b>{g["picked"]}</b>송이</span>
+    </div>
+    {gift}{win}{coupon_box}
+    <div class="g-scene">
+        <div class="g-hill"></div>
+        {spots}
+        <div class="g-mon">{img("nahwamon_hi", 86)}{img("g_can", 54)}</div>
+        <div class="g-bucket">{img(bucket, 78)}꽃다발 통</div>
+    </div>
+    <p class="small">씨앗 → 새싹 → 꽃봉오리 → 꽃, 세 단계로 자라요. 단계가 끝나면 물을 주고, 꽃이 피면 뽑아서 꽃다발 통에 넣어요.<br>
+    씨앗은 하루에 한 번 정원에 오면 {garden.DAILY_SEEDS}개를 받아요.<br>
+    점수 {garden.COUPON_EVERY}점을 모으면 뽑기 쿠폰(포춘쿠키 하나 더)이나 테스트 티켓(심리테스트 한 번) 한 장으로 바꿀 수 있어요.</p>
+    {sheet}
+    """
+    return page("나화몬 정원", body, cls="bgm")
+
+@app.route("/garden/plant", methods=["POST"])
+def garden_plant():
+    garden.plant(session["user_id"], garden_slot(), request.form.get("kind", ""))
+    return redirect("/garden")
+
+@app.route("/garden/water", methods=["POST"])
+def garden_water():
+    garden.water(session["user_id"], garden_slot())
+    return redirect("/garden")
+
+@app.route("/garden/pick", methods=["POST"])
+def garden_pick():
+    garden.pick(session["user_id"], garden_slot())
+    return redirect("/garden")
+
+@app.route("/garden/coupon", methods=["POST"])
+def garden_coupon():
+    # 점수 100점을 뽑기 쿠폰 한 장으로 바꾼다. 바꿨으면 정원 화면에서 한 번 축하해 준다
+    if garden.make_coupon(session["user_id"]):
+        session["reward_new"] = "coupon"
+    return redirect("/garden")
+
+@app.route("/garden/ticket", methods=["POST"])
+def garden_ticket():
+    # 점수 100점을 테스트 티켓 한 장으로 바꾼다
+    if garden.make_ticket(session["user_id"]):
+        session["reward_new"] = "ticket"
+    return redirect("/garden")
+
+@app.route("/room")
+def room():
+    # 나화몬 방: 홈의 "나화몬 방" 버튼으로 들어온다. 만화, 심리테스트, 게임을 여기 모아 둔다
+    # 소리 버튼은 기본 꺼짐. 켜면 cls 에 bgm 이 붙은 화면(방·만화·심리테스트·정원)에서 배경 음악이 나온다 (static/sound.js)
+    score = garden.score(session["user_id"])
+    grow = "꽃 키우기"
+    if score > 0:
+        grow += f" · {score}점"
+    body = f"""
+    <div class="rm-scene">
+        <button type="button" class="rm-sound" id="sound-btn">♪ 소리 켜기</button>
+        <div class="rm-frame">{img("g_daisy", 38)}</div>
+        <div class="rm-rug"></div>
+        <div class="rm-who a"><span class="rm-say">나와몬~ <i>♥</i></span>{img("nahwamon_hi", 126)}<span class="rm-name">나화몬</span></div>
+        <div class="rm-who b"><span class="rm-say">…</span>{img("nawamon", 122)}<span class="rm-name">나와몬</span></div>
+    </div>
+    <a class="rm-card" href="/story"><span class="rm-ic">{img("nawamon", 44)}</span><span class="grow">나화 이야기<small>만화</small></span><span class="rm-go">›</span></a>
+    <a class="rm-card" href="/quiz"><span class="rm-ic">{img("q_rabbit", 46)}</span><span class="grow">심리테스트<small>재미로 보는 테스트 {len(quiz.TESTS)}개</small></span><span class="rm-go">›</span></a>
+    <a class="rm-card" href="/garden"><span class="rm-ic">{img("g_tulip", 34)}</span><span class="grow">나화몬 정원<small>{grow}</small></span><span class="rm-go">›</span></a>
+    <a class="rm-card" href="/fortune"><span class="rm-ic">{img("ic_cookie", 42)}</span><span class="grow">오늘의 포춘쿠키<small>하루에 하나</small></span><span class="rm-go">›</span></a>
+    """
+    return page("나화몬 방", body, cls="bgm")
+
+@app.route("/story")
+def story_list():
+    # 나화 이야기: 표지 한 컷과 그 아래 제목을 보고 만화를 고른다
+    rows = ""
+    for number, (href, title, cover) in enumerate(story.episodes(), 1):
+        rows += f"""
+    <a class="t-ep" href="{href}">
+        <div class="t-cv">{cover}</div>
+        <div class="t-ept"><span class="t-epn">{number}화</span>{title}</div>
+    </a>"""
+    return page("나화 이야기", rows, cls="bgm")
+
+@app.route("/story/<key>")
+def story_view(key):
+    if key not in story.STORIES:
+        return redirect("/story")
+    title, cuts = story.STORIES[key]
+    total = len(cuts)
+    sections = ""
+    for n, (says, picture) in enumerate(cuts, 1):
+        head = ""
+        if n == 1:
+            head = f'<div class="cap">{title}</div>'
+        nx = f'<a class="nx" href="#cut{n + 1}">넘기기 ›</a>'
+        tail = ""
+        if n == total:
+            # 마지막 컷: 다음 화가 있으면 이어서 보게 하고, 없으면 목록으로 돌려보낸다
+            nx = ""
+            following = story.next_key(key)
+            if following is None:
+                tail = '<a class="go" href="/story">다른 만화 보기</a>'
+            else:
+                tail = f'<a class="go" href="/story/{following}">다음 이야기</a><a class="later" href="/story">목록으로</a>'
+        sections += f"""
+        <section class="cut" id="cut{n}">
+            <span class="no">{n} / {total}</span>{nx}
+            {head}
+            <div class="t-nar"><span>{says}</span></div>
+            <div class="pic">{picture}</div>
+            {tail}
+        </section>"""
+    body = f"""
+    <div class="top">
+        <a class="logo" href="/"><span class="en">nahwa</span><span class="ko">나화</span></a>
+        <a class="skip" href="/story">목록</a>
+    </div>
+    <div class="toon">{sections}
+    </div>
+    """
+    return page("", body, menu=False, cls="welcome story bgm")
+
+@app.route("/quiz")
+def quiz_list():
+    # 심리테스트 고르는 화면. 처음 들어오면 티켓 한 장을 준다
+    uid = session["user_id"]
+    first = quiz.enter(uid)
+    tickets = quiz.ticket_count(uid)
+    hello = ""
+    if first:
+        hello = '<div class="g-gift">처음 오셨네요! 테스트 티켓 1장을 드렸어요</div>'
+    cards = ""
+    for key, (title, tag, questions, results, cover) in quiz.TESTS.items():
+        pics = "".join(img(name, 78) for name in cover)
+        if tickets > 0:
+            start = f'<a class="qz-start" href="/quiz/{key}">시작하기 <small>티켓 1장</small></a>'
+        else:
+            start = '<span class="qz-start off">티켓이 없어요</span>'
+        again = ""
+        last = quiz.last_result(uid, key)
+        if last is not None:
+            again = f'<a class="qz-last" href="/quiz/{key}/result">지난 결과: {results[last][0]} ›</a>'
+        cards += f"""
+    <div class="qz-test">
+        <div class="qz-cover">{pics}</div>
+        <span class="qz-tag">{tag}</span>
+        <div class="qz-title">{title}</div>
+        <div class="small">질문 {len(questions)}개 · 둘 중 하나를 골라요</div>
+        {start}{again}
+    </div>"""
+    body = f"""
+    {hello}
+    <div class="qz-have">{img("g_ticket", 62)}
+        <div class="grow">테스트 티켓 <b>{tickets}</b>장
+            <small>테스트 한 번에 한 장을 써요. 정원에서 {garden.COUPON_EVERY}점을 모으면 한 장으로 바꿀 수 있어요. <a href="/garden">정원 가기 ›</a></small></div>
+    </div>
+    {cards}
+    <p class="small">재미로 보는 테스트예요. 고른 답은 저장하지 않아요.</p>
+    """
+    return page("심리테스트", body, cls="bgm")
+
+@app.route("/quiz/<key>", methods=["GET", "POST"])
+def quiz_play(key):
+    uid = session["user_id"]
+    if key not in quiz.TESTS:
+        return redirect("/quiz")
+    if request.method == "POST":
+        # 마지막 질문까지 고르면 app.js 가 답을 모아 보낸다. 티켓 한 장을 쓰고 결과를 저장한다
+        if quiz.finish(uid, key, request.form.get("answers", "")) is None:
+            return redirect("/quiz")
+        return redirect(f"/quiz/{key}/result?new=1")
+    if quiz.ticket_count(uid) < 1:
+        return redirect("/quiz")
+    title, tag, questions, results, cover = quiz.TESTS[key]
+    total = len(questions)
+    sections = ""
+    for n, (ask, a, b) in enumerate(questions, 1):
+        on = " on" if n == 1 else ""
+        sections += f"""
+        <section class="qz-q{on}">
+            <div class="qz-no">Q{n}<small> / {total}</small></div>
+            <div class="qz-ask">{ask}</div>
+            <button type="button" class="qz-pick" data-v="A"><b>A</b><span>{a}</span></button>
+            <button type="button" class="qz-pick" data-v="B"><b>B</b><span>{b}</span></button>
+        </section>"""
+    body = f"""
+    <div class="top">
+        <a class="logo" href="/"><span class="en">nahwa</span><span class="ko">나화</span></a>
+        <a class="skip" href="/quiz">그만하기</a>
+    </div>
+    <form class="qz" id="quiz" method="post" action="/quiz/{key}">
+        <input type="hidden" name="answers" id="quiz-answers">
+        <div class="qz-head"><span class="qz-tag">{tag}</span> {title}</div>
+        <div class="qz-bar"><i></i><span class="qz-walk">{img("nahwamon", 38)}</span></div>
+        {sections}
+        <div class="qz-wait">{img("nahwamon_happy", 130)}<div>결과 카드를 만드는 중…</div></div>
+    </form>
+    """
+    return page("", body, menu=False, cls="welcome bgm")
+
+@app.route("/quiz/<key>/result")
+def quiz_result(key):
+    uid = session["user_id"]
+    if key not in quiz.TESTS:
+        return redirect("/quiz")
+    name = quiz.last_result(uid, key)
+    if name is None:
+        return redirect("/quiz")
+    title, tag, questions, results, cover = quiz.TESTS[key]
+    info = results[name]
+    if key == "beauty":
+        full, one, lean, trait, match = info
+        rows = f"<dt>성향</dt><dd>{lean}</dd><dt>특징</dt><dd>{trait}</dd>"
+        pair = f"""
+        <div class="qz-match">{img("q_" + match, 64)}<div><small>찰떡궁합</small>{results[match][0]}</div></div>"""
+    else:
+        full, one, trait, style = info
+        rows = f"<dt>특징</dt><dd>{trait}</dd><dt>추천 스타일</dt><dd>{style}</dd>"
+        pair = ""
+    # 방금 끝낸 사람에게만 카드가 뒤집히며 나온다 (?new=1)
+    new = " new" if request.args.get("new") else ""
+    body = f"""
+    <div class="qz-card{new}">
+        <span class="qz-tag">{tag}</span>
+        <div class="qz-pic">{img("q_" + name, 210)}</div>
+        <div class="qz-name">{full}</div>
+        <div class="qz-one">{one}</div>
+        <dl>{rows}</dl>{pair}
+    </div>
+    <a class="go" href="/quiz">다른 테스트 보기</a>
+    <p class="small" style="text-align:center"><a href="/quiz/{key}">다시 하기 (티켓 1장)</a> · <a href="/room">나화몬 방으로</a></p>
+    """
+    return page("나는 어떤 유형?", body, cls="bgm")
 
 @app.route("/privacy")
 def privacy_page():

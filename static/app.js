@@ -145,9 +145,9 @@ if (monBtn) {
     const monTap = document.getElementById("mon-tap");
     const firstSay = monSay.innerHTML;
     const tips = [
-        "<b>알고 있었나요?</b><br>상자의 날짜는 <b>뜯기 전</b>까지예요.",
-        "뜯은 뒤에는 상자의<br><b>통 그림(6M, 12M)</b>만큼만 써요.",
-        "<b>뜯은 날</b>만 적어 두면<br>나화가 세어 줄게요.",
+        "<b>알고 있었나요?</b><br>유통기한 안에만 쓰면 된다고 생각하셨나요?",
+        "내 피부에 써도 되는 안전한 날은 <b>개봉 시점</b>부터 달라져요!",
+        "화장품에 있는 <b>그림(6M, 12M)</b>만큼만 사용해야 해요.",
     ];
     let step = 0;
 
@@ -253,5 +253,76 @@ if (fcStage) {
         } else {
             fcTail.style.height = "";
         }
+    });
+}
+
+// 나화몬 정원: 남은 시간을 1초마다 줄여서 보여 주고, 0이 되면 화면을 새로 읽어 다음 단계로 넘어간다
+const gTimes = document.querySelectorAll(".g-time");
+
+if (gTimes.length > 0) {
+    const started = Date.now();
+    let reloading = false;
+    setInterval(() => {
+        const passed = Math.floor((Date.now() - started) / 1000);
+        gTimes.forEach((el) => {
+            const left = Number(el.dataset.left) - passed;
+            if (left <= 0) {
+                if (!reloading) {
+                    reloading = true;
+                    location.reload();
+                }
+                return;
+            }
+            const d = Math.floor(left / 86400);
+            const h = Math.floor((left % 86400) / 3600);
+            const m = Math.floor((left % 3600) / 60);
+            const s = String(left % 60).padStart(2, "0");
+            let text = m + ":" + s;
+            if (d > 0) {
+                text = h > 0 ? d + "일 " + h + "시간" : d + "일";
+            } else if (h > 0) {
+                text = h + ":" + String(m).padStart(2, "0") + ":" + s;
+            }
+            el.textContent = text;
+        });
+    }, 1000);
+}
+
+// 심리테스트: 답을 고르면 고른 표시를 잠깐 보여 주고 다음 질문으로 넘어간다. 마지막 질문이면 답을 모아 보낸다
+const quizForm = document.getElementById("quiz");
+
+if (quizForm) {
+    const questions = quizForm.querySelectorAll(".qz-q");
+    const quizBar = quizForm.querySelector(".qz-bar i");
+    const quizWalk = quizForm.querySelector(".qz-walk");
+    let answers = "";
+    let busy = false;
+
+    quizForm.querySelectorAll(".qz-pick").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (busy) {
+                return;
+            }
+            busy = true;
+            const now = questions[answers.length];
+            answers += button.dataset.v;
+            button.classList.add("picked");
+            now.classList.add("done");
+            // 위쪽 막대와 걸어가는 나화몬
+            const percent = answers.length / questions.length * 100;
+            quizBar.style.width = percent + "%";
+            quizWalk.style.left = percent + "%";
+            setTimeout(() => {
+                if (answers.length === questions.length) {
+                    document.getElementById("quiz-answers").value = answers;
+                    quizForm.classList.add("finish");
+                    setTimeout(() => quizForm.submit(), 1200);
+                    return;
+                }
+                now.classList.remove("on");
+                questions[answers.length].classList.add("on");
+                busy = false;
+            }, 700);
+        });
     });
 }

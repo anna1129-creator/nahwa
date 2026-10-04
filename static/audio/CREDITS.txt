@@ -1,0 +1,9 @@
+나화몬 방 배경 음악 (room.mp3)
+
+곡: JRPG Piano
+만든 사람: Joth
+받은 곳: https://opengameart.org/content/jrpg-piano
+라이선스: CC0 1.0 (퍼블릭 도메인, 출처 표시 의무 없음)
+받은 날: 2026-10-04
+
+효과음은 소리 파일 없이 static/sound.js 에서 코드로 만든다.

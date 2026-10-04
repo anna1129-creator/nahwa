@@ -82,6 +82,52 @@ CREATE TABLE IF NOT EXISTS usage(
 )
 """)
 
+# 나화몬 정원 (garden.py 도 처음 열 때 같은 표를 만든다)
+conn.execute("""
+CREATE TABLE IF NOT EXISTS garden_plots(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    slot INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    planted_at TEXT NOT NULL,
+    watered_at TEXT,
+    watered2_at TEXT,
+    UNIQUE(user_id, slot)
+)
+""")
+conn.execute("""
+CREATE TABLE IF NOT EXISTS garden_stats(
+    user_id INTEGER PRIMARY KEY,
+    seeds INTEGER NOT NULL,
+    score INTEGER NOT NULL DEFAULT 0,
+    picked INTEGER NOT NULL DEFAULT 0,
+    gift_day TEXT,
+    coupons_made INTEGER NOT NULL DEFAULT 0,
+    coupons_used INTEGER NOT NULL DEFAULT 0,
+    coupon_day TEXT,
+    coupon_today INTEGER NOT NULL DEFAULT 0,
+    tickets_made INTEGER NOT NULL DEFAULT 0
+)
+""")
+
+# 심리테스트 (quiz.py 도 처음 열 때 같은 표를 만든다)
+conn.execute("""
+CREATE TABLE IF NOT EXISTS quiz_state(
+    user_id INTEGER PRIMARY KEY,
+    gift INTEGER NOT NULL DEFAULT 0,
+    used INTEGER NOT NULL DEFAULT 0
+)
+""")
+conn.execute("""
+CREATE TABLE IF NOT EXISTS quiz_results(
+    user_id INTEGER NOT NULL,
+    quiz TEXT NOT NULL,
+    result TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE(user_id, quiz)
+)
+""")
+
 print("테이블을 만들었습니다.")
 print("push_subscriptions 칸:", [c[1] for c in conn.execute("PRAGMA table_info(push_subscriptions)")])
 conn.commit()
