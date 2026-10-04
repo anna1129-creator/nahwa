@@ -25,7 +25,6 @@ import story
 import quiz
 
 load_dotenv()
-# 서버 시계가 한국 시간이 아니어도 "오늘"을 한국 날짜로 계산한다 (윈도우에는 tzset 이 없다)
 os.environ["TZ"] = "Asia/Seoul"
 if hasattr(time, "tzset"):
     time.tzset()
@@ -366,7 +365,6 @@ def cos_list():
             <div class="rt">{img("fl_pink_" + cos.flower, 52)}<span class="pill {hot}">{left_text}</span></div>
         </div></div>"""
     if not objs:
-        # 등록 전: 빈 꽃밭과 첫 꽃 심기 버튼만 보여 준다
         html = f"""
         <div class="st">아직 꽃이 없어요</div>
         <div class="gp">
@@ -612,7 +610,6 @@ def delete_account():
 @app.route("/fortune")
 def fortune_page():
     uid = session["user_id"]
-    # 뽑기 쿠폰으로 더 연 쿠키가 있으면 그 쿠키를 보여 준다. day 는 app.js 가 "이 쿠키를 열었는지" 기억하는 이름이다
     extra = garden.extra_today(uid)
     say = fortune.pick(uid, date.today(), extra)
     day = str(date.today())
@@ -649,7 +646,6 @@ def fortune_page():
 
 @app.route("/fortune/more", methods=["POST"])
 def fortune_more():
-    # 뽑기 쿠폰 한 장을 쓰고 쿠키를 하나 더 연다. 쿠폰이 없으면 아무 일도 일어나지 않는다
     garden.use_coupon(session["user_id"])
     return redirect("/fortune")
 
@@ -728,7 +724,6 @@ def garden_page():
             name, waits, points = garden.KINDS[plot["kind"]]
             hidden = f'<input type="hidden" name="slot" value="{slot}">'
             step = plot["stage"]
-            # 그림: 씨앗(1단계) → 새싹(2단계) → 꽃봉오리(3단계) → 꽃
             if step in ("seed", "water"):
                 pic = img("g_seed", 58)
             elif step in ("sprout", "water2"):
@@ -746,7 +741,6 @@ def garden_page():
                 pill = f'<span class="g-pill wait"><span class="g-time" data-left="{plot["left"]}">{garden.clock(plot["left"])}</span><small>{tail}</small></span>'
         spots += f'<div class="g-spot s{slot}">{pic}<div class="g-hole"></div>{pill}</div>'
 
-    # 빈 칸을 누르면 씨앗을 고르는 창이 아래에서 올라온다
     sheet = ""
     want = request.args.get("plant", "")
     if want.isdigit() and int(want) < garden.SLOTS and g["plots"][int(want)] is None and g["seeds"] > 0:
@@ -769,7 +763,6 @@ def garden_page():
     gift = ""
     if g["gift"]:
         gift = f'<div class="g-gift">씨앗 {g["gift"]}개를 받았어요!</div>'
-    # 방금 쿠폰이나 티켓으로 바꿨으면 한 번 축하해 준다
     win = ""
     reward = session.pop("reward_new", "")
     if reward == "coupon":
@@ -782,7 +775,6 @@ def garden_page():
     <div class="g-win">{img("g_ticket", 92)}
         <div><b>테스트 티켓 1장이 생겼어요!</b><br><a href="/quiz">심리테스트 하러 가기</a></div>
     </div>"""
-    # 바꾸는 곳: 점수 100점이 모이면 뽑기 쿠폰이나 테스트 티켓 중 하나로 직접 눌러서 바꾼다
     need = garden.COUPON_EVERY
     fill = min(100, g["score"] * 100 // need)
     if g["can_make"]:
@@ -841,14 +833,12 @@ def garden_pick():
 
 @app.route("/garden/coupon", methods=["POST"])
 def garden_coupon():
-    # 점수 100점을 뽑기 쿠폰 한 장으로 바꾼다. 바꿨으면 정원 화면에서 한 번 축하해 준다
     if garden.make_coupon(session["user_id"]):
         session["reward_new"] = "coupon"
     return redirect("/garden")
 
 @app.route("/garden/ticket", methods=["POST"])
 def garden_ticket():
-    # 점수 100점을 테스트 티켓 한 장으로 바꾼다
     if garden.make_ticket(session["user_id"]):
         session["reward_new"] = "ticket"
     return redirect("/garden")
@@ -859,8 +849,6 @@ def back_head(title, href="/room", label="나화몬 방"):
 
 @app.route("/room")
 def room():
-    # 나화몬 방: 홈의 "나화몬 방" 버튼으로 들어온다. 만화, 심리테스트, 게임을 여기 모아 둔다
-    # 소리 버튼은 기본 꺼짐. 켜면 cls 에 bgm 이 붙은 화면(방·만화·심리테스트·정원)에서 배경 음악이 나온다 (static/sound.js)
     score = garden.score(session["user_id"])
     grow = "꽃 키우기"
     if score > 0:
@@ -882,7 +870,6 @@ def room():
 
 @app.route("/story")
 def story_list():
-    # 나화 이야기: 표지 한 컷과 그 아래 제목을 보고 만화를 고른다
     rows = ""
     for number, (href, title, cover) in enumerate(story.episodes(), 1):
         rows += f"""
@@ -903,12 +890,10 @@ def story_view(key):
         head = ""
         tail = ""
         if n == 1:
-            # 첫 컷에만 제목과, 눌러서 넘긴다는 안내를 넣는다
             head = f'<div class="cap">{title}</div>'
             tail = '<div class="later">화면을 누르면 다음 컷으로 넘어가요</div>'
         nx = f'<a class="nx" href="#cut{n + 1}">넘기기 ›</a>'
         if n == total:
-            # 마지막 컷: 다음 화가 있으면 이어서 보게 하고, 없으면 목록으로 돌려보낸다
             nx = ""
             following = story.next_key(key)
             if following is None:
@@ -935,7 +920,6 @@ def story_view(key):
 
 @app.route("/quiz")
 def quiz_list():
-    # 심리테스트 고르는 화면. 처음 들어오면 티켓 한 장을 준다
     uid = session["user_id"]
     first = quiz.enter(uid)
     tickets = quiz.ticket_count(uid)
@@ -978,7 +962,6 @@ def quiz_play(key):
     if key not in quiz.TESTS:
         return redirect("/quiz")
     if request.method == "POST":
-        # 마지막 질문까지 고르면 app.js 가 답을 모아 보낸다. 티켓 한 장을 쓰고 결과를 저장한다
         if quiz.finish(uid, key, request.form.get("answers", "")) is None:
             return redirect("/quiz")
         return redirect(f"/quiz/{key}/result?new=1")
@@ -1030,7 +1013,6 @@ def quiz_result(key):
         full, one, trait, style = info
         rows = f"<dt>특징</dt><dd>{trait}</dd><dt>추천 스타일</dt><dd>{style}</dd>"
         pair = ""
-    # 방금 끝낸 사람에게만 카드가 뒤집히며 나온다 (?new=1)
     new = " new" if request.args.get("new") else ""
     body = f"""
     <div class="qz-card{new}">
