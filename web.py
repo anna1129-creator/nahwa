@@ -742,7 +742,7 @@ def garden_page():
             elif step == "bloom":
                 pill = f'<form method="post" action="/garden/pick">{hidden}<button class="g-pill go">뽑기 +{points}</button></form>'
             else:
-                tail = "뒤 활짝" if step == "bud" else "뒤 물"
+                tail = "뒤 활짝" if step == "bud" else "후 물주기"
                 pill = f'<span class="g-pill wait"><span class="g-time" data-left="{plot["left"]}">{garden.clock(plot["left"])}</span><small>{tail}</small></span>'
         spots += f'<div class="g-spot s{slot}">{pic}<div class="g-hole"></div>{pill}</div>'
 
