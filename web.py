@@ -19,6 +19,7 @@ import message
 import hmac
 import time
 import privacy
+import demo
 
 load_dotenv()
 # 서버 시계가 한국 시간이 아니어도 "오늘"을 한국 날짜로 계산한다 (윈도우에는 tzset 이 없다)
@@ -38,7 +39,7 @@ google = oauth.register(
 )
 @app.before_request
 def require_login():
-    open_address = ("/login", "/callback", "/static", "/sw.js", "/cron", "/privacy", "/.well-known")
+    open_address = ("/login", "/callback", "/static", "/sw.js", "/cron", "/privacy", "/.well-known", "/demo")
     if request.path.startswith(open_address):
         return None
     if session.get("user_id")is None:
@@ -87,6 +88,9 @@ def page(title, body, menu=True, tab="home", cls=""):
     h1 = f"<h1>{title}</h1>"
     if title == "":
         h1 = ""
+    banner = ""
+    if session.get("guest"):
+        banner = '<div class="guest-bar">둘러보기 중이에요, 7일 뒤에 사라져요</div>'
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -102,6 +106,7 @@ def page(title, body, menu=True, tab="home", cls=""):
 </head>
 <body class="{cls}">
     {menu_html}
+    {banner}
     {h1}
     {body}
     {tabs}
@@ -207,14 +212,30 @@ def callback():
         return redirect("/welcome")
     return redirect("/")
 
+@app.route("/demo")
+def demo_start():
+    if session.get("user_id") is not None:
+        return redirect("/")
+    storage.delete_old_guests()
+    session["user_id"] = storage.create_guest()
+    session["guest"] = True
+    return redirect("/welcome")
+
+@app.route("/demo/sample", methods=["POST"])
+def demo_sample():
+    if not session.get("guest"):
+        return redirect("/list")
+    uid = session["user_id"]
+    for item in demo.sample_items(date.today()):
+        storage.add_item(item,uid)
+    return redirect("/list")
+
 @app.route("/")
 def home():
     uid = session["user_id"]
     s = report.summary(uid)
     today = date.today()
     weekday = "월화수목금토일"[today.weekday()]
-
-    # 아직 안 지난 것 중에서 가장 급한 화장품 찾기
     hurry = None
     for c in storage.load_all(uid):
         cos = from_dict(c)
@@ -349,6 +370,11 @@ def cos_list():
         </div>
         <div class="lead">화장품을 <b>뜯은 날</b>을 적으면 꽃이 피고,<br>사용기간이 끝나 가면 꽃이 시들어요.<br>시들기 전에 알려 드릴게요.</div>
         <a class="save" href="/photo">첫 꽃 심기 (화장품 등록)</a>"""
+        if session.get("guest"):
+            html += """
+        <form method="post" action ="/demo/sample">
+            <button type="submit" class="save sub">예시 화장품 넣어 보기</button>
+        </form>"""
         return page("내 화장대", html)
     stages = []
     for cos in objs:
@@ -417,6 +443,10 @@ def photo_form():
         data = request.files["photo"].read()
         if usage.over_budget():
             return oops("이번 달 예산을 다 썼어요", "/add")
+        if session.get("guest"):
+            if session.get("photo_count", 0) >= 3:
+                return oops("둘러보기에서는 사진 인식을 3번까지 써 볼 수 있어요. 직접 입력해보세요.", "/add")
+            session["photo_count"] = session.get("photo_count",0) +1
         try:
             ai = vision.read_photo(data)
         except Exception:
@@ -437,6 +467,7 @@ def photo_form():
     </div>
     <label class="shot" for="cam">{img("ic_cam", 46)}</label>
     <div class="lk"><label for="album">앨범에서 고르기</label> · <a href="/add">직접 입력</a></div>
+    <p class="small ctr">상자만 찍어 주세요. 얼굴이나 주소가 나오지 않게요.</p>
     <form method="post" enctype="multipart/form-data">
         <input type="file" name="photo" id="cam" accept="image/*" capture="environment" hidden onchange="{send}">
     </form>
@@ -580,8 +611,7 @@ def fortune_page():
     <div class="note say"><div class="tape"></div>{escape(say)}</div>
     <div class="row bye">{img("nahwamon_hi", 96)}<div>하루에 하나씩 꺼내 드려요.<br>내일 또 만나요!</div></div>
     """
-    return page("오늘의 포춘쿠키", body)
-
+    return page("오늘의 포춘쿠키",body)
 
 @app.route("/welcome")
 def welcome():
