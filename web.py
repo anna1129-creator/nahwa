@@ -607,9 +607,22 @@ def fortune_page():
     uid = session["user_id"]
     say = fortune.pick(uid, date.today())
     body = f"""
-    <div class="cookie">{img("ic_cookie", 170)}</div>
-    <div class="note say"><div class="tape"></div>{escape(say)}</div>
-    <div class="row bye">{img("nahwamon_hi", 96)}<div>하루에 하나씩 꺼내 드려요.<br>내일 또 만나요!</div></div>
+    <div class="fc-hint" id="fc-hint">병을 눌러 쿠키를 하나 꺼내 보세요</div>
+    <div class="fc-stage" id="fc-stage" data-day="{date.today()}">
+        <div class="fc-jar">
+            <img class="fc-top" src="/static/img/fc_cookie.svg" alt="">
+            <img class="fc-glass" src="/static/img/fc_jar.svg" alt="">
+            <img class="fc-lid" src="/static/img/fc_lid.svg" alt="">
+        </div>
+        <div class="fc-cookie">
+            <div class="fc-half l"><img src="/static/img/fc_cookie.svg" alt=""></div>
+            <div class="fc-half r"><img src="/static/img/fc_cookie.svg" alt=""></div>
+        </div>
+        <div class="fc-tail"></div>
+        <span class="fc-crumb c1"></span><span class="fc-crumb c2"></span><span class="fc-crumb c3"></span>
+        <div class="fc-slip"><p>{escape(say)}</p></div>
+        <div class="fc-bye">{img("nahwamon_hi", 64)}<span>하루에 하나씩,<br>내일 또 만나요!</span></div>
+    </div>
     """
     return page("오늘의 포춘쿠키",body)
 

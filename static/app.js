@@ -182,3 +182,76 @@ document.querySelectorAll('input[name="pao_pick"]').forEach((pick) => {
 window.addEventListener("pageshow", () => {
     document.body.classList.remove("reading");
 });
+
+
+// 포춘쿠키: 병에서 꺼내기(s1) → 쪽지 당기기 → 쪼개기(s3) → 쪽지 펼치기(s4). 하루에 한 번만
+const fcStage = document.getElementById("fc-stage");
+
+if (fcStage) {
+    const fcHint = document.getElementById("fc-hint");
+    const fcCookie = fcStage.querySelector(".fc-cookie");
+    const fcTail = fcStage.querySelector(".fc-tail");
+    const today = fcStage.dataset.day;
+    let opened = null;
+    try {
+        opened = localStorage.getItem("fortune-opened");
+    } catch (e) {}
+
+    function takeOut() {
+        if (fcStage.classList.contains("s1")) {
+            return;
+        }
+        fcStage.classList.add("s1");
+        fcHint.textContent = "쪽지를 아래로 당겨 보세요";
+    }
+
+    function crack() {
+        if (fcStage.classList.contains("s3")) {
+            return;
+        }
+        fcHint.textContent = "";
+        fcCookie.classList.add("fc-shake");
+        setTimeout(() => {
+            fcCookie.classList.remove("fc-shake");
+            fcStage.classList.add("s3");
+        }, 450);
+        setTimeout(() => {
+            fcStage.classList.add("s4");
+        }, 800);
+        try {
+            localStorage.setItem("fortune-opened", today);
+        } catch (e) {}
+    }
+
+    if (opened === today) {
+        fcStage.classList.add("fc-skip", "s1", "s3", "s4");
+        fcHint.textContent = "";
+    }
+
+    fcStage.querySelector(".fc-jar").addEventListener("click", takeOut);
+    fcCookie.addEventListener("click", crack);
+
+    let startY = null;
+    fcTail.addEventListener("pointerdown", (event) => {
+        startY = event.clientY;
+        fcTail.classList.add("dragging");
+        fcTail.setPointerCapture(event.pointerId);
+    });
+    fcTail.addEventListener("pointermove", (event) => {
+        if (startY === null) {
+            return;
+        }
+        const dy = Math.max(0, Math.min(150, event.clientY - startY));
+        fcTail.style.height = (44 + dy) + "px";
+    });
+    fcTail.addEventListener("pointerup", (event) => {
+        const dy = event.clientY - startY;
+        startY = null;
+        fcTail.classList.remove("dragging");
+        if (dy > 90 || dy < 5) {
+            crack();
+        } else {
+            fcTail.style.height = "";
+        }
+    });
+}
