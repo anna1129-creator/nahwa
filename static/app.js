@@ -326,3 +326,33 @@ if (quizForm) {
         });
     });
 }
+
+// 만화: 컷을 누르면 다음 컷으로 넘어간다. 왼쪽 가장자리를 누르면 앞 컷으로, 옆에 살짝 보이는 컷을 누르면 그 컷으로 간다
+const toonBox = document.querySelector(".toon");
+
+if (toonBox) {
+    const toonCuts = Array.from(toonBox.querySelectorAll(".cut"));
+
+    toonBox.addEventListener("click", (event) => {
+        // 링크나 버튼(넘기기, 퀴즈 보기, 다음 이야기)을 누른 것은 그대로 둔다
+        if (event.target.closest("a, button") || toonCuts.length < 2) {
+            return;
+        }
+        const tapped = event.target.closest(".cut");
+        if (!tapped) {
+            return;
+        }
+        // 지금 가운데에 있는 컷이 몇 번째인지는 옆으로 밀린 거리로 안다
+        const step = toonCuts[1].offsetLeft - toonCuts[0].offsetLeft;
+        const current = Math.round(toonBox.scrollLeft / step);
+        let target = toonCuts.indexOf(tapped);
+        if (target === current) {
+            const box = tapped.getBoundingClientRect();
+            const back = event.clientX < box.left + box.width * 0.3;
+            target = current + (back ? -1 : 1);
+        }
+        if (toonCuts[target]) {
+            toonCuts[target].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+    });
+}

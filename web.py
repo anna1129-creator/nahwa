@@ -822,7 +822,7 @@ def garden_page():
     점수 {garden.COUPON_EVERY}점을 모으면 뽑기 쿠폰(포춘쿠키 하나 더)이나 테스트 티켓(심리테스트 한 번) 한 장으로 바꿀 수 있어요.</p>
     {sheet}
     """
-    return page("나화몬 정원", body, cls="bgm")
+    return page("", back_head("나화몬 정원") + body, cls="bgm")
 
 @app.route("/garden/plant", methods=["POST"])
 def garden_plant():
@@ -852,6 +852,10 @@ def garden_ticket():
     if garden.make_ticket(session["user_id"]):
         session["reward_new"] = "ticket"
     return redirect("/garden")
+
+def back_head(title, href="/room", label="나화몬 방"):
+    """나화몬 방 안쪽 화면의 머리글. 제목 위에 돌아가는 링크를 둔다 (이때 page 의 title 은 비워서 넘긴다)"""
+    return f'<a class="back" href="{href}">‹ {label}</a><h1>{title}</h1>'
 
 @app.route("/room")
 def room():
@@ -886,7 +890,7 @@ def story_list():
         <div class="t-cv">{cover}</div>
         <div class="t-ept"><span class="t-epn">{number}화</span>{title}</div>
     </a>"""
-    return page("나화 이야기", rows, cls="bgm")
+    return page("", back_head("나화 이야기") + rows, cls="bgm")
 
 @app.route("/story/<key>")
 def story_view(key):
@@ -897,10 +901,12 @@ def story_view(key):
     sections = ""
     for n, (says, picture) in enumerate(cuts, 1):
         head = ""
-        if n == 1:
-            head = f'<div class="cap">{title}</div>'
-        nx = f'<a class="nx" href="#cut{n + 1}">넘기기 ›</a>'
         tail = ""
+        if n == 1:
+            # 첫 컷에만 제목과, 눌러서 넘긴다는 안내를 넣는다
+            head = f'<div class="cap">{title}</div>'
+            tail = '<div class="later">화면을 누르면 다음 컷으로 넘어가요</div>'
+        nx = f'<a class="nx" href="#cut{n + 1}">넘기기 ›</a>'
         if n == total:
             # 마지막 컷: 다음 화가 있으면 이어서 보게 하고, 없으면 목록으로 돌려보낸다
             nx = ""
@@ -964,7 +970,7 @@ def quiz_list():
     {cards}
     <p class="small">재미로 보는 테스트예요. 고른 답은 저장하지 않아요.</p>
     """
-    return page("심리테스트", body, cls="bgm")
+    return page("", back_head("심리테스트") + body, cls="bgm")
 
 @app.route("/quiz/<key>", methods=["GET", "POST"])
 def quiz_play(key):
@@ -1037,7 +1043,7 @@ def quiz_result(key):
     <a class="go" href="/quiz">다른 테스트 보기</a>
     <p class="small" style="text-align:center"><a href="/quiz/{key}">다시 하기 (티켓 1장)</a> · <a href="/room">나화몬 방으로</a></p>
     """
-    return page("나는 어떤 유형?", body, cls="bgm")
+    return page("", back_head("나는 어떤 유형?", "/quiz", "심리테스트") + body, cls="bgm")
 
 @app.route("/privacy")
 def privacy_page():
