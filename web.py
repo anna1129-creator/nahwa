@@ -23,6 +23,7 @@ import demo
 import garden
 import story
 import quiz
+import stats
 
 load_dotenv()
 os.environ["TZ"] = "Asia/Seoul"
@@ -46,6 +47,13 @@ def require_login():
         return None
     if session.get("user_id")is None:
         return redirect("/login")
+    today = str(date.today())
+    if not session.get("guest") and session.get("seen_day") != today:
+        conn = storage.connect()
+        stats.record_visit(conn, session["user_id"], today)
+        conn.close()
+        session["seen_day"] = today
+
 def img(name, width):
     return f'<img src="/static/img/{name}.svg" width="{width}" alt="">'
 
