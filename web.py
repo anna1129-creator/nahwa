@@ -296,8 +296,6 @@ def subscribe():
     return {"ok": True}
     
 def garden_html(stages):
-    """꽃밭. 다섯 송이까지는 한 줄, 넘으면 급한 것을 앞줄에 크게, 나머지를 뒷줄에 작게 심는다.
-    그리는 꽃은 서른 송이까지(앞줄 6 + 뒷줄 24). 전체 수는 제목에 적는다."""
     arc = """<svg width="110" height="66" viewBox="0 0 110 66">
         <path id="arc" d="M15 46A46 46 0 0 1 95 46" fill="none"/>
         <text font-family="Dongle" font-weight="700" font-size="27" fill="#8B5E34" letter-spacing="0.5" text-anchor="middle">
