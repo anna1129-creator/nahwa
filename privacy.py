@@ -64,6 +64,6 @@ def body():
 
 <h2>9. 운영하는 사람과 연락처</h2>
 <p>nawha (개인 개발자)<br>이메일: <a href="mailto:{contact}">{contact}</a></p>
-
+<p class="small"><a href="/demo">로그인 없이 둘러보기</a></p>
 <p class="small">시행일: {DATE}</p>
 </div>"""
