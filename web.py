@@ -206,6 +206,7 @@ def login():
     <span class="logo big"><span class="en">nahwa</span><span class="ko">나화</span></span>
     <div class="mean"><b>나</b>만의 <b>화</b>장대</div>
     <a class="btn main" href="/login/google">Google로 로그인</a>
+    <p class="small"><a href="/demo">로그인 없이 둘러보기</a></p>
     <p class="small">공용 컴퓨터라면 사용 후<br>구글 계정에서도 로그아웃하세요</p>
     <p class="small"><a href="/privacy">개인정보처리방침</a></p>
 </div>"""
