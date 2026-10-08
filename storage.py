@@ -151,6 +151,14 @@ def create_guest():
     conn.close()
     return uid
 
+def get_sub(user_id):
+    conn = connect()
+    row = conn.execute("SELECT google_sub FROM users where id =?", (user_id,)).fetchone()
+    conn.close()
+    if row is None:
+        return None
+    return row["google_sub"]
+
 def delete_old_guests(days=7):
     cutoff = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
     conn = connect()
@@ -161,4 +169,3 @@ def delete_old_guests(days=7):
     for r in rows:
         delete_user(r["id"])
     return len(rows)
-

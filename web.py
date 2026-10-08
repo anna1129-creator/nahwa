@@ -1,4 +1,4 @@
-from flask import Flask, request, redirect, send_from_directory
+from flask import Flask, request, redirect, send_from_directory, abort, render_template
 import storage
 from cosmetic import from_dict
 import report
@@ -1041,6 +1041,20 @@ def privacy_page():
 @app.route("/.well-known/assetlinks.json")
 def assetlinks():
     return send_from_directory("static", "assetlinks.json", mimetype="application/json")
+
+@app.route("/admin")
+def admin_page():
+    sub = storage.get_sub(session["user_id"])
+    if not stats.is_admin(sub, os.getenv("ADMIN_SUB", "")):
+        abort(404)
+    today = str(date.today())
+    conn = storage.connect()
+    users = stats.count_users(conn)
+    today_visit = stats.count_visitors(conn, today)
+    month_visit = stats.count_visitors(conn, today[:7])
+    conn.close()
+    body = render_template("admin.html", users=users, today_visit=today_visit, month_visit=month_visit)
+    return page("관리자", body)
 
 if __name__ == "__main__":
     app.run(debug=True)

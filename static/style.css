@@ -828,7 +828,20 @@ body.welcome { padding-bottom: 16px; }
 .qz-match { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 2px dashed var(--butter-deep); font-size: 19px; text-align: left; }
 .qz-match small { display: block; font-size: 14px; color: var(--gray); }
 
-/* ── 나화몬 방 안쪽 화면에서 돌아가기 ── */
 .back { display: inline-block; margin-top: 8px; padding: 1px 12px 1px 8px; background: var(--white); border: 2px solid var(--butter-deep); border-radius: 999px; font-size: 16px; color: var(--brown); text-decoration: none; }
 .back:active { background: var(--butter); }
 .back + h1 { margin-top: 6px; }
+
+.a-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 4px 2px;
+    border-bottom: 1px solid var(--butter);
+}
+.a-row b{
+    font-family: "Dongle", sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--brown);
+}
