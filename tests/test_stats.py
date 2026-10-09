@@ -123,3 +123,9 @@ def test_방문자수():
     assert stats.count_visitors(conn, "2026-10") == 2
     assert stats.count_visitors(conn, "2026-11") == 0
 
+def test_막대길이():
+    rows = [("토너",4),("크림",2),("립",1)]
+    assert stats.with_percent(rows) == [("토너", 4, 100), ("크림", 2, 50), ("립",1,25) ]
+
+def test_막대길이_빈목록():
+    assert stats.with_percent([]) == []

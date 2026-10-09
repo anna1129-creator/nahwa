@@ -1,6 +1,65 @@
+<div class="a-tiles">
+    <div class = "a-tile">
+        <div class="a-cap">오늘 방문</div>
+        <b>{{ today_visit  }}명</b>
+        <div class="a-cap">이번 달 {{ month_visit }}명</div>
+    </div>
+    <div class = "a-tile">
+        <div class = "a-cap">현재 가입자</div>
+        <b>{{ users }}명</b>
+        <div class="a-cap">체험 계정 제외</div>
+    </div>
+        <div class="a-tile">
+            <div class="a-cap">사진 성공률</div>
+            <b>{{ rate }}%</b>
+            <div class="a-cap">{{ photo_total }}번 중 {{ photo_ok }}번</div>
+        </div>
+        <div class="a-tile">
+            <div class="a-cap">오늘 토큰</div>
+            <b>{{ day_in + day_out }}</b>
+            <div class="a-cap">이번 달 {{ month_in + month_out }}</div>
+        </div>
+    </div>
+
 <h2 class="sec">사람</h2>
 <div class="card">
     <div class="a-row"><span>현재가입자</span><b>{{ users }}명</b></div>
     <div class="a-row"><span>오늘 방문</span><b>{{ today_visit }}명</b></div>
     <div class="a-row"><span>이번 달 방문</span><b>{{ month_visit }}명</b></div>
+</div>
+
+<h2 class="sec">종류별 화장품</h2>
+<div class="card">
+    {% for name, count, percent in kinds %}
+    <div class="a-bar">
+        <span>{{ name }}</span>
+        <div class="a-track"><div class="a-fill" style="width: {{ percent }}%"></div></div>
+        <b>{{ count }}</b>
+    </div>
+    {% endfor %}
+</div>
+<h2 class="sec">삭제한 이유</h2>
+<div class="card">
+    {% for name, count, percent in reasons %}
+    <div class="a-bar">
+        <span>{{ name }}</span>
+        <div class="a-track"><div class="a-fill" style="width: {{ percent }}%"></div></div>
+        <b>{{ count }}</b>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 class="sec">사진 인식</h2>
+<div class="card">
+    <div class="a-row"><span>찍은 횟수</span><b>{{ photo_total }}번</b></div>
+    <div class="a-row"><span>성공</span><b>{{ photo_ok }}번</b></div>
+    <div class="a-row"><span>성공률</span><b>{{ rate }}%</b></div>
+</div>
+
+<h2 class="sec">사용 토큰</h2>
+<div class="card">
+    <div class="a-row"><span>오늘 사용된 입력 토큰</span><b>{{ day_in }}</b></div>
+    <div class="a-row"><span>오늘 사용된 출력 토큰</span><b>{{ day_out }}</b></div>
+    <div class="a-row"><span>이번 달 입력 토큰</span><b>{{ month_in }}</b></div>
+    <div class="a-row"><span>이번 달 출력 토큰</span><b>{{ month_out }}</b></div>
 </div>

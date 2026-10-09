@@ -1042,6 +1042,7 @@ def privacy_page():
 def assetlinks():
     return send_from_directory("static", "assetlinks.json", mimetype="application/json")
 
+REASON_NAME = {"used_up": "다 씀", "expired": "기한 지남", "not_suitable": "안 맞음", "mistake": "잘못 등록"}
 @app.route("/admin")
 def admin_page():
     sub = storage.get_sub(session["user_id"])
@@ -1052,8 +1053,19 @@ def admin_page():
     users = stats.count_users(conn)
     today_visit = stats.count_visitors(conn, today)
     month_visit = stats.count_visitors(conn, today[:7])
+    photo_total, photo_ok = stats.photo_counts(conn)
+    rate = stats.success_rate(photo_total, photo_ok)
+    day_in, day_out = stats.token_usage(conn,today)
+    month_in, month_out = stats.token_usage(conn,today[:7])
+    kinds = stats.with_percent(stats.cosmetics_by_category(conn))
+    reasons = []
+    for reason, count, percent in stats.with_percent(stats.deleted_by_reason(conn)):
+        reasons.append((REASON_NAME.get(reason,reason), count, percent))
+
     conn.close()
-    body = render_template("admin.html", users=users, today_visit=today_visit, month_visit=month_visit)
+    body = render_template("admin.html", users=users, today_visit=today_visit, month_visit=month_visit,
+        photo_total=photo_total, photo_ok=photo_ok, rate=rate,
+        day_in=day_in, day_out=day_out, month_in=month_in,reasons=reasons, month_out=month_out, kinds = kinds)
     return page("관리자", body)
 
 if __name__ == "__main__":

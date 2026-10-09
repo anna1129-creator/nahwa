@@ -845,3 +845,46 @@ body.welcome { padding-bottom: 16px; }
     line-height: 1;
     color: var(--brown);
 }
+.a-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.a-tile{
+    background: var(--white);
+    border: 2px solid var(--butter);
+    border-radius: 18px;
+    padding: 8px 12px;
+}
+.a-tile b {
+    font-family: "Dongle", sans-serif;
+    font-size:46px;
+    line-height:1;
+    color: var(--brown);
+}
+.a-cap {
+    font-size: 15px;
+    color: var(--gray);
+}
+.a-bar {
+    display: grid;
+    grid-template-columns: 92px 1fr 30px;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 2px;
+    font-size: 16px;
+}
+.a-fill {
+    height: 12px;
+    background: var(--brown);
+    border-radius: 0 4px 4px 0;
+}
+.a-bar b {
+    font-family: "Dongle", sans-serif;
+    font-size: 24px;
+    line-height: 1;
+    text-align: right;
+}
+.a-row:last-child {
+    border-bottom: 0;
+}

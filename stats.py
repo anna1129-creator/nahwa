@@ -55,3 +55,13 @@ def count_visitors(conn, start):
     row = conn.execute(
         "SELECT COUNT(DISTINCT user_id) FROM visits WHERE day LIKE ?", (start + "%",)).fetchone()
     return row[0]
+
+def with_percent(rows):
+    top = 0
+    for name, count in rows:
+        if count > top:
+            top = count
+    result = []
+    for name, count in rows:
+        result.append((name, count, count * 100 // top))
+    return result
