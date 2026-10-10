@@ -5,6 +5,7 @@ import tools
 def make_db():
     conn = sqlite3.connect(":memory:")
     conn.execute("CREATE TABLE cosmetics (id INTEGER PRIMARY KEY AUTOINCREMENT, brand TEXT NOT NULL, name TEXT NOT NULL, open_date TEXT NOT NULL, pao_month INTEGER NOT NULL, pao_expiry TEXT, category TEXT, user_id INTEGER)")
+    conn.execute("CREATE TABLE deleted (id INTEGER PRIMARY KEY AUTOINCREMENT, reason TEXT NOT NULL, days_open INTEGER, pao_month INTEGER, brand TEXT, name TEXT, created_at TEXT NOT NULL, user_id INTEGER, category TEXT)")
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -51,3 +52,97 @@ def test_급한순서():
     assert result[0]["name"] == "크림"
     assert result[1]["name"] == "토너"
     assert result[2]["name"] == "쿠션"
+
+def test_실수없을때():
+    conn = make_db()
+    result = tools.count_mistakes(conn,1)
+    assert result == 0
+
+def test_실수한번():
+    conn = make_db()
+    rows = conn.execute("""
+            INSERT INTO deleted VALUES
+            (1,'mistake',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너')
+            """)
+    result = tools.count_mistakes(conn,1)
+    assert result == 1
+
+def test_실수만세기():
+    conn = make_db()
+    rows = conn.execute("""
+            INSERT INTO deleted VALUES
+            (1,'mistake',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너'),
+            (2,'mistake',3,6,'나화','크림','2026-10-10 12:00:00',2,'크림'),
+            (3,'used_up',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너')
+            """)
+    result = tools.count_mistakes(conn,1)
+    assert result == 1
+
+def test_이유없으면():
+    conn = make_db()
+    row = tools.count_deleted(conn,1)
+    assert row == 0
+
+def test_이유있으면():
+    conn = make_db()
+    rows = conn.execute("""
+                INSERT INTO deleted VALUES
+                (1,'expired',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너'),
+                (2,'expired',3,6,'나화','크림','2026-10-10 12:00:00',2,'크림'),
+                (3,'used_up',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너')
+                """)
+    result = tools.count_by_reason(conn,1,'expired')
+    assert result == 1
+
+def test_실수빼고세기():
+    conn = make_db()
+    rows = conn.execute("""
+            INSERT INTO deleted VALUES
+            (1,'mistake',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너'),
+            (2,'mistake',3,6,'나화','크림','2026-10-10 12:00:00',2,'크림'),
+            (3,'used_up',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너')
+            """)
+    result = tools.count_deleted(conn,1)
+    assert result == 1
+
+def test_요약():
+    conn = make_db()
+    rows = conn.execute("""
+            INSERT INTO deleted VALUES
+            (1,'mistake',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너'),
+            (2,'mistake',3,6,'나화','크림','2026-10-10 12:00:00',2,'크림'),
+            (3,'used_up',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너')
+            """)
+    result = tools.my_deleted_summary(conn,1)
+    assert result["total"] == 1
+    assert result["mistakes"] == 1
+    assert result["by_reason"] == {"used_up":1, "expired":0, "not_suitable":0}
+    assert result["by_category"] == [{"category": "토너", "count":1}]
+def test_종류없으면():
+    conn= make_db()
+    result = tools.count_by_category(conn,1)
+    assert result == []
+
+def test_종류별세기():
+    conn = make_db()
+    rows = conn.execute("""
+                INSERT INTO deleted VALUES
+                (1,'used_up',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너'),
+                (2,'expired',3,6,'나화','토너','2026-10-10 12:00:00',1,'토너'),
+                (3,'used_up',3,6,'나화','크림','2026-10-10 12:00:00',1,'크림'),
+                (4,'mistake',3,6,'나화','쿠션','2026-10-10 12:00:00',1,'쿠션'),
+                (5,'used_up',3,6,'나화','크림','2026-10-10 12:00:00',2,'크림')
+                """)
+    result = tools.count_by_category(conn,1)
+    assert result == [{"category": "토너", "count": 2}, {"category": "크림", "count": 1}]
+
+def test_종류미정():
+    conn = make_db()
+    rows = conn.execute("""
+            INSERT INTO deleted VALUES
+           (1,'used_up',3,6,'나화','토너','2026-10-10 12:00:00',1,NULL),
+            (2,'expired',3,6,'나화','토너','2026-10-10 12:00:00',1,NULL),
+            (3,'used_up',3,6,'나화','크림','2026-10-10 12:00:00',1,'쿠션')
+            """)
+    result = tools.count_by_category(conn,1)
+    assert result == [{"category": "미정", "count": 2}, {"category": "쿠션", "count": 1}]
