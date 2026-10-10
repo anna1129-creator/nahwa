@@ -435,6 +435,7 @@ def delete(cid):
             cos["pao_month"],
             cos["brand"],
             cos["name"],
+            cos["category"],
             uid)
         storage.delete_item(cid, uid)
         return redirect("/list")

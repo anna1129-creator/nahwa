@@ -70,6 +70,12 @@ except sqlite3.OperationalError:
     pass
 print("cosmetics 칸:", [c[1] for c in conn.execute("PRAGMA table_info(cosmetics)")])
 
+try:
+    conn.execute("ALTER TABLE deleted ADD COLUMN category TEXT")
+except sqlite3.OperationalError:
+    pass
+print("deleted 칸:", [c[1] for c in conn.execute("PRAGMA table_info(deleted)")])
+
 
 conn.execute("""
 CREATE TABLE IF NOT EXISTS usage(
