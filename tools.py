@@ -1,4 +1,5 @@
 import date_utils
+from category import guess_pao
 
 def by_days_left(item):
     """
@@ -63,3 +64,24 @@ def my_deleted_summary(conn,user_id):
     }
     by_category = count_by_category(conn,user_id)
     return {"total":total,"mistakes":mistakes, "by_reason" :by_reason, "by_category" : by_category}
+
+def insert_cos(conn,user_id,today,brand,name,pao_month=None,open_date=None,days_ago=None,category=None):
+    """화장품 등록 함수"""
+    pao_guessed = 0
+    if pao_month is None:
+        pao_month = guess_pao(category)
+        pao_guessed = 1
+    if pao_month is None:
+        return {"error": "Send pao_month, or send category exactly as named in the app (e.g. '토너·스킨')."}
+    if pao_month <= 0 :
+        return {"error": "pao_month must be greater than 0"}
+    if days_ago is not None:
+        open_date = str(date_utils.day_ago(days_ago,today))
+    try:
+        pao_expiry = str(date_utils.add_month(date_utils.to_date(open_date),pao_month))
+    except:
+        return {"error":"The date should be like '2026-10-10', and if you know how many days ago it is, send it in the format days_ago=1"}
+    cur = conn.execute("""INSERT INTO cosmetics (brand,name,open_date,pao_month,pao_expiry,category,user_id,pao_guessed)
+    VALUES (?,?,?,?,?,?,?,?)""",(brand,name,open_date,pao_month,pao_expiry,category,user_id,pao_guessed))                        
+    conn.commit()
+    return {"id":cur.lastrowid, "open_date":open_date,"pao_expiry":pao_expiry,"pao_month":pao_month}

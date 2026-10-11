@@ -4,7 +4,7 @@ import tools
 
 def make_db():
     conn = sqlite3.connect(":memory:")
-    conn.execute("CREATE TABLE cosmetics (id INTEGER PRIMARY KEY AUTOINCREMENT, brand TEXT NOT NULL, name TEXT NOT NULL, open_date TEXT NOT NULL, pao_month INTEGER NOT NULL, pao_expiry TEXT, category TEXT, user_id INTEGER)")
+    conn.execute("CREATE TABLE cosmetics (id INTEGER PRIMARY KEY AUTOINCREMENT, brand TEXT NOT NULL, name TEXT NOT NULL, open_date TEXT NOT NULL, pao_month INTEGER NOT NULL, pao_expiry TEXT, category TEXT, user_id INTEGER, pao_guessed INTEGER DEFAULT 0)")
     conn.execute("CREATE TABLE deleted (id INTEGER PRIMARY KEY AUTOINCREMENT, reason TEXT NOT NULL, days_open INTEGER, pao_month INTEGER, brand TEXT, name TEXT, created_at TEXT NOT NULL, user_id INTEGER, category TEXT)")
     conn.row_factory = sqlite3.Row
     return conn
@@ -13,7 +13,7 @@ def make_db():
 def test_화장품넣기():
     conn = make_db()
     conn.execute("""INSERT INTO cosmetics
-                VALUES (1, '나화', '토너', '2026-04-20', 6, '2026-10-20', '토너',1)
+                VALUES (1, '나화', '토너', '2026-04-20', 6, '2026-10-20', '토너',1,0)
     """)
     rows = conn.execute("SELECT * FROM cosmetics").fetchall()
     assert len(rows) ==1
@@ -23,10 +23,10 @@ def test_화장품넣기():
 def test_화장품넣기2():
     conn = make_db()
     conn.execute("""INSERT INTO cosmetics
-                    VALUES (1, '나화', '토너', '2026-04-20', 6, '2026-10-20', '토너',1)
+                    VALUES (1, '나화', '토너', '2026-04-20', 6, '2026-10-20', '토너',1,0)
         """)
     conn.execute("""INSERT INTO cosmetics
-                VALUES (2, '나화', '크림', '2026-04-20', 6, '2026-10-20', '토너', 2)
+                VALUES (2, '나화', '크림', '2026-04-20', 6, '2026-10-20', '토너', 2,0)
     """)
     conn.execute("SELECT * FROM cosmetics").fetchall()
     result = tools.my_cosmetic_list(conn, 1, date(2026, 10, 10))
@@ -43,9 +43,9 @@ def test_화장품없으면():
 def test_급한순서():
     conn = make_db()
     rows = conn.execute("""INSERT INTO cosmetics VALUES
-            (1, '나화', '토너', '2026-04-20', 6, '2026-10-20', '토너', 1),
-            (2, '나화', '크림', '2026-04-07', 6, '2026-10-07', '크림', 1),
-            (3, '나화', '쿠션', '2026-05-19', 6, '2026-11-19', '쿠션', 1)
+            (1, '나화', '토너', '2026-04-20', 6, '2026-10-20', '토너', 1,0),
+            (2, '나화', '크림', '2026-04-07', 6, '2026-10-07', '크림', 1,0),
+            (3, '나화', '쿠션', '2026-05-19', 6, '2026-11-19', '쿠션', 1,0)
     """)
     result = tools.my_cosmetic_list(conn, 1, date(2026, 10, 10))
     assert len(result) == 3
@@ -146,3 +146,55 @@ def test_종류미정():
             """)
     result = tools.count_by_category(conn,1)
     assert result == [{"category": "미정", "count": 2}, {"category": "쿠션", "count": 1}]
+
+def test_등록하면_목록에():
+    conn = make_db()
+    rows = tools.insert_cos(conn,1,date(2026,10,10),'나화','틴트',3, open_date='2026-10-10')
+    result = tools.my_cosmetic_list(conn,1,date(2026,10,10))
+    assert len(result) == 1
+    assert result[0]["name"] == '틴트'
+    assert rows == {"id": 1,"open_date":'2026-10-10', "pao_expiry": '2027-01-10',"pao_month":3}
+    row = conn.execute("SELECT pao_guessed FROM cosmetics").fetchone()
+    assert row[0] == 0
+
+
+def test_어제등록():
+    conn = make_db()
+    result = tools.insert_cos(conn,1,date(2026,10,10),'나화','틴트',3, days_ago=1)
+    assert result == {"id": 1, "open_date": '2026-10-09',"pao_expiry": '2027-01-09',"pao_month" : 3}
+
+def test_날짜틀리게등록():
+    conn = make_db()
+    result = tools.insert_cos(conn,1,date(2026,10,10),'나화','틴트',3,open_date='어제')
+    assert "error" in result
+    items = tools.my_cosmetic_list(conn,1,date(2026,10,10))
+    assert items == []
+
+def test_기간틀리게등록():
+    conn = make_db()
+    result = tools.insert_cos(conn,1,date(2026,10,10),'나화','틴트',-3,days_ago=1)
+    assert "error" in result
+    items = tools.my_cosmetic_list(conn,1,date(2026,10,10))
+    assert items == []
+
+def test_종류등록():
+    conn = make_db()
+    item = tools.insert_cos(conn,1,date(2026,10,10),'나화','틴트',3,days_ago=1,category='토너·스킨')
+    items = tools.my_cosmetic_list(conn,1,date(2026,10,10))
+    assert items[0]["category"] == '토너·스킨'
+
+def test_기간없이등록():
+    conn = make_db()
+    result = tools.insert_cos(conn,1,date(2026,10,10),'나화','토너',open_date='2026-10-10', category = '토너·스킨')
+    assert result["pao_expiry"] == '2027-04-10'
+    assert result["pao_month"] == 6
+    row = conn.execute("SELECT pao_guessed FROM cosmetics").fetchone()
+    assert row[0] == 1
+
+
+def test_기간종류없이등록():
+    conn = make_db()
+    result = tools.insert_cos(conn,1,date(2026,10,10),'나화','토너',open_date='2026-10-10')
+    assert "error" in result
+    items = tools.my_cosmetic_list(conn,1,date(2026,10,10))
+    assert items == []
