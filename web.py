@@ -462,6 +462,7 @@ def photo_form():
         try:
             ai = vision.read_photo(data)
         except Exception:
+            app.logger.exception("photo")
             return oops("사진을 못 읽었어요. 직접 입력해주세요", "/add")
         return form_html(ai, title="맞게 읽었나요?", from_photo=True)
     send = "document.body.classList.add('reading'); this.form.submit();"
