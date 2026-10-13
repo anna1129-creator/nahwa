@@ -7,7 +7,7 @@ def test_립():
     assert category.guess_pao("립") == 6
 
 def test_기타():
-    assert category.guess_pao("기타") is None
+    assert category.guess_pao("기타") == 3
 
 def test_안고름():
     assert category.guess_pao(None) is None
