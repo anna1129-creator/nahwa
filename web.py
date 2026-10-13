@@ -61,6 +61,8 @@ def img(name, width):
 def tabs_html(center):
     if center == "plus":
         mid = '<a class="fab" href="/photo">+</a>'
+    elif center == "camera":
+        mid = f'<label class="fab home" for="cam">{img("ic_cam", 38)}</label>'
     else:
         mid = f'<a class="fab home" href="/">{img("ic_home", 38)}</a>'
     return f"""
@@ -480,7 +482,6 @@ def photo_form():
         <div class="tip">{img("f_drop", 44)}글자가<br>또렷하게</div>
         <div class="tip">{img("f_puff", 44)}밝은<br>곳에서</div>
     </div>
-    <label class="shot" for="cam">{img("ic_cam", 46)}</label>
     <div class="lk"><label for="album">앨범에서 고르기</label> · <a href="/add">직접 입력</a></div>
     <p class="small ctr">상자만 찍어 주세요. 얼굴이나 주소가 나오지 않게요.</p>
     <form method="post" enctype="multipart/form-data">
@@ -489,7 +490,7 @@ def photo_form():
     <form method="post" enctype="multipart/form-data">
         <input type="file" name="photo" id="album" accept="image/*" hidden onchange="{send}">
     </form>
-    """)
+    """, tab="camera")
 
 @app.route("/edit/<int:cid>", methods=["GET","POST"])
 def edit(cid):
