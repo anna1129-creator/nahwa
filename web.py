@@ -31,6 +31,7 @@ if hasattr(time, "tzset"):
     time.tzset()
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
+app.permanent_session_lifetime = timedelta(days=365)
 
 oauth = OAuth(app)
 google = oauth.register(
@@ -221,6 +222,7 @@ def callback():
     sub = token["userinfo"]["sub"]
     first_time = storage.find_user(sub) is None
     session["user_id"]= storage.get_or_create_user(sub)
+    session.permanent = True
     if first_time:
         return redirect("/welcome")
     return redirect("/")
