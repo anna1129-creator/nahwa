@@ -254,12 +254,6 @@ if (fcStage) {
             fcTail.style.height = "";
         }
     });
-    // 당기는 도중에 브라우저가 손가락을 가져가면(화면 넘기기 등) 쪽지를 처음 길이로 돌려놓는다
-    fcTail.addEventListener("pointercancel", () => {
-        startY = null;
-        fcTail.classList.remove("dragging");
-        fcTail.style.height = "";
-    });
 }
 
 // 나화몬 정원: 남은 시간을 1초마다 줄여서 보여 주고, 0이 되면 화면을 새로 읽어 다음 단계로 넘어간다
@@ -360,39 +354,5 @@ if (toonBox) {
         if (toonCuts[target]) {
             toonCuts[target].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
         }
-    });
-}
-
-// 나화몬 정원: 물 주기나 뽑기를 눌러 화면이 새로 그려져도, 보고 있던 자리에 그대로 있게 한다
-const gScene = document.querySelector(".g-scene");
-
-if (gScene) {
-    const KEEP_KEY = "garden-scroll";
-    let saved = null;
-    try {
-        saved = JSON.parse(sessionStorage.getItem(KEEP_KEY));
-        sessionStorage.removeItem(KEEP_KEY);
-    } catch (error) {
-        saved = null;
-    }
-    // 방금(10초 안에) 정원에서 누른 것일 때만 되돌린다. 다른 곳에 갔다 온 경우에는 맨 위에서 시작한다
-    if (saved && Date.now() - saved.at < 10000) {
-        const goBack = () => window.scrollTo(0, saved.y);
-        goBack();
-        // 그림이 다 그려지면 화면 길이가 달라질 수 있어서 한 번 더 맞춘다
-        window.addEventListener("load", goBack);
-    }
-    const remember = () => {
-        try {
-            sessionStorage.setItem(KEEP_KEY, JSON.stringify({ y: window.scrollY, at: Date.now() }));
-        } catch (error) {
-            // 저장을 못 하면 전처럼 맨 위에서 시작할 뿐이다
-        }
-    };
-    document.querySelectorAll('form[action^="/garden"]').forEach((form) => {
-        form.addEventListener("submit", remember);
-    });
-    document.querySelectorAll('.g-scene a[href^="/garden"], .g-sheet a[href^="/garden"]').forEach((link) => {
-        link.addEventListener("click", remember);
     });
 }
