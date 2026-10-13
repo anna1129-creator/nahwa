@@ -281,19 +281,19 @@ def home():
         <button type="button" class="mon" id="mon-btn" aria-label="나화몬 이야기">{img("nahwamon_hi", 104)}</button>
         <div class="grow" id="mon-say">{say}</div>
     </div></div>
+    <div class="btns">
+        <a class="btn wide" href="/photo">{img("ic_cam", 26)}화장품 등록</a>
+        <a class="btn k1" href="/list">내 화장대</a>
+        <a class="btn k2" href="/alarm">{img("ic_bell", 22)}알림</a>
+        <a class="btn k3" href="/room">나화몬 방</a>
+    </div>
+    {tag}
     <div class="stk">
         <div class="rnd"><div class="num">{s['임박']}</div>곧 지나요</div>
         <div class="rnd w"><div class="num">{s['지남']}</div>지났어요</div>
     </div>
-    {tag}
-    <div class="btns">
-        <a class="btn main" href="/photo">화장품 등록</a>
-        <a class="btn" href="/list">내 화장대</a>
-        <a class="btn" href="/alarm">{img("ic_bell", 24)}알림</a>
-        <a class="btn pale" href="/room">{img("nahwamon", 26)}나화몬 방</a>
-    </div>
 """
-    return page("", body, tab="plus", cls="dots")
+    return page("", body, tab="plus", cls="home")
 
 @app.route("/subscribe", methods=["POST"])
 def subscribe():
