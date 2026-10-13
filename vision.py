@@ -22,13 +22,15 @@ JSON 으로 보내줘. 형식은 다음과 같아.
 {"brand": "...", "name": "...", "pao_month": 12}
 """
 def ask_ai(image_bytes):
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    사진 = types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg")
+    retry = types.HttpRetryOptions(attempts=2)
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"),
+                          http_options=types.HttpOptions(retry_options=retry))
+    img = types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg")
     try:
         response = client.models.generate_content(
 
         model = MODEL,
-        contents=[사진, 프롬프트],
+        contents=[img, 프롬프트],
         config=types.GenerateContentConfig(response_mime_type="application/json"),
     )
     except Exception:
@@ -98,3 +100,9 @@ if __name__ == "__main__":
     print("마지막 기록:", 기록[-1])
     print("이번 달 비용:", usage.month_cost(), "원")
     print("예산 초과:", usage.over_budget())
+
+def merge_read(old,new):
+    return{"brand": old["brand"] or new["brand"], "name": old["name"] or new["name"], "pao_month":old["pao_month"] or new["pao_month"]}
+
+def missing_fields(read):
+    return []
