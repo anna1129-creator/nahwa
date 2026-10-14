@@ -813,19 +813,21 @@ def garden_page():
         <span class="g-chip">점수 <b>{g["score"]}</b></span>
         <span class="g-chip">꽃다발 <b>{g["picked"]}</b>송이</span>
     </div>
-    {gift}{win}{coupon_box}
     <div class="g-scene">
+        <h1 class="g-title">나화몬 정원</h1>
+        {gift}
         <div class="g-hill"></div>
         {spots}
         <div class="g-mon">{img("nahwamon_hi", 86)}{img("g_can", 54)}</div>
         <div class="g-bucket">{img(bucket, 78)}꽃다발 통</div>
     </div>
+    {win}{coupon_box}
     <p class="small">씨앗 → 새싹 → 꽃봉오리 → 꽃, 세 단계로 자라요. 단계가 끝나면 물을 주고, 꽃이 피면 뽑아서 꽃다발 통에 넣어요.<br>
     씨앗은 하루에 한 번 정원에 오면 {garden.DAILY_SEEDS}개를 받아요.<br>
     점수 {garden.COUPON_EVERY}점을 모으면 뽑기 쿠폰(포춘쿠키 하나 더)이나 테스트 티켓(심리테스트 한 번) 한 장으로 바꿀 수 있어요.</p>
     {sheet}
     """
-    return page("", back_head("나화몬 정원") + body, cls="bgm")
+    return page("", back_head("") + body, cls="bgm")
 
 @app.route("/garden/plant", methods=["POST"])
 def garden_plant():
@@ -856,7 +858,10 @@ def garden_ticket():
 
 def back_head(title, href="/room", label="나화몬 방"):
     """나화몬 방 안쪽 화면의 머리글. 제목 위에 돌아가는 링크를 둔다 (이때 page 의 title 은 비워서 넘긴다)"""
-    return f'<a class="back" href="{href}">‹ {label}</a><h1>{title}</h1>'
+    h1 = f"<h1>{title}</h1>"
+    if title == "":
+        h1 = ""
+    return f'<a class="back" href="{href}">‹ {label}</a>{h1}'
 
 @app.route("/room")
 def room():
