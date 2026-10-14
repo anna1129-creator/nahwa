@@ -13,7 +13,7 @@
     --apricot: #FFDDBB;
 }
 * { box-sizing: border-box; }
-html { background: var(--butter-light); }
+html { background: var(--butter-light); -webkit-tap-highlight-color: transparent; }
 body {
     position: relative;
     max-width: 480px;
@@ -62,6 +62,10 @@ button, .btn {
 }
 .btn.main { background: var(--brown); color: var(--white); }
 button:active, .btn:active { background: var(--butter-deep); }
+.tap-layer { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 100; overflow: hidden; pointer-events: none; }
+.tap-dot { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+    background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 1px rgba(224, 192, 90, .25); animation: tap-dot .45s ease-out forwards; }
+@keyframes tap-dot { 0% { opacity: 1; transform: scale(.35); } 100% { opacity: 0; transform: scale(1.35); } }
 
 /* ── 머리글: 로고와 메뉴 ── */
 .top { display: flex; justify-content: space-between; align-items: center; }

@@ -390,3 +390,20 @@ if (gScene) {
         link.addEventListener("click", remember);
     });
 }
+
+// 누른 자리에 흰 동그라미가 퍼졌다 사라진다 (폰 브라우저가 그리는 파란 네모 대신)
+const tapLayer = document.createElement("div");
+tapLayer.className = "tap-layer";
+document.body.appendChild(tapLayer);
+
+document.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest("a, button, label, .btn")) {
+        return;
+    }
+    const dot = document.createElement("span");
+    dot.className = "tap-dot";
+    dot.style.left = event.clientX + "px";
+    dot.style.top = event.clientY + "px";
+    tapLayer.appendChild(dot);
+    dot.addEventListener("animationend", () => dot.remove());
+});
