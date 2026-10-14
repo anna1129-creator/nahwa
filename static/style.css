@@ -285,6 +285,7 @@ button:active, .btn:active { background: var(--butter-deep); }
 .home .rnd { width: 104px; height: 104px; border: 0; background: var(--custard); box-shadow: 0 2px 0 #E6C14A; }
 .home .rnd.w { background: var(--white); box-shadow: 0 0 0 1px #F0E5BE, 0 2px 0 #F0E5BE; }
 .home .num { font-size: 52px; }
+.rnd .zero { margin-top: 3px; font-size: 15px; line-height: 1.2; text-align: center; }
 
 /* ── 내 화장대: 카드와 꽃밭 ── */
 body.list { padding-bottom: 230px; }

@@ -254,7 +254,8 @@ def home():
     today = date.today()
     weekday = "월화수목금토일"[today.weekday()]
     hurry = None
-    for c in storage.load_all(uid):
+    items = storage.load_all(uid)
+    for c in items:
         cos = from_dict(c)
         if cos.left >= 0 and (hurry is None or cos.left < hurry.left):
             hurry = cos
@@ -274,6 +275,14 @@ def home():
     say = f"곧 지나는 화장품이<br><b>{s['임박']}개</b> 있어요!"
     if s['임박'] == 0:
         say = "서둘러 쓸 화장품이<br>없어요. 좋아요!"
+    soon = f'<div class="num">{s["임박"]}</div>곧 지나요'
+    if s['임박'] == 0:
+        soon = f'{img("flower", 30)}<span class="zero">기한 내에<br>사용 중이에요</span>'
+    if not items:
+        soon = f'{img("flower", 30)}<span class="zero">화장품을<br>등록해보세요!</span>'
+    gone = f'<div class="num">{s["지남"]}</div>지났어요'
+    if s['지남'] == 0:
+        gone = f'{img("flower", 30)}<span class="zero">버릴 화장품이<br>없어요</span>'
     body = f"""
     <div class="date">{today.month}월 {today.day}일 {weekday}요일</div>
     <h1 class="hl">오늘의 화장대</h1>
@@ -289,8 +298,8 @@ def home():
     </div>
     {tag}
     <div class="stk">
-        <div class="rnd"><div class="num">{s['임박']}</div>곧 지나요</div>
-        <div class="rnd w"><div class="num">{s['지남']}</div>지났어요</div>
+        <div class="rnd">{soon}</div>
+        <div class="rnd w">{gone}</div>
     </div>
 """
     return page("", body, tab="plus", cls="home")
