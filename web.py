@@ -115,7 +115,7 @@ def page(title, body, menu=True, tab="home", cls=""):
     <meta name="vapid-key" content="{os.getenv('VAPID_PUBLIC_KEY', '')}">
     <link rel="manifest" href="/static/manifest.json">
     <link rel="apple-touch-icon" href="/static/icon-192.png">
-    <link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Dongle:wght@700&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Dongle:wght@400;700&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
     <script src="/static/sound.js" defer></script>
     <script src="/static/app.js" defer></script>

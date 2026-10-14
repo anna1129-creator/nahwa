@@ -36,8 +36,8 @@ body.dots {
 }
 h1 {
     font-family: "Dongle", sans-serif;
-    font-weight: 700;
-    font-size: 48px;
+    font-weight: 400;
+    font-size: 44px;
     line-height: 1;
     color: var(--brown);
     margin: 12px 0 10px;
@@ -297,7 +297,7 @@ body.list { padding-bottom: 230px; }
     margin: 10px 0;
 }
 .brand { font-size: 16px; color: var(--brown); }
-.name { font-size: 22px; font-weight: bold; line-height: 1.2; }
+.name { font-size: 22px; font-weight: normal; line-height: 1.2; }
 .under { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 15px; color: var(--gray); white-space: nowrap; }
 .under img { flex: none; }
 .under a { margin-left: 6px; color: var(--gray); }
