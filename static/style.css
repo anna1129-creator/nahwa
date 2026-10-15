@@ -724,12 +724,20 @@ body.welcome { padding-bottom: 16px; }
 .g-pill.wait { padding: 2px 10px 3px; border-radius: 14px; line-height: 1.1; }
 .g-pill.wait small { display: block; font-size: 13px; color: var(--gray); }
 .g-mon { position: absolute; left: 4px; top: 76px; display: flex; align-items: flex-end; }
-.g-bucket { position: absolute; left: calc(81% - 39px); top: 330px; font-size: 15px; text-align: center; }
+.g-bucket { position: absolute; left: calc(81% - 39px); top: 330px; display: block; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+    font-size: 15px; line-height: 1.45; color: var(--ink); text-align: center; }
+.g-bucket:active { background: none; }
 .g-bucket img { display: block; }
 .g-dim { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 40; background: rgba(58, 50, 38, .45); }
 .g-sheet { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 41; width: 100%; max-width: 480px; padding: 12px 16px 18px;
     background: var(--white); border-top: 1.5px solid var(--butter-deep); border-radius: 28px 28px 0 0; }
 .g-h3 { margin-bottom: 6px; font-family: "Dongle", sans-serif; font-weight: 700; font-size: 32px; line-height: 1; color: var(--brown); }
+.bq-count { font-size: 17px; color: var(--gray); }
+.bq-wheel { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 10px calc(50% - 34px) 12px; scrollbar-width: none; }
+.bq-wheel::-webkit-scrollbar { display: none; }
+.bq-item { flex: 0 0 68px; height: 84px; display: flex; align-items: center; justify-content: center; scroll-snap-align: center; scroll-snap-stop: always; opacity: .3; }
+.bq-cap { min-height: 26px; margin-top: 2px; font-size: 18px; text-align: center; }
+.bq-none { margin: 14px 0 6px; font-size: 18px; line-height: 1.4; text-align: center; color: var(--gray); }
 .g-seeds { display: flex; flex-direction: column; gap: 6px; }
 .g-seeds form { margin: 0; }
 .g-sd { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 3px 14px 3px 8px; background: var(--butter-light); border: 1.5px solid var(--butter); border-radius: 16px; box-shadow: none; font-size: 16px; line-height: 1.25; text-align: left; }

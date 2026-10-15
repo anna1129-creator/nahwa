@@ -105,6 +105,14 @@ def _connect():
         coupon_today INTEGER NOT NULL DEFAULT 0,
         tickets_made INTEGER NOT NULL DEFAULT 0
     )""")
+    # 딴 꽃 하나하나의 기록 (꽃다발 통에서 무슨 꽃을 땄는지 보여 줄 때 씀). 이 표가 생기기 전에 딴 꽃은 picked 수에만 있다
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS garden_picks(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        kind TEXT NOT NULL,
+        picked_at TEXT NOT NULL
+    )""")
     # 쿠폰이 생기기 전에 만들어진 표에는 쿠폰 칸이 없다. 없는 칸만 붙인다
     columns = [c[1] for c in conn.execute("PRAGMA table_info(garden_stats)")]
     for name, kind in (("coupons_used", "INTEGER NOT NULL DEFAULT 0"), ("coupon_day", "TEXT"), ("coupon_today", "INTEGER NOT NULL DEFAULT 0"),
@@ -185,6 +193,15 @@ def seeds(user_id):
     return row["seeds"]
 
 
+def picks(user_id):
+    """꽃다발 통에 든 꽃. 최근에 딴 것부터 (종류, 딴 시각) 목록과, 기록이 생기기 전에 딴 꽃 수를 돌려준다."""
+    conn = _connect()
+    rows = conn.execute("SELECT kind, picked_at FROM garden_picks WHERE user_id=? ORDER BY id DESC", (user_id,)).fetchall()
+    stats = conn.execute("SELECT picked FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()
+    conn.close()
+    found = [(r["kind"], _to_time(r["picked_at"])) for r in rows if r["kind"] in KINDS]
+    total = stats["picked"] if stats is not None else 0
+    return found, max(0, total - len(rows))
 
 
 def coupon_count(user_id):
@@ -302,6 +319,7 @@ def pick(user_id, slot, now=None):
         points = KINDS[r["kind"]][2]
         conn.execute("DELETE FROM garden_plots WHERE id=?", (r["id"],))
         conn.execute("UPDATE garden_stats SET score = score + ?, picked = picked + 1 WHERE user_id=?", (points, user_id))
+        conn.execute("INSERT INTO garden_picks (user_id, kind, picked_at) VALUES (?,?,?)", (user_id, r["kind"], now.strftime(FMT)))
         conn.commit()
     conn.close()
     return points

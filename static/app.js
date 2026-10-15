@@ -391,6 +391,65 @@ if (gScene) {
     });
 }
 
+// 나화몬 정원: 꽃다발 통을 누르면 딴 꽃을 옆으로 넘겨 보는 판이 열린다.
+// 톱니바퀴처럼 한 칸씩 걸리며 돌고(멈추는 자리는 꾸밈 파일의 scroll-snap-stop), 가운데에서 멀수록 작고 옅게, 바퀴 둘레를 따라 기울어 보인다
+const bqOpen = document.getElementById("bq-open");
+
+if (bqOpen) {
+    const bq = document.getElementById("bq");
+    const wheel = document.getElementById("bq-wheel");
+    const cap = document.getElementById("bq-cap");
+    const items = wheel ? Array.from(wheel.querySelectorAll(".bq-item")) : [];
+    let waiting = false;
+
+    const mark = () => {
+        waiting = false;
+        const box = wheel.getBoundingClientRect();
+        const middle = box.left + box.width / 2;
+        let best = null;
+        let far = Infinity;
+        items.forEach((item) => {
+            const b = item.getBoundingClientRect();
+            const d = Math.abs(b.left + b.width / 2 - middle);
+            if (d < far) {
+                far = d;
+                best = item;
+            }
+            // r: 가운데에서 몇 칸 떨어졌나 (왼쪽이 음수)
+            const r = (b.left + b.width / 2 - middle) / 74;
+            const a = Math.min(Math.abs(r), 3);
+            item.style.transform = `translateY(${Math.min(a * a * 3, 14)}px) rotate(${r * 14}deg) scale(${1.2 - a * 0.22})`;
+            item.style.opacity = String(Math.max(0.25, 1 - a * 0.38));
+        });
+        if (best) {
+            cap.textContent = best.dataset.cap;
+        }
+    };
+
+    bqOpen.addEventListener("click", () => {
+        bq.hidden = false;
+        if (wheel) {
+            wheel.scrollLeft = 0;
+            mark();
+        }
+    });
+    bq.querySelectorAll("[data-close]").forEach((el) => {
+        el.addEventListener("click", (event) => {
+            event.preventDefault();
+            bq.hidden = true;
+        });
+    });
+    if (wheel) {
+        // 넘기는 동안 화면이 그려질 때마다 한 번씩만 가운데를 다시 찾는다
+        wheel.addEventListener("scroll", () => {
+            if (!waiting) {
+                waiting = true;
+                requestAnimationFrame(mark);
+            }
+        });
+    }
+}
+
 // 누른 자리에 흰 동그라미가 퍼졌다 사라진다 (폰 브라우저가 그리는 파란 네모 대신)
 const tapLayer = document.createElement("div");
 tapLayer.className = "tap-layer";

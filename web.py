@@ -830,6 +830,26 @@ def garden_page():
         <div class="g-have">가진 것: <a href="/fortune">뽑기 쿠폰 <b>{g["coupons"]}</b>장 ›</a><a href="/quiz">테스트 티켓 <b>{quiz.ticket_count(uid)}</b>장 ›</a></div>
     </div>"""
     bucket = "g_bucket" if g["picked"] > 0 else "g_bucket_empty"
+    found, older = garden.picks(uid)
+    wheel = ""
+    for kind, when in found:
+        wheel += f'<div class="bq-item" data-cap="{garden.KINDS[kind][0]} · {when.month}월 {when.day}일">{img("g_" + kind, 56)}</div>'
+    if older > 0:
+        wheel += f'<div class="bq-item" data-cap="기록하기 전에 딴 꽃 {older}송이">{img("g_bucket", 56)}</div>'
+    inside = '<p class="bq-none">아직 딴 꽃이 없어요.<br>꽃이 활짝 피면 뽑아서 여기에 모아요.</p>'
+    if wheel != "":
+        inside = f"""
+            <div class="bq-wheel" id="bq-wheel">{wheel}</div>
+            <div class="bq-cap" id="bq-cap"></div>"""
+    bouquet = f"""
+    <div id="bq" hidden>
+        <div class="g-dim" data-close></div>
+        <div class="g-sheet">
+            <div class="bq-count">{g["picked"]}송이</div>
+            {inside}
+            <p class="small ctr"><a href="#" data-close>닫기</a></p>
+        </div>
+    </div>"""
     body = f"""
     <div class="g-chips">
         <span class="g-chip">씨앗 <b>{g["seeds"]}</b></span>
@@ -842,13 +862,13 @@ def garden_page():
         <div class="g-hill"></div>
         {spots}
         <div class="g-mon">{img("nahwamon_hi", 86)}{img("g_can", 54)}</div>
-        <div class="g-bucket">{img(bucket, 78)}꽃다발 통</div>
+        <button type="button" class="g-bucket" id="bq-open">{img(bucket, 78)}꽃다발 통</button>
     </div>
     {win}{coupon_box}
     <p class="small">씨앗 → 새싹 → 꽃봉오리 → 꽃, 세 단계로 자라요. 단계가 끝나면 물을 주고, 꽃이 피면 뽑아서 꽃다발 통에 넣어요.<br>
     씨앗은 하루에 한 번 정원에 오면 {garden.DAILY_SEEDS}개를 받아요.<br>
     점수 {garden.COUPON_EVERY}점을 모으면 뽑기 쿠폰(포춘쿠키 하나 더)이나 테스트 티켓(심리테스트 한 번) 한 장으로 바꿀 수 있어요.</p>
-    {sheet}
+    {sheet}{bouquet}
     """
     return page("", back_head("") + body, cls="bgm")
 

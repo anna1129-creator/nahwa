@@ -102,6 +102,14 @@ CREATE TABLE IF NOT EXISTS garden_plots(
 )
 """)
 conn.execute("""
+CREATE TABLE IF NOT EXISTS garden_picks(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    picked_at TEXT NOT NULL
+)
+""")
+conn.execute("""
 CREATE TABLE IF NOT EXISTS garden_stats(
     user_id INTEGER PRIMARY KEY,
     seeds INTEGER NOT NULL,

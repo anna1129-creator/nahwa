@@ -87,11 +87,32 @@ def test_쓸_수_있는_쿠폰은_바꾼_것에서_쓴_것을_뺀_수():
     assert garden.coupons(2, 1) == 1
     assert garden.coupons(1, 3) == 0        # 음수가 되지 않는다
 
+
 def _빈_정원(tmp_path, monkeypatch):
     """진짜 화장대를 건드리지 않게, 테스트마다 빈 DB 파일을 따로 쓴다"""
     import storage
     monkeypatch.setattr(storage, "DB_PATH", str(tmp_path / "garden.db"))
     return storage
+
+
+def test_딴_꽃은_종류와_시각이_꽃다발_통에_남는다(tmp_path, monkeypatch):
+    _빈_정원(tmp_path, monkeypatch)
+    garden.load(1, T0)
+    garden.plant(1, 0, "daisy", T0)
+    garden.water(1, 0, later(5))
+    garden.water(1, 0, later(25))
+    assert garden.pick(1, 0, later(85)) == 5
+    assert garden.picks(1) == ([("daisy", later(85))], 0)
+
+
+def test_기록이_생기기_전에_딴_꽃은_수만_센다(tmp_path, monkeypatch):
+    storage = _빈_정원(tmp_path, monkeypatch)
+    garden.load(1, T0)
+    conn = storage.connect()
+    conn.execute("UPDATE garden_stats SET picked = 3 WHERE user_id = 1")
+    conn.commit()
+    conn.close()
+    assert garden.picks(1) == ([], 3)
 
 
 def test_씨앗_수만_볼_때는_하루_선물을_주지_않는다(tmp_path, monkeypatch):
