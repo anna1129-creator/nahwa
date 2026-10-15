@@ -174,6 +174,19 @@ def score(user_id):
     return points(row["score"], _made(row))
 
 
+def seeds(user_id):
+    """지금 가진 씨앗 수만 본다. load 와 달리 씨앗을 주지 않는다 (모든 화면의 머리글에서 씀).
+    정원에 한 번도 안 온 사람은 처음 오면 받을 씨앗 수를 보여 준다."""
+    conn = _connect()
+    row = conn.execute("SELECT seeds FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()
+    conn.close()
+    if row is None:
+        return START_SEEDS
+    return row["seeds"]
+
+
+
+
 def coupon_count(user_id):
     """쓸 수 있는 뽑기 쿠폰 수 (포춘쿠키 화면에서 씀). load 와 달리 씨앗을 주지 않는다."""
     conn = _connect()

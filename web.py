@@ -75,12 +75,26 @@ def tabs_html(center):
     </nav>
     """
 
+def sun_html():
+    uid = session.get("user_id")
+    if uid is None:
+        return ""
+    seeds = garden.seeds(uid)
+    rays = ""
+    for i in range(8):
+        rays += f'<line x1="20" y1="2.5" x2="20" y2="6.5" transform="rotate({i * 45} 20 20)"/>'
+    return f"""
+        <span class="seed-n" aria-label="씨앗 {seeds}개">{seeds}</span>
+        <a class="sun" href="/garden" aria-label="나화몬 정원"><svg class="sun-rays" viewBox="0 0 40 40" width="40" height="40">{rays}</svg>{img("flower", 22)}</a>"""
+
 def page(title, body, menu=True, tab="home", cls=""):
     menu_html = f"""
     <input type="checkbox" id="menu-toggle" hidden>
     <div class="top">
         <a class="logo" href="/"><span class="en">nahwa</span><span class="ko">나화</span></a>
-        <label for="menu-toggle" class="hamburger">{img("ic_more", 30)}</label>
+        <div class="top-r">{sun_html()}
+            <label for="menu-toggle" class="hamburger">{img("ic_more", 30)}</label>
+        </div>
     </div>
     <nav class="menu">
         <a href="/list">내 화장대</a>
