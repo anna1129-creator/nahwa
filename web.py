@@ -87,12 +87,12 @@ def sun_html():
         <span class="seed-n" aria-label="씨앗 {seeds}개">{seeds}</span>
         <a class="sun" href="/garden" aria-label="나화몬 정원"><svg class="sun-rays" viewBox="0 0 40 40" width="40" height="40">{rays}</svg>{img("flower", 22)}</a>"""
 
-def page(title, body, menu=True, tab="home", cls=""):
+def page(title, body, menu=True, tab="home", cls="", sun=False):
     menu_html = f"""
     <input type="checkbox" id="menu-toggle" hidden>
     <div class="top">
         <a class="logo" href="/"><span class="en">nahwa</span><span class="ko">나화</span></a>
-        <div class="top-r">{sun_html()}
+        <div class="top-r">{sun_html() if sun else ""}
             <label for="menu-toggle" class="hamburger">{img("ic_more", 30)}</label>
         </div>
     </div>
@@ -316,7 +316,7 @@ def home():
         <div class="rnd w">{gone}</div>
     </div>
 """
-    return page("", body, tab="plus", cls="home")
+    return page("", body, tab="plus", cls="home", sun=True)
 
 @app.route("/subscribe", methods=["POST"])
 def subscribe():
