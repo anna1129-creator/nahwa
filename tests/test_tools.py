@@ -157,7 +157,6 @@ def test_등록하면_목록에():
     row = conn.execute("SELECT pao_guessed FROM cosmetics").fetchone()
     assert row[0] == 0
 
-
 def test_어제등록():
     conn = make_db()
     result = tools.insert_cos(conn,1,date(2026,10,10),'나화','틴트',3, days_ago=1)
@@ -198,3 +197,42 @@ def test_기간종류없이등록():
     assert "error" in result
     items = tools.my_cosmetic_list(conn,1,date(2026,10,10))
     assert items == []
+
+def test_삭제후_목록확인():
+    conn = make_db()
+    result = tools.insert_cos(conn,1,date(2026,10,10),'나화','토너',open_date='2026-10-10', category = '토너·스킨')
+    delete = tools.delete_cos(conn,1,date(2026,10,11),1,'used_up')
+    items = tools.my_cosmetic_list(conn,1,date(2026,10,11))
+    assert items == []
+
+def test_삭제후_기록확인():
+    conn = make_db()
+    result = tools.insert_cos(conn,1,date(2026,10,10),'나화','토너',open_date='2026-10-10', category = '토너·스킨')
+    delete = tools.delete_cos(conn,1,date(2026,10,11),1,'used_up')
+    summary = tools.my_deleted_summary(conn,1)
+    assert summary["total"] == 1
+    assert summary["by_category"] == [{"category": "토너·스킨", "count": 1}]
+    row = conn.execute("SELECT days_open FROM deleted").fetchone()
+    assert row[0] == 1
+
+def test_없는번호삭제():
+    conn = make_db()
+    tools.insert_cos(conn,1,date(2026,10,12),'나화','토너',open_date='2026-10-10', category = '토너·스킨')
+    delete = tools.delete_cos(conn,1,date(2026,10,12),99,'used_up')
+    assert "error" in delete
+    items = tools.my_cosmetic_list(conn,1,date(2026,10,12))
+    assert len(items) ==1
+
+def test_이유틀리게삭제():
+    conn = make_db()
+    tools.insert_cos(conn,1,date(2026,10,12),'나화','토너',open_date='2026-10-10', category = '토너·스킨')
+    delete = tools.delete_cos(conn,1,date(2026,10,13),1,'버림')
+    assert "error" in delete
+    items = tools.my_cosmetic_list(conn,1,date(2026,10,12))
+    assert len(items) ==1
+
+def test_삭제후기록확인():
+    conn = make_db()
+    tools.insert_cos(conn,1,date(2026,10,12),'나화','토너',open_date='2026-10-12', category = '토너·스킨')
+    delete = tools.delete_cos(conn,1,date(2026,10,13),1,'mistake')
+    assert delete["days_open"] ==1

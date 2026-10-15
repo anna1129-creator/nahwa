@@ -85,3 +85,19 @@ def insert_cos(conn,user_id,today,brand,name,pao_month=None,open_date=None,days_
     VALUES (?,?,?,?,?,?,?,?)""",(brand,name,open_date,pao_month,pao_expiry,category,user_id,pao_guessed))                        
     conn.commit()
     return {"id":cur.lastrowid, "open_date":open_date,"pao_expiry":pao_expiry,"pao_month":pao_month}
+
+def delete_cos(conn,user_id,today,cos_id,reason):
+    """화장품 지우는 함수"""
+    if reason not in ("used_up", "expired", "not_suitable", "mistake"):
+        return {"error":'reason must be one of: used_up, expired, not_suitable, mistake'}
+    row = conn.execute("SELECT * FROM cosmetics WHERE user_id = ? AND id = ?",(user_id,cos_id)).fetchone()
+    if row is None:
+        return {"error":"cos_id not registered"}
+    days_open = (today - date_utils.to_date(row["open_date"])).days
+    conn.execute("""INSERT INTO deleted (reason , days_open, pao_month, brand, name, created_at , user_id, category)
+            VALUES (?,?,?,?,?,?,?,?)""",(reason, days_open ,row['pao_month'],row['brand'],row['name'],str(today),user_id,row['category']))
+    conn.execute("""
+                    DELETE FROM cosmetics WHERE user_id = ? AND id = ?
+        """,(user_id,cos_id))
+    conn.commit()
+    return {"days_open":days_open}
