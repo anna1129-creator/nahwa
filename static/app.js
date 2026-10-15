@@ -8,6 +8,19 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js");
 }
 
+// 하이멜로디는 글자 묶음별로 나뉘어 오고, 브라우저는 글자가 화면에 처음 보일 때 그 묶음을 받으러 간다.
+// 그래서 숨어 있다가 나오는 글(메뉴, 꽃다발 통, 다음 질문, 종류 칩)이나 나중에 바뀌는 글은
+// 처음 보이는 순간 잠깐 다른 글꼴(더 큰 기본 글씨)로 나온다. 그 글자들의 묶음을 화면을 열 때 미리 받아 둔다
+function loadGlyphs(text) {
+    if (document.fonts && text) {
+        document.fonts.load('20px "Hi Melody"', text).catch(() => {});
+    }
+}
+loadGlyphs(document.body.textContent + Array.from(document.querySelectorAll("[data-cap]"), (el) => el.dataset.cap).join(""));
+if (document.getElementById("sound-btn")) {
+    loadGlyphs("♪ 소리 끄기");
+}
+
 // 이 브라우저의 구독을 서버에 알려 준다
 async function saveSubscription(sub) {
     await fetch("/subscribe", {
@@ -150,6 +163,7 @@ if (monBtn) {
         "화장품에 있는 <b>그림(6M, 12M)</b>만큼만 사용해야 해요.",
     ];
     let step = 0;
+    loadGlyphs(tips.join("") + "또 눌러 보세요");
 
     monBtn.addEventListener("click", () => {
         step = (step + 1) % (tips.length + 1);
@@ -193,6 +207,7 @@ if (fcStage) {
     const fcTail = fcStage.querySelector(".fc-tail");
     const today = fcStage.dataset.day;
     let opened = null;
+    loadGlyphs("쪽지를 아래로 당겨 보세요");
     try {
         opened = localStorage.getItem("fortune-opened");
     } catch (e) {}
