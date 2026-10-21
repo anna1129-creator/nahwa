@@ -54,6 +54,9 @@ def require_login():
         return None
     if session.get("user_id")is None:
         return redirect("/login")
+    if session.get("guest") and storage.get_sub(session["user_id"]) is None:
+        session.clear()
+        return redirect("/login")
     today = str(date.today())
     if not session.get("guest") and session.get("seen_day") != today:
         conn = storage.connect()
@@ -264,6 +267,7 @@ def demo_start():
     storage.delete_old_guests()
     session["user_id"] = storage.create_guest()
     session["guest"] = True
+    session.permanent = True
     return redirect("/welcome")
 
 @app.route("/demo/sample", methods=["POST"])
