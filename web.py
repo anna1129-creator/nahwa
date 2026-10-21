@@ -29,7 +29,13 @@ load_dotenv()
 os.environ["TZ"] = "Asia/Seoul"
 if hasattr(time, "tzset"):
     time.tzset()
-app = Flask(__name__)
+class Nahwa(Flask):
+    def get_send_file_max_age(self, filename):
+        if request.args.get("v"):
+            return 31536000
+        return super().get_send_file_max_age(filename)
+
+app = Nahwa(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 app.permanent_session_lifetime = timedelta(days=365)
 
@@ -57,6 +63,10 @@ def require_login():
 
 def img(name, width):
     return f'<img src="/static/img/{name}.svg" width="{width}" alt="">'
+
+def asset(name):
+    stamp = int(os.path.getmtime(os.path.join(app.static_folder, name)))
+    return f"/static/{name}?v={stamp}"
 
 def tabs_html(center):
     if center == "plus":
@@ -127,12 +137,16 @@ def page(title, body, menu=True, tab="home", cls="", sun=False):
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>나화</title>
     <meta name="vapid-key" content="{os.getenv('VAPID_PUBLIC_KEY', '')}">
+    <meta name="theme-color" content="#FFEDA8">
+    <style>html, body {{ background: #FFF7DC; }}</style>
     <link rel="manifest" href="/static/manifest.json">
     <link rel="apple-touch-icon" href="/static/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Dongle:wght@400;700&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="/static/sound.js" defer></script>
-    <script src="/static/app.js" defer></script>
+    <link rel="stylesheet" href="{asset('style.css')}">
+    <script src="{asset('sound.js')}" defer></script>
+    <script src="{asset('app.js')}" defer></script>
 </head>
 <body class="{cls}">
     {menu_html}
