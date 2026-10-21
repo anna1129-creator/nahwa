@@ -1,3 +1,5 @@
+import pytest
+from google.genai import errors
 import vision
 
 def test_빈칸채우기():
@@ -28,3 +30,72 @@ def test_사용기간이_아닌_값은_버림():
 def test_JSON이_아니면_모두_빈칸():
     assert vision.clean_result('{"brand": "토너", "name": "수분') == {"brand": None, "name": None, "pao_month": None}
     assert vision.clean_result('[12]') == {"brand": None, "name": None, "pao_month": None}
+
+class 가짜응답:
+    def __init__(self, text):
+        self.text = text
+        self.usage_metadata = type("쓴양", (), {"prompt_token_count": 10, "candidates_token_count": 5})()
+
+def 가짜_AI(답들, 부른_모델):
+    class 모델들:
+        def generate_content(self, model, contents, config):
+            부른_모델.append(model)
+            답 = 답들.pop(0)
+            if isinstance(답, Exception):
+                raise 답
+            return 가짜응답(답)
+    class 손님:
+        def __init__(self, api_key=None):
+            self.models = 모델들()
+    return 손님
+
+def test_하루_한도가_차면_다음_모델로(monkeypatch):
+    기록 = []
+    부른_모델 = []
+    monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
+    답들 = [errors.ClientError(429, {}), '{"brand": "랑콤", "name": "UV", "pao_month": 12}']
+    monkeypatch.setattr(vision.genai, "Client", 가짜_AI(답들, 부른_모델))
+    assert vision.ask_ai(b"x")["pao_month"] == 12
+    assert 부른_모델 == vision.MODELS[:2]
+    assert 기록 == [(vision.MODELS[1], 10, 5, "success")]
+
+def test_붐비면_다른_모델_안_부르고_Busy(monkeypatch):
+    기록 = []
+    부른_모델 = []
+    monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
+    monkeypatch.setattr(vision.genai, "Client", 가짜_AI([errors.ServerError(503, {})], 부른_모델))
+    with pytest.raises(vision.Busy):
+        vision.ask_ai(b"x")
+    assert 부른_모델 == vision.MODELS[:1]
+    assert 기록 == [(vision.MODEL, 0, 0, "busy")]
+
+def test_모든_모델의_하루_한도가_차면_Busy(monkeypatch):
+    기록 = []
+    부른_모델 = []
+    monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
+    답들 = [errors.ClientError(429, {}) for _ in vision.MODELS]
+    monkeypatch.setattr(vision.genai, "Client", 가짜_AI(답들, 부른_모델))
+    with pytest.raises(vision.Busy):
+        vision.ask_ai(b"x")
+    assert 부른_모델 == vision.MODELS
+    assert 기록 == [(vision.MODEL, 0, 0, "busy")]
+
+def test_다른_오류는_다음_모델로_안_감(monkeypatch):
+    기록 = []
+    부른_모델 = []
+    monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
+    monkeypatch.setattr(vision.genai, "Client", 가짜_AI([errors.ClientError(400, {})], 부른_모델))
+    with pytest.raises(errors.ClientError):
+        vision.ask_ai(b"x")
+    assert 부른_모델 == vision.MODELS[:1]
+    assert 기록 == [(vision.MODEL, 0, 0, "error")]
+
+def test_사진은_줄여서_한_번만_보냄(monkeypatch):
+    보낸_사진 = []
+    def 가짜_읽기(사진):
+        보낸_사진.append(사진)
+        return {"brand": "밀크터치", "name": "크림", "pao_month": None}
+    monkeypatch.setattr(vision, "shrink", lambda 사진: b"small")
+    monkeypatch.setattr(vision, "ask_ai", 가짜_읽기)
+    vision.read_photo(b"original")
+    assert 보낸_사진 == [b"small"]

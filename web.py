@@ -506,6 +506,8 @@ def photo_form():
             session["photo_count"] = session.get("photo_count",0) +1
         try:
             ai = vision.read_photo(data)
+        except vision.Busy:
+            return oops("지금 사진 읽기가 붐벼요. 잠시 뒤 다시 찍거나 직접 입력해 주세요.", "/add")
         except Exception:
             app.logger.exception("photo")
             return oops("사진을 못 읽었어요. 직접 입력해주세요", "/add")

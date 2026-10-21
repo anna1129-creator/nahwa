@@ -3,6 +3,7 @@ import json
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from google.genai import errors
 import usage
 from PIL import Image
 import io
@@ -10,6 +11,10 @@ import re
 
 load_dotenv()
 MODEL=os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+MODELS = list(dict.fromkeys([MODEL, "gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.5-flash"]))
+
+class Busy(Exception):
+    pass
 
 #v2 (제품명에 브랜드명과 중복해서 날아옴)
 프롬프트="""
@@ -23,35 +28,38 @@ JSON 으로 보내줘. 형식은 다음과 같아.
 {"brand": "...", "name": "...", "pao_month": 12}
 """
 def ask_ai(image_bytes):
-    retry = types.HttpRetryOptions(attempts=2)
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"),
-                          http_options=types.HttpOptions(retry_options=retry))
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     img = types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg")
-    try:
-        response = client.models.generate_content(
-
-        model = MODEL,
-        contents=[img, 프롬프트],
-        config=types.GenerateContentConfig(response_mime_type="application/json"),
-    )
-    except Exception:
-        usage.add_usage(MODEL,0,0,"error")
-        raise
-    ai_read = clean_result(response.text)
-    if ai_read.get("pao_month") is None:
-        result="unreadable"
-    else:
-        result="success"
-    usage.add_usage(MODEL,response.usage_metadata.prompt_token_count,
-                    response.usage_metadata.candidates_token_count,result)
-    return ai_read
+    for model in MODELS:
+        try:
+            response = client.models.generate_content(
+                model = model,
+                contents=[img, 프롬프트],
+                config=types.GenerateContentConfig(response_mime_type="application/json"),
+            )
+        except errors.APIError as e:
+            if e.code == 429:
+                continue
+            if e.code == 503:
+                break
+            usage.add_usage(model,0,0,"error")
+            raise
+        except Exception:
+            usage.add_usage(model,0,0,"error")
+            raise
+        ai_read = clean_result(response.text)
+        if ai_read.get("pao_month") is None:
+            result="unreadable"
+        else:
+            result="success"
+        usage.add_usage(model,response.usage_metadata.prompt_token_count,
+                        response.usage_metadata.candidates_token_count,result)
+        return ai_read
+    usage.add_usage(MODEL,0,0,"busy")
+    raise Busy()
 
 def read_photo(image_bytes):
-    small = shrink(image_bytes)
-    ai = ask_ai(small)
-    if ai.get("pao_month")is None and len(small) < len(image_bytes):
-        ai = ask_ai(image_bytes)
-    return ai
+    return ask_ai(shrink(image_bytes))
 
 def clean_result(text):
     try:
