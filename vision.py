@@ -101,6 +101,12 @@ def shrink(image_bytes, max_side=1024):
         return image_bytes
     return result
 
+def merge_read(old,new):
+    return{"brand": old["brand"] or new["brand"], "name": old["name"] or new["name"], "pao_month":old["pao_month"] or new["pao_month"]}
+
+def missing_fields(read):
+    return []
+
 if __name__ == "__main__":
     # ai_read = read_photo("samples/test.jpg")
     # print(ai_read)
@@ -110,18 +116,10 @@ if __name__ == "__main__":
     a = clean_result(비정상)
     print(a)
 
-   
-   
     with open("samples/test1.jpg", "rb")as f:
-        결과 = read_photo(f.read())  
+        결과 = read_photo(f.read())
     기록 = usage.load_usage()
     print("기록 건수:", len(기록))
     print("마지막 기록:", 기록[-1])
     print("이번 달 비용:", usage.month_cost(), "원")
     print("예산 초과:", usage.over_budget())
-
-def merge_read(old,new):
-    return{"brand": old["brand"] or new["brand"], "name": old["name"] or new["name"], "pao_month":old["pao_month"] or new["pao_month"]}
-
-def missing_fields(read):
-    return []
