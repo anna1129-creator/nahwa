@@ -6,6 +6,7 @@ from google.genai import types
 import usage
 from PIL import Image
 import io
+import re
 
 load_dotenv()
 MODEL=os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
@@ -61,16 +62,26 @@ def clean_result(text):
         f1 = {
                  "brand" : f.get("brand"),
                  "name": f.get("name"),
-                 "pao_month": f.get("pao_month")      
+                 "pao_month": to_month(f.get("pao_month"))
                   }
-        if isinstance(f1["pao_month"], int) and not isinstance(f1["pao_month"], bool) :
-            return f1 
-        else:
-            f1["pao_month"] = None
-            return f1
+        return f1
     except json.JSONDecodeError:
         f = {'brand': None, 'name': None, 'pao_month': None}
         return f
+
+def to_month(value):
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if isinstance(value, str):
+        found = re.fullmatch(r"\s*(\d{1,2})\s*(M|m|개월)?\s*", value)
+        if found is None:
+            return None
+        value = int(found.group(1))
+    if isinstance(value, int) and 1 <= value <= 60:
+        return value
+    return None
 
 def shrink(image_bytes, max_side=1024):
     img = Image.open(io.BytesIO(image_bytes))
