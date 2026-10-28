@@ -1,5 +1,5 @@
 import os
-import re
+
 from content import story
 
 IMG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "static", "img")
@@ -11,7 +11,7 @@ def all_cuts():
 
 def test_컷마다_설명과_그림이_있다():
     for says, picture in all_cuts():
-        assert says.strip() and "<img" in picture
+        assert says.strip() and story.images(picture)
 
 
 def test_만화마다_컷_수():
@@ -19,9 +19,8 @@ def test_만화마다_컷_수():
 
 
 def test_만화에_쓴_그림_파일이_모두_있다():
-    html = "".join(p for s, p in all_cuts()) + "".join(cover for href, title, cover in story.episodes())
-    names = set(re.findall(r'src="/static/img/([^"]+)"', html))
-    assert names and all(os.path.exists(os.path.join(IMG_DIR, n)) for n in names)
+    names = set(story.images([p for s, p in all_cuts()]) + story.images([cover for href, title, cover in story.episodes()]))
+    assert names and all(os.path.exists(os.path.join(IMG_DIR, n + ".svg")) for n in names)
 
 
 def test_다음_화_순서():
@@ -35,6 +34,6 @@ def test_고르는_화면은_처음_만화부터_네_편():
     assert links == ["/welcome", "/story/meet", "/story/cookie", "/story/photo"]
 
 
-def test_상자_날짜는_2년_뒤():
-    from datetime import date
-    assert story.box_date().startswith(str(date.today().year + 2) + ".")
+def test_그림_조각에는_HTML_이_없다():
+    text = repr([p for s, p in all_cuts()]) + repr([s for s, p in all_cuts()])
+    assert "<" not in text and ">" not in text

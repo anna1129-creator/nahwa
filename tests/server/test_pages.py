@@ -1,0 +1,70 @@
+"""로그인 검사 · 화면 주소 · 로그인 없이 여는 주소 · 관리자"""
+from db import storage
+from server import settings
+from tests.server.helpers import guest, login
+
+
+def test_로그인_화면은_로그인하면_홈으로(app):
+    assert guest(app).get("/login").status_code == 200
+    response = login(app).get("/login")
+    assert (response.status_code, response.headers["location"]) == (302, "/")
+
+
+def test_방침과_서비스워커는_로그인_없이(app):
+    client = guest(app)
+    for path in ("/privacy", "/api/privacy", "/sw.js", "/.well-known/assetlinks.json", "/static/manifest.json"):
+        assert client.get(path).status_code == 200, path
+    assert set(client.get("/api/privacy").json()) == {"contact"}
+
+
+def test_둘러보기는_손님_계정을_만들고_처음_만화로(app):
+    client = guest(app)
+    response = client.get("/demo")
+    assert (response.status_code, response.headers["location"]) == (302, "/welcome")
+    assert client.get("/api/me").json()["guest"] is True
+
+
+def test_지워진_손님_계정이면_로그인이_풀린다(app):
+    client = guest(app)
+    client.get("/demo")
+    uid = storage.connect().execute("SELECT id FROM users ORDER BY id DESC").fetchone()["id"]
+    storage.delete_user(uid)
+    assert client.get("/api/home").status_code == 401
+    assert client.get("/api/home").status_code == 401
+
+
+def test_로그아웃하면_다시_401(app):
+    client = login(app)
+    assert client.get("/api/home").status_code == 200
+    assert client.get("/logout").headers["location"] == "/login"
+    assert client.get("/api/home").status_code == 401
+
+
+def test_관리자가_아니면_관리자_화면과_숫자는_없는_주소(app, monkeypatch):
+    monkeypatch.setattr(settings, "admin_sub", lambda: "boss")
+    assert login(app, "someone").get("/admin").status_code == 404
+    assert login(app, "someone").get("/api/admin").status_code == 404
+    boss = login(app, "boss")
+    assert boss.get("/admin").status_code == 200
+    numbers = boss.get("/api/admin").json()
+    assert {"users", "today_visit", "rate", "kinds", "reasons"} <= set(numbers)
+
+
+def test_크론_열쇠가_틀리면_없는_주소(app, monkeypatch):
+    monkeypatch.setattr(settings, "cron_key", lambda: "right")
+    client = guest(app)
+    assert client.get("/cron/send", headers={"X-Cron-Key": "wrong"}).status_code == 404
+    assert client.get("/cron/send").status_code == 404
+
+
+def test_보낸_값의_모양이_틀리면_400과_안내(app):
+    response = login(app).post("/api/quiz/beauty", json={"answers": ["A"]})
+    assert response.status_code == 400 and response.json()["error"]
+
+
+def test_만화는_HTML_없이_조각으로(app):
+    client = login(app)
+    cover = client.get("/api/story").json()["episodes"][1]["cover"]
+    cut = client.get("/api/story/meet").json()["cuts"][0]
+    assert cover[0]["t"] == "actor" and cut["picture"]["t"] == "stage"
+    assert "<" not in repr(cut)

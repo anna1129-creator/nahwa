@@ -1,0 +1,29 @@
+"""
+나화 서버 (FastAPI). 요청은 바깥부터 이 순서로 지난다:
+로그인 쿠키 읽기(session.py) → 로그인 검사(guard.py) → 주소(routes/ · pages.py) → /static 파일
+내 컴퓨터에서: python -m uvicorn server.main:app --reload --port 5000
+"""
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+
+from server import pages
+from server.deps import error
+from server.guard import LoginGuard
+from server.routes import ROUTERS
+from server.session import SessionMiddleware
+
+app = FastAPI(title="나화", docs_url=None, redoc_url=None, openapi_url=None)
+
+for router in ROUTERS:
+    app.include_router(router)
+app.include_router(pages.router)
+app.mount("/static", pages.static, name="static")
+
+app.add_middleware(LoginGuard)
+app.add_middleware(SessionMiddleware)   # 나중에 넣은 것이 바깥이라, 쿠키를 먼저 읽고 나서 로그인을 검사한다
+
+
+@app.exception_handler(RequestValidationError)
+async def bad_body(request: Request, exc: RequestValidationError):
+    """보낸 값의 모양이 틀리면 다른 오류와 같은 {"error": ...} 모양으로"""
+    return error("보낸 값이 이상해요. 다시 해 주세요.", 400)

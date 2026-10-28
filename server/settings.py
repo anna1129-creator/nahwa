@@ -1,0 +1,35 @@
+"""환경 변수(.env)와 서버 시각. 서버 어디서나 값은 여기서 읽는다"""
+import os
+import time
+from datetime import timedelta
+
+from dotenv import load_dotenv
+
+load_dotenv()
+os.environ["TZ"] = "Asia/Seoul"
+if hasattr(time, "tzset"):
+    time.tzset()
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATIC = os.path.join(ROOT, "static")
+APP_INDEX = os.path.join(STATIC, "app", "index.html")
+
+# 로그인 쿠키에 서명하는 열쇠. Flask 때 이름(FLASK_SECRET_KEY)도 읽어서, 바꿔도 로그인이 풀리지 않는다
+SECRET_KEY = os.getenv("SECRET_KEY") or os.getenv("FLASK_SECRET_KEY") or ""
+SESSION_LIFETIME = timedelta(days=365)
+
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+GOOGLE_METADATA = "https://accounts.google.com/.well-known/openid-configuration"
+
+
+def admin_sub():
+    return os.getenv("ADMIN_SUB", "")
+
+
+def cron_key():
+    return os.getenv("CRON_KEY", "")
+
+
+def vapid_public_key():
+    return os.getenv("VAPID_PUBLIC_KEY", "")
