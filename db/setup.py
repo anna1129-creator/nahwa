@@ -98,6 +98,7 @@ CREATE TABLE IF NOT EXISTS garden_plots(
     planted_at TEXT NOT NULL,
     watered_at TEXT,
     watered2_at TEXT,
+    pest INTEGER NOT NULL DEFAULT 0,
     UNIQUE(user_id, slot)
 )
 """)
@@ -106,7 +107,8 @@ CREATE TABLE IF NOT EXISTS garden_picks(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     kind TEXT NOT NULL,
-    picked_at TEXT NOT NULL
+    picked_at TEXT NOT NULL,
+    rare TEXT NOT NULL DEFAULT ''
 )
 """)
 conn.execute("""
@@ -121,6 +123,18 @@ CREATE TABLE IF NOT EXISTS garden_stats(
     coupon_day TEXT,
     coupon_today INTEGER NOT NULL DEFAULT 0,
     tickets_made INTEGER NOT NULL DEFAULT 0
+)
+""")
+conn.execute("""
+CREATE TABLE IF NOT EXISTS garden_rpg(
+    user_id INTEGER PRIMARY KEY,
+    exp INTEGER NOT NULL DEFAULT 0,
+    tonics INTEGER NOT NULL DEFAULT 0,
+    quest_day TEXT,
+    q_water INTEGER NOT NULL DEFAULT 0,
+    q_plant INTEGER NOT NULL DEFAULT 0,
+    q_pick INTEGER NOT NULL DEFAULT 0,
+    q_claimed TEXT NOT NULL DEFAULT ''
 )
 """)
 

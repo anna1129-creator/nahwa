@@ -125,7 +125,7 @@ def delete_user(user_id):
     conn.execute("DELETE FROM push_subscriptions WHERE user_id=?",(user_id,))
     # 정원과 심리테스트 표는 한 번이라도 열어야 생기므로, 있을 때만 지운다
     tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
-    for t in ("garden_plots", "garden_stats", "garden_picks", "quiz_state", "quiz_results", "visits"):
+    for t in ("garden_plots", "garden_stats", "garden_picks", "garden_rpg", "quiz_state", "quiz_results", "visits"):
         if t in tables:
             conn.execute(f"DELETE FROM {t} WHERE user_id=?", (user_id,))
     conn.execute("DELETE FROM users WHERE id=?",(user_id, ))

@@ -5,6 +5,7 @@
 """
 from datetime import datetime, timedelta
 import math
+import random
 from db import storage
 
 FMT = "%Y-%m-%d %H:%M:%S"
@@ -18,7 +19,15 @@ KINDS = {
     "daisy": ("데이지", (5, 20, 60), 5),             # 5분 → 20분 → 1시간
     "tulip": ("튤립", (30, 360, 1440), 25),          # 30분 → 6시간 → 하루
     "rose": ("장미", (360, 1440, 4320), 70),         # 6시간 → 하루 → 3일
+    "sunflower": ("해바라기", (120, 720, 2880), 45),  # 2시간 → 12시간 → 2일 (정원사 3레벨부터 심을 수 있다)
 }
+
+PEST_CHANCE = 0.25   # 물을 줄 때 벌레가 붙을 확률. 벌레가 있으면 쫓기 전까지 물도 못 주고 뽑지도 못한다
+PEST_HP = {"daisy": 3, "tulip": 4, "sunflower": 5, "rose": 6}   # 벌레를 쫓으려면 몇 번 눌러야 하나 (오래 걸리는 꽃일수록 질긴 벌레)
+RARES = (("rainbow", 0.03, 3), ("shiny", 0.12, 2))             # 뽑을 때 가끔 나오는 희귀 꽃: (이름, 나올 확률, 점수 배수)
+RARE_NAMES = {"": "", "shiny": "빛나는", "rainbow": "무지개"}
+
+roll = random.random  # 0 이상 1 미만의 운. 테스트에서는 정해 둔 값으로 바꿔 끼운다
 
 
 def stage(kind, planted_at, watered_at, watered2_at, now):
@@ -90,6 +99,7 @@ def _connect():
         planted_at TEXT NOT NULL,
         watered_at TEXT,
         watered2_at TEXT,
+        pest INTEGER NOT NULL DEFAULT 0,
         UNIQUE(user_id, slot)
     )""")
     conn.execute("""
@@ -111,7 +121,8 @@ def _connect():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
         kind TEXT NOT NULL,
-        picked_at TEXT NOT NULL
+        picked_at TEXT NOT NULL,
+        rare TEXT NOT NULL DEFAULT ''
     )""")
     # 쿠폰이 생기기 전에 만들어진 표에는 쿠폰 칸이 없다. 없는 칸만 붙인다
     columns = [c[1] for c in conn.execute("PRAGMA table_info(garden_stats)")]
@@ -123,6 +134,11 @@ def _connect():
         # 바꾼 수를 세기 전에 이미 쓴 쿠폰이 있으면, 그만큼은 바꾼 것으로 친다
         conn.execute("ALTER TABLE garden_stats ADD COLUMN coupons_made INTEGER NOT NULL DEFAULT 0")
         conn.execute("UPDATE garden_stats SET coupons_made = coupons_used")
+    # 벌레 · 희귀 꽃이 생기기 전에 만들어진 표에도 칸을 붙인다
+    if "pest" not in [c[1] for c in conn.execute("PRAGMA table_info(garden_plots)")]:
+        conn.execute("ALTER TABLE garden_plots ADD COLUMN pest INTEGER NOT NULL DEFAULT 0")
+    if "rare" not in [c[1] for c in conn.execute("PRAGMA table_info(garden_picks)")]:
+        conn.execute("ALTER TABLE garden_picks ADD COLUMN rare TEXT NOT NULL DEFAULT ''")
     return conn
 
 
@@ -162,9 +178,9 @@ def load(user_id, now=None):
     stats = dict(conn.execute("SELECT * FROM garden_stats WHERE user_id=?", (user_id,)).fetchone())
     plots = [None] * SLOTS
     for r in conn.execute("SELECT * FROM garden_plots WHERE user_id=?", (user_id,)):
-        if 0 <= r["slot"] < SLOTS:
+        if 0 <= r["slot"] < len(plots):
             step, left = _stage_of(r, now)
-            plots[r["slot"]] = {"kind": r["kind"], "stage": step, "left": left}
+            plots[r["slot"]] = {"kind": r["kind"], "stage": step, "left": left, "pest": r["pest"]}
     conn.close()
     return {"seeds": stats["seeds"], "score": points(stats["score"], _made(stats)), "picked": stats["picked"],
             "gift": gift, "plots": plots,
@@ -294,32 +310,98 @@ def plant(user_id, slot, kind, now=None):
 
 
 def water(user_id, slot, now=None):
-    """물 줄 때가 된 칸에만 물을 준다. 첫 물은 씨앗에, 두 번째 물은 새싹에 준다."""
+    """물 줄 때가 된 칸에만 물을 준다. 첫 물은 씨앗에, 두 번째 물은 새싹에 준다.
+    벌레가 붙어 있으면 주지 않는다. 물을 주고 나면 가끔 벌레가 붙는다."""
     now = now or datetime.now()
     conn = _connect()
     r = _plot(conn, user_id, slot)
     step = _stage_of(r, now)[0] if r is not None else ""
-    ok = step in ("water", "water2")
-    if step == "water":
-        conn.execute("UPDATE garden_plots SET watered_at=? WHERE id=?", (now.strftime(FMT), r["id"]))
-    elif step == "water2":
-        conn.execute("UPDATE garden_plots SET watered2_at=? WHERE id=?", (now.strftime(FMT), r["id"]))
+    ok = step in ("water", "water2") and not r["pest"]
+    if ok:
+        column = "watered_at" if step == "water" else "watered2_at"
+        pest = PEST_HP[r["kind"]] if roll() < PEST_CHANCE else 0
+        conn.execute(f"UPDATE garden_plots SET {column}=?, pest=? WHERE id=?", (now.strftime(FMT), pest, r["id"]))
     conn.commit()
     conn.close()
     return ok
 
 
-def pick(user_id, slot, now=None):
-    """다 핀 꽃을 뽑아 꽃다발 통에 넣고, 받은 점수를 돌려준다. 아직 안 폈으면 0."""
+def shoo(user_id, slot):
+    """칸에 붙은 벌레를 쫓는다. 벌레가 없으면 아무 일도 하지 않는다."""
+    conn = _connect()
+    r = _plot(conn, user_id, slot)
+    ok = r is not None and r["pest"] > 0
+    if ok:
+        conn.execute("UPDATE garden_plots SET pest=0 WHERE id=?", (r["id"],))
+        conn.commit()
+    conn.close()
+    return ok
+
+
+def tonic(user_id, slot, now=None):
+    """영양제: 자라는 중인 칸(씨앗 · 새싹 · 꽃봉오리)의 지금 단계를 바로 끝낸다. 기다리는 칸이 아니면 아무 일도 하지 않는다."""
     now = now or datetime.now()
     conn = _connect()
     r = _plot(conn, user_id, slot)
-    points = 0
-    if r is not None and _stage_of(r, now)[0] == "bloom":
-        points = KINDS[r["kind"]][2]
-        conn.execute("DELETE FROM garden_plots WHERE id=?", (r["id"],))
-        conn.execute("UPDATE garden_stats SET score = score + ?, picked = picked + 1 WHERE user_id=?", (points, user_id))
-        conn.execute("INSERT INTO garden_picks (user_id, kind, picked_at) VALUES (?,?,?)", (user_id, r["kind"], now.strftime(FMT)))
+    step = _stage_of(r, now)[0] if r is not None else ""
+    starts = {"seed": 0, "sprout": 1, "bud": 2}
+    ok = step in starts
+    if ok:
+        column = ("planted_at", "watered_at", "watered2_at")[starts[step]]
+        start = now - timedelta(minutes=KINDS[r["kind"]][1][starts[step]])
+        conn.execute(f"UPDATE garden_plots SET {column}=? WHERE id=?", (start.strftime(FMT), r["id"]))
         conn.commit()
     conn.close()
-    return points
+    return ok
+
+
+def _rare():
+    """뽑을 때 운을 굴려 (희귀 이름, 점수 배수)를 돌려준다. 보통 꽃이면 ("", 1)"""
+    dice = roll()
+    edge = 0
+    for name, chance, times in RARES:
+        edge += chance
+        if dice < edge:
+            return name, times
+    return "", 1
+
+
+def harvest(user_id, slot, now=None):
+    """다 핀 꽃을 뽑아 꽃다발 통에 넣는다. 가끔 희귀 꽃이 나와 점수가 몇 배가 된다.
+    {"points": 받은 점수, "kind": 꽃 종류, "rare": 희귀 이름}을 돌려준다. 아직 안 폈거나 벌레가 있으면 점수 0."""
+    now = now or datetime.now()
+    conn = _connect()
+    r = _plot(conn, user_id, slot)
+    got = {"points": 0, "kind": None, "rare": ""}
+    if r is not None and not r["pest"] and _stage_of(r, now)[0] == "bloom":
+        rare, times = _rare()
+        points = KINDS[r["kind"]][2] * times
+        conn.execute("DELETE FROM garden_plots WHERE id=?", (r["id"],))
+        conn.execute("UPDATE garden_stats SET score = score + ?, picked = picked + 1 WHERE user_id=?", (points, user_id))
+        conn.execute("INSERT INTO garden_picks (user_id, kind, picked_at, rare) VALUES (?,?,?,?)",
+                     (user_id, r["kind"], now.strftime(FMT), rare))
+        conn.commit()
+        got = {"points": points, "kind": r["kind"], "rare": rare}
+    conn.close()
+    return got
+
+
+def pick(user_id, slot, now=None):
+    """다 핀 꽃을 뽑아 꽃다발 통에 넣고, 받은 점수를 돌려준다. 아직 안 폈으면 0."""
+    return harvest(user_id, slot, now)["points"]
+
+
+def pick_log(user_id):
+    """꽃다발 통에 든 꽃을 최근에 딴 것부터 [{"kind", "when", "rare"}] 로 돌려준다 (희귀 꽃까지 보여 줄 때 씀)."""
+    conn = _connect()
+    rows = conn.execute("SELECT kind, picked_at, rare FROM garden_picks WHERE user_id=? ORDER BY id DESC", (user_id,)).fetchall()
+    conn.close()
+    return [{"kind": r["kind"], "when": _to_time(r["picked_at"]), "rare": r["rare"]} for r in rows if r["kind"] in KINDS]
+
+
+def dex(user_id):
+    """도감: 한 번이라도 딴 (꽃 종류, 희귀 이름) 묶음"""
+    conn = _connect()
+    rows = conn.execute("SELECT DISTINCT kind, rare FROM garden_picks WHERE user_id=?", (user_id,)).fetchall()
+    conn.close()
+    return {(r["kind"], r["rare"]) for r in rows if r["kind"] in KINDS}
