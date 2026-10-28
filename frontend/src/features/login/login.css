@@ -1,0 +1,9 @@
+/* 로그인 화면: 가운데에 이름 · 나화몬 · 뜻 · 구글 단추 */
+.lg { min-height: calc(100vh - 40px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 20px 0; text-align: center; }
+.lg .logo .ko { font-size: 64px; }
+.lg .logo .en { font-size: 26px; }
+.lg-mean { margin: 6px 0 24px; font-size: 30px; letter-spacing: 1px; color: var(--ink); }
+.lg-mean b { font-family: var(--brand); font-weight: 700; font-size: 60px; line-height: .7; color: var(--brown); vertical-align: -5px; }
+.lg-go { display: inline-flex; align-items: center; justify-content: center; min-width: 240px; padding: 15px 28px; font-size: 22px; color: var(--brown-dark); }
+.lg .small { margin: 8px 0 0; }
+.lg .small:first-of-type { margin-top: 18px; }

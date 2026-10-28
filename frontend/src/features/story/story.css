@@ -1,0 +1,123 @@
+body.welcome { padding-bottom: 20px; }
+.skip { display: inline-flex; padding: 7px 14px; font-size: 16px; color: var(--brown); text-decoration: none; }
+.toon {
+    display: flex;
+    gap: 12px;
+    margin: 10px -18px 0;
+    padding: 6px 33px 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+.toon::-webkit-scrollbar { display: none; }
+.cut {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    scroll-margin-top: 90px;
+    height: calc(100vh - 120px);
+    min-height: 430px;
+    max-height: 600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 16px 18px;
+    text-align: center;
+}
+.cut .no { position: absolute; left: 14px; top: 14px; padding: 2px 10px; font-size: 15px; color: var(--brown-dark); }
+.cut .nx { position: absolute; right: 16px; top: 16px; font-size: 15px; color: var(--brown); text-decoration: none; }
+.cut .cap { margin-bottom: 6px; font-family: var(--brand); font-weight: 700; font-size: 38px; line-height: 1; color: var(--brown); }
+.cut .pic { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.cut .big { font-size: 22px; line-height: 1.35; }
+.cut b { color: var(--brown); }
+.eq { font-family: "Dongle", sans-serif; font-weight: 700; font-size: 32px; line-height: 1; color: var(--brown); }
+.sb {
+    position: relative;
+    background: rgba(255, 255, 255, .62);
+    border: 1px solid rgba(255, 255, 255, .95);
+    border-radius: 18px;
+    padding: 10px 16px;
+    margin-top: 12px;
+    font-family: var(--hand);
+    font-size: 19px;
+    line-height: 1.38;
+    box-shadow: 0 10px 20px -12px rgba(122, 78, 28, .35);
+}
+.sb::before { content: ""; position: absolute; left: 50%; top: -10px; margin-left: -9px; border: 9px solid transparent; border-top: 0; border-bottom-color: rgba(255, 255, 255, .95); }
+.sb::after { content: ""; position: absolute; left: 50%; top: -7px; margin-left: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: rgba(255, 255, 255, .62); }
+.prod { position: relative; flex: none; width: 118px; height: 150px; background: var(--butter); border: 2px solid var(--brown); border-radius: 10px; }
+.prod::before { content: ""; position: absolute; left: -2px; right: -2px; top: -2px; height: 24px; background: var(--brown); border-radius: 10px 10px 0 0; }
+.prod .pname { position: absolute; left: 8px; right: 8px; top: 34px; background: var(--white); border: 1.5px solid var(--brown); border-radius: 8px;
+    font-family: "Dongle", sans-serif; font-weight: 700; font-size: 26px; line-height: 32px; color: var(--brown); text-align: center; }
+.prod .marks { position: absolute; left: 6px; right: 6px; bottom: 8px; display: flex; align-items: center; justify-content: space-between; padding: 2px 4px;
+    background: var(--white); border: 1.5px dashed var(--brown); border-radius: 6px; }
+.prod .exp { font: bold 11px/1.25 Arial, sans-serif; color: var(--brown); text-align: left; }
+.prod.big { zoom: 1.25; }
+.tags { display: flex; flex-direction: column; gap: 10px; }
+.tagl { padding: 8px 11px; background: rgba(255, 255, 255, .6); border: 1px solid rgba(255, 255, 255, .95); border-radius: 14px; font-size: 17px; line-height: 1.25; text-align: left; }
+.pick {
+    display: inline-block;
+    background: rgba(255, 255, 255, .55);
+    border: 1px solid rgba(255, 255, 255, .95);
+    border-radius: 999px;
+    padding: 9px 16px;
+    margin: 12px 4px 0;
+    font-size: 18px;
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 8px 16px -10px rgba(122, 78, 28, .35);
+}
+.pick.on { background: color-mix(in srgb, var(--apricot) 82%, transparent); color: var(--brown-dark); }
+/* ── 나화 이야기: 만화 고르는 화면 (표지 한 컷 + 아래 제목) ── */
+.t-ep { display: block; margin-bottom: 12px; color: var(--ink); text-decoration: none; }
+.t-cv { height: 140px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding-bottom: 10px; }
+.t-ep:active .t-cv { transform: scale(.98); }
+.t-cv .prod { zoom: .7; }
+.t-cv .t-say { margin-bottom: 9px; font-size: 17px; }
+.t-ept { display: flex; align-items: center; gap: 8px; margin: 8px 6px 0; font-size: 22px; }
+.t-epn { padding: 1px 10px; font-size: 15px; color: var(--brown-dark); }
+
+/* ── 나화 이야기: 만화 컷 (설명은 컷 위, 대사는 머리 위 말풍선) ── */
+.story .cut { height: auto; min-height: 0; max-height: none; }
+.story .cut .pic { min-height: 204px; background: rgba(255, 255, 255, .38); border-radius: 18px; }
+.t-nar { width: 100%; margin-bottom: 8px; font-size: 22px; line-height: 1.4; }
+.t-nar span { padding: 0 4px; background: linear-gradient(transparent 58%, var(--butter) 58%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.t-stage { display: flex; align-items: flex-end; justify-content: center; gap: 4px; }
+.t-stage.road { align-self: flex-end; width: 100%; padding: 14px 0 8px; background: linear-gradient(transparent calc(100% - 36px), var(--butter) calc(100% - 36px)); border-radius: 0 0 16px 16px; }
+.t-col { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 0; }
+.t-act { position: relative; display: flex; flex-direction: column; align-items: center; }
+.t-say { position: relative; max-width: 122px; margin-bottom: 11px; padding: 3px 10px; background: var(--white); border: 1.5px solid var(--butter-deep); border-radius: 14px; font-size: 18px; line-height: 1.25; }
+.t-say::before { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: var(--butter-deep); }
+.t-say::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--white); }
+.t-mark { font-family: "Dongle", sans-serif; font-weight: 700; font-size: 34px; line-height: 1; color: var(--butter-deep); white-space: nowrap; }
+.t-act > .t-mark { margin-bottom: -22px; }
+.t-say i, .t-mark i, .t-fld i { font-style: normal; color: #FF8C9E; }
+.t-ghost { opacity: .3; }
+.t-ghost.l { margin-right: -32px; }
+.t-ghost.r { margin-left: -32px; }
+.t-slip { padding: 6px 12px; background: var(--white); border: 1.5px solid var(--butter-deep); border-radius: 6px; box-shadow: 0 1.5px 0 var(--butter-soft); font-size: 19px; line-height: 1.3; transform: rotate(-2deg); }
+.t-shot { position: relative; flex: none; width: 220px; height: 160px; overflow: hidden; background: var(--white); border: 2px solid var(--butter-deep); border-radius: 10px; }
+.t-shot.small { width: 100%; height: 104px; }
+.t-shot s { position: absolute; width: 20px; height: 20px; border: 3px solid var(--butter-deep); }
+.t-shot .a { left: 7px; top: 7px; border-right: 0; border-bottom: 0; }
+.t-shot .b { right: 7px; top: 7px; border-left: 0; border-bottom: 0; }
+.t-shot .c { left: 7px; bottom: 7px; border-right: 0; border-top: 0; }
+.t-shot .d { right: 7px; bottom: 7px; border-left: 0; border-top: 0; }
+.t-shot img { position: absolute; }
+.t-shot .t-right { right: -52px; bottom: 10px; }
+.t-shot .t-left { left: -58px; top: 16px; }
+.t-shot .t-low { left: 50%; margin-left: -95px; bottom: -127px; }
+.t-shot.small .t-low { margin-left: -75px; bottom: -101px; }
+.t-shot .t-mark { position: absolute; right: 66px; top: 56px; }
+.t-shot.flip .t-mark { right: auto; left: 62px; top: 34px; }
+.t-scr { flex: none; width: 172px; padding: 8px 10px 10px; background: var(--butter-light); border: 2px solid var(--ink); border-radius: 18px; text-align: left; font-size: 17px; line-height: 1.25; }
+.pic > .t-scr { width: 210px; }
+.t-scr h4 { margin: 0 0 4px; font-family: "Dongle", sans-serif; font-weight: 700; font-size: 28px; line-height: 1; color: var(--brown); }
+.t-fld { margin-top: 5px; padding: 2px 8px; background: var(--white); border: 1.5px solid var(--butter-deep); border-radius: 10px; }
+.t-fld b { display: block; font-weight: normal; font-size: 13px; line-height: 1.1; }
+.t-fld.miss { border-style: dashed; border-color: var(--butter-deep); color: var(--gray); }
+.t-fld.on { background: var(--butter); border-style: solid; color: var(--ink); box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px var(--butter-deep); }
+.t-wait { margin-top: 6px; text-align: center; color: var(--gray); }
+.t-tap { z-index: 2; margin-right: -24px; }
+.t-tap .t-say { left: -16px; }

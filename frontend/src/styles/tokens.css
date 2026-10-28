@@ -1,0 +1,45 @@
+:root {
+    /* 나화의 색 (이름과 값은 그대로) */
+    --butter: #FFEDA8;
+    --butter-light: #FFF7DC;
+    --butter-deep: #E0C05A;
+    --ink: #3A3226;
+    --brown: #8B5E34;
+    --brown-dark: #5F3F22;
+    --white: #FFFFFF;
+    --gray: #8A7A66;
+    --milk: #FFFDF5;
+    --vanilla: #FFF1C2;
+    --custard: #FFE07A;
+    --apricot: #FFDDBB;
+    --butter-soft: #ECD898;
+    --apricot-deep: #EEC196;
+
+    /* 같은 결의 진한 색: 바탕 화면과 빛에만 쓴다 */
+    --honey: #F7C65A;
+    --peach: #FFC7A2;
+    --blush: #FFD3DC;
+    --sky: #D6ECF5;
+
+    /* 유리 한 장 */
+    --glass-fill: rgba(255, 253, 245, .22);
+    --glass-fill-strong: rgba(255, 253, 245, .72);
+    --glass-blur: 20px;
+    --glass-sat: 170%;
+    --glass-rim: linear-gradient(150deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .62) 32%, rgba(255, 255, 255, .48) 62%, rgba(255, 255, 255, .8));
+    --glass-shadow: 0 0 0 .5px rgba(139, 94, 52, .08), 0 16px 36px -18px rgba(122, 78, 28, .3), 0 2px 8px -3px rgba(122, 78, 28, .1);
+    --glass-shadow-s: 0 0 0 .5px rgba(139, 94, 52, .08), 0 10px 22px -12px rgba(122, 78, 28, .3), 0 1px 4px -1px rgba(122, 78, 28, .1);
+
+    /* 누를 수 있는 유리의 두께(투명 베벨): 옆면은 속이 비어 틀 선만 보이게. 바깥 틀 선은 카드보다 조금 굵게 */
+    --bevel: 5px;
+    --bevel-side: transparent;
+    --rim-w: 1.5px;
+
+    /* 글씨 */
+    --font: "Hi Melody", sans-serif;
+    --hand: var(--font);
+    --brand: "Dongle", var(--font);
+
+    --spring: cubic-bezier(.34, 1.56, .5, 1);
+    --ease: cubic-bezier(.2, .8, .2, 1);
+}

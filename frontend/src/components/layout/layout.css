@@ -1,0 +1,110 @@
+/* ── 머리글: 로고 + 오른쪽 유리 단추 ── */
+.top { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+.logo { position: relative; display: inline-block; padding: 0 6px; text-decoration: none; }
+.logo .ko { position: relative; font-family: var(--brand); font-weight: 700; font-size: 40px; line-height: 1; color: var(--brown); white-space: nowrap; }
+.logo .en {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font-family: "Nothing You Could Do", cursive;
+    font-size: 16px;
+    line-height: 1;
+    letter-spacing: 1.5px;
+    color: rgba(224, 192, 90, .9);
+    white-space: nowrap;
+    transform: translate(-50%, -50%) rotate(-17deg);
+}
+.top-r { display: flex; align-items: center; gap: 8px; }
+.seed-pill { display: inline-flex; align-items: center; gap: 5px; height: 42px; padding: 0 14px 0 11px; font-size: 19px; color: var(--ink); }
+.seed-pill b { font-family: var(--brand); font-weight: 700; font-size: 28px; line-height: .8; }
+.menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; }
+.back { display: inline-flex; align-items: center; margin-top: 4px; padding: 8px 14px 8px 11px; font-size: 18px; color: var(--brown); }
+.back + h1 { margin-top: 12px; }
+
+/* ── 메뉴: 오른쪽 위에서 내려오는 유리판 ── */
+.menu {
+    --fill: var(--glass-fill-strong);
+    position: fixed;
+    top: calc(64px + env(safe-area-inset-top));
+    right: max(16px, calc(50vw - 224px));
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+    padding: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(.96);
+    transform-origin: 100% 0;
+    transition: opacity .2s, transform .35s var(--spring), visibility 0s .35s;
+}
+.menu.open { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .35s var(--spring); }
+.menu a { padding: 11px 14px; border-radius: 14px; font-size: 20px; color: var(--ink); text-decoration: none; }
+.menu a:active { background: rgba(255, 255, 255, .55); }
+.menu-sub { display: flex; flex-direction: column; margin-top: 6px; padding-top: 6px; }
+.menu-sub a { padding: 8px 14px; font-size: 16px; color: var(--gray); }
+.menu-close { display: none; position: fixed; inset: 0; z-index: 25; }
+.menu-close.open { display: block; }
+
+/* ── 아래 탭: 떠 있는 유리 막대 + 오른쪽에 따로 떨어진 둥근 유리 단추 ── */
+.tabs {
+    position: fixed;
+    left: max(14px, calc(50% - 226px));
+    right: max(14px, calc(50% - 226px));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.tabs-bar {
+    --fill: rgba(255, 253, 245, .38);
+    flex: 1;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.tab {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 6px 0 5px;
+    border-radius: 999px;
+    font-size: 14px;
+
+
+    color: var(--ink);
+    text-decoration: none;
+    -webkit-user-drag: none;
+    transition: background-color .3s;
+}
+.tab img { pointer-events: none; -webkit-user-drag: none; }
+.tab.on { background: rgba(255, 255, 255, .55); color: var(--brown-dark); }
+.fab { flex: none; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; font-size: 40px; font-weight: 300; line-height: 1; color: var(--brown-dark); }
+
+/* 누르고 있으면 손가락을 따라다니는 물방울 렌즈: 안에 탭 줄을 크게 한 벌 더 그린다 */
+.lens {
+    position: absolute;
+    z-index: 2;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 252, 240, .985);
+    box-shadow: inset 0 0 0 1px #fff, 0 14px 26px -12px rgba(122, 78, 28, .42);
+    pointer-events: none;
+    animation: lens-in .4s var(--spring);
+    transition: left .3s var(--spring);
+}
+.lens.drag { transition: none; }
+.lens-in { position: absolute; display: flex; align-items: center; padding: 0 6px; pointer-events: none; transition: left .3s var(--spring), transform-origin .3s var(--spring); }
+.lens.drag .lens-in { transition: none; }
+@keyframes lens-in { 0% { transform: scale(.4, .3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lens { animation: none; transition: none; } .menu { transition: none; } }

@@ -1,0 +1,110 @@
+/* ── 나화몬 정원의 밭 칸(유리 돔) · 씨앗 고르기 · 꽃다발 · 쿠폰. 마을 지도(village/map) 안에서 쓴다 ── */
+
+.g-gift { margin: 0; padding: 6px 12px; font-size: 15px; color: var(--brown-dark); }
+
+.g-spot { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+
+/* 유리 돔: 맑은 유리 + 테두리 빛 한 줄 + 꼭지 */
+.g-dome {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 78px;
+    height: 84px;
+    padding-bottom: 2px;
+    border-radius: 39px 39px 12px 12px / 42px 42px 12px 12px;
+    background: rgba(255, 255, 255, .2);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), 0 12px 18px -12px rgba(122, 78, 28, .35);
+    -webkit-backdrop-filter: blur(4px) saturate(150%);
+    backdrop-filter: blur(4px) saturate(150%);
+}
+.g-dome::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -7px;
+    width: 14px;
+    height: 10px;
+    margin-left: -7px;
+    border-radius: 50% 50% 40% 40%;
+    background: rgba(255, 255, 255, .7);
+    box-shadow: inset 0 0 0 1px #fff;
+}
+.g-dome img { display: block; }
+.g-base { width: 86px; height: 11px; margin-top: -3px; border-radius: 999px; background: linear-gradient(180deg, #B58556, var(--brown)); box-shadow: 0 5px 8px -4px rgba(95, 63, 34, .45); }
+
+.is-empty .g-dome { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7); border: 0; }
+.is-empty .g-dome::before { opacity: .5; }
+.is-thirsty .g-dome { background: color-mix(in srgb, var(--sky) 42%, transparent); }
+.is-bloom .g-dome { animation: g-glow 2.6s ease-in-out infinite; }
+.is-bloom .g-dome img { transform-origin: 50% 100%; animation: g-sway 3.2s ease-in-out infinite; }
+@keyframes g-glow {
+    0%, 100% { box-shadow: inset 0 0 0 1px #fff, 0 0 14px 0 rgba(247, 198, 90, .5), 0 12px 18px -12px rgba(122, 78, 28, .35); }
+    50% { box-shadow: inset 0 0 0 1px #fff, 0 0 26px 5px rgba(247, 198, 90, .8), 0 12px 18px -12px rgba(122, 78, 28, .35); }
+}
+@keyframes g-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* 돔 아래 이름표 */
+.g-pill { margin-top: 10px; padding: 6px 12px; font-size: 15px; line-height: 1.25; text-align: center; white-space: nowrap; }
+.g-pill.add { color: var(--brown); }
+.g-pill.add::after { box-shadow: inset 0 0 0 1px rgba(224, 192, 90, .6), inset 0 1px 0 rgba(255, 255, 255, .55), var(--lift); }
+.g-pill.off { color: var(--gray); }
+.g-pill.go { color: var(--brown-dark); }
+.g-pill.water { color: #2F6A84; }
+.g-pill.wait { padding: 5px 10px; border-radius: 14px; }
+.g-time { display: block; font-variant-numeric: tabular-nums; }
+.g-pill.wait small { display: block; font-size: 12px; color: var(--gray); }
+
+/* 보상 · 쿠폰 */
+.g-win { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; padding: 14px 16px; font-size: 18px; line-height: 1.5; }
+.g-win img { flex: none; animation: g-pop .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+.g-win b { display: block; font-family: var(--brand); font-weight: 700; font-size: 30px; line-height: 1; color: var(--brown-dark); }
+@keyframes g-pop { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: scale(1) rotate(-6deg); } }
+.g-cp { margin: 0 0 12px; padding: 16px; font-size: 18px; }
+.g-cp b { color: var(--brown); }
+.g-cp-top { }
+.g-bar { height: 12px; margin: 10px 0; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, .5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9); }
+.g-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--honey), var(--apricot-deep)); transition: width .6s var(--ease); }
+.g-cp-wait { display: block; font-size: 15px; color: var(--gray); text-align: center; }
+.g-swap { display: flex; gap: 10px; margin: 4px 0 2px; }
+.g-cp-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; font-size: 18px; animation: g-pulse 1.4s ease-in-out infinite; }
+.g-cp-btn + .g-cp-btn { animation-delay: .7s; }
+@keyframes g-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.g-have { display: flex; justify-content: center; gap: 14px; margin-top: 10px; font-size: 15px; color: var(--gray); }
+.g-have a { color: var(--brown); text-decoration: none; }
+.g-rules { margin: 4px 6px 0; }
+
+/* 아래에서 올라오는 유리판 (씨앗 고르기 · 꽃다발 통) */
+.g-dim { position: fixed; inset: 0; z-index: 40; background: rgba(95, 63, 34, .16); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: g-fade .25s ease-out; }
+.g-sheet {
+    --fill: var(--glass-fill-strong);
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 41;
+    width: 100%;
+    max-width: 480px;
+    padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 30px 30px 0 0;
+    transform: translateX(-50%);
+    animation: g-up .4s var(--spring);
+}
+.g-grab { display: block; width: 40px; height: 5px; margin: 0 auto 12px; border-radius: 999px; background: rgba(139, 94, 52, .25); }
+@keyframes g-up { 0% { transform: translate(-50%, 40%); opacity: .4; } 100% { transform: translate(-50%, 0); opacity: 1; } }
+@keyframes g-fade { 0% { opacity: 0; } 100% { opacity: 1; } }
+.g-h3 { margin-bottom: 12px; font-family: var(--brand); font-weight: 700; font-size: 32px; line-height: 1; color: var(--brown); }
+.g-seeds { display: flex; flex-direction: column; gap: 8px; }
+.g-sd { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%; padding: 8px 16px 8px 10px; font-size: 16px; text-align: left; }
+.g-sd img { grid-row: span 2; }
+.g-sd b { grid-column: 2; font-size: 19px; line-height: 1.1; }
+.g-sd span { grid-column: 2; color: var(--gray); line-height: 1.3; }
+.g-sd em { grid-column: 3; grid-row: 1 / span 2; font-style: normal; font-family: var(--brand); font-weight: 700; font-size: 26px; line-height: 1; color: var(--brown); }
+.g-sheet .small { margin: 12px 2px 0; }
+.bq-count { font-size: 18px; color: var(--brown); text-align: center; }
+.bq-wheel { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 10px calc(50% - 34px) 12px; scrollbar-width: none; }
+.bq-wheel::-webkit-scrollbar { display: none; }
+.bq-item { flex: 0 0 68px; height: 84px; display: flex; align-items: center; justify-content: center; scroll-snap-align: center; scroll-snap-stop: always; opacity: .3; }
+.bq-cap { min-height: 24px; margin-top: 2px; font-size: 19px; text-align: center; }
+.bq-none { margin: 14px 0 6px; font-size: 19px; line-height: 1.5; text-align: center; color: var(--gray); }
+@media (prefers-reduced-motion: reduce) { .is-bloom .g-dome, .is-bloom .g-dome img, .g-cp-btn { animation: none; } }

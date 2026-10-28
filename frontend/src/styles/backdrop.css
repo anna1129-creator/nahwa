@@ -1,0 +1,42 @@
+/* ── 바탕 화면: 우리 색이 크게 번진 빛. 유리 뒤에 비칠 것이 있어야 유리가 보인다.
+   기본(꿀빛)은 색마다 흰색을 반 섞은 파스텔이고, 살구는 반만, 오른쪽 위 흰 빛은 뺀다 ── */
+.backdrop {
+    --base: color-mix(in srgb, #FFF1C9 50%, #fff);
+    --c1: color-mix(in srgb, var(--honey) 50%, #fff);
+    --c2: color-mix(in srgb, var(--custard) 50%, #fff);
+    --c3: color-mix(in srgb, var(--peach) 50%, #fff);
+    --c4: color-mix(in srgb, var(--blush) 50%, #fff);
+    --c5: #FFFFFF;
+    --c6: rgba(236, 204, 150, .3);
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--base);
+    pointer-events: none;
+}
+.backdrop[data-bg="apricot"] { --base: #FFE8D4; --c1: var(--peach); --c2: var(--apricot); --c3: var(--honey); --c4: var(--blush); --c6: rgba(214, 140, 96, .5); }
+.backdrop[data-bg="cream"] { --base: #FFF8E8; --c1: var(--custard); --c2: var(--vanilla); --c3: var(--apricot); --c4: var(--butter); --c6: rgba(224, 192, 90, .4); }
+
+.backdrop i {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+    animation: drift 46s ease-in-out infinite alternate;
+}
+.backdrop .b1 { left: -30vmax; top: -24vmax; width: 80vmax; height: 80vmax; background: radial-gradient(closest-side, var(--c1), transparent); }
+.backdrop .b2 { right: -34vmax; top: 10vh; width: 76vmax; height: 76vmax; background: radial-gradient(closest-side, var(--c2), transparent); animation-duration: 58s; animation-direction: alternate-reverse; }
+.backdrop .b3 { left: -26vmax; bottom: -30vmax; width: 78vmax; height: 78vmax; background: radial-gradient(closest-side, var(--c3), transparent); animation-duration: 52s; }
+.backdrop .b4 { right: -12vmax; bottom: 6vh; width: 42vmax; height: 42vmax; background: radial-gradient(closest-side, var(--c4), transparent); animation-duration: 40s; animation-direction: alternate-reverse; }
+.backdrop .b5 { right: -6vmax; top: -10vmax; width: 52vmax; height: 52vmax; background: radial-gradient(closest-side, var(--c5), transparent); opacity: .9; animation-duration: 64s; }
+.backdrop[data-bg="honey"] .b3 { opacity: .5; }
+.backdrop[data-bg="honey"] .b5 { display: none; }
+.backdrop .b6 { left: 30vw; top: 46vh; width: 46vmax; height: 46vmax; background: radial-gradient(closest-side, var(--c6), transparent); opacity: .7; animation-duration: 70s; }
+
+@keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(4vmax, 3vmax) scale(1.06); }
+    100% { transform: translate(-3vmax, 5vmax) scale(.96); }
+}
+@media (prefers-reduced-motion: reduce) { .backdrop i { animation: none; } }
+

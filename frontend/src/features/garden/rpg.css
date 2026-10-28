@@ -1,0 +1,89 @@
+/* ── 정원 RPG: 퀘스트 · 벌레 · 영양제 · 희귀 꽃 · 도감 · 레벨 업 ── */
+
+/* 오늘의 퀘스트 */
+.qb { margin: 0 0 12px; padding: 14px 16px 10px; }
+.qb-h { margin-bottom: 6px; font-family: var(--brand); font-weight: 700; font-size: 30px; line-height: 1; color: var(--brown); }
+.qb-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.qb-l { font-size: 19px; line-height: 1.2; }
+.qb-l small { margin-left: 8px; font-size: 14px; color: var(--gray); }
+.qb-bar { height: 8px; margin-top: 6px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1px #fff; }
+.qb-bar i { display: block; height: 100%; border-radius: 999px; background: var(--honey); transition: width .6s var(--spring); }
+.qb-row.done { opacity: .55; }
+.qb-n { flex: none; min-width: 52px; font-family: var(--brand); font-weight: 700; font-size: 24px; text-align: right; color: var(--brown); }
+.qb-ok { flex: none; font-size: 15px; color: var(--gray); }
+.qb-btn { flex: none; padding: 6px 16px; font-size: 18px; animation: g-pulse 1.4s ease-in-out infinite; }
+.qb-chest { display: flex; align-items: center; gap: 12px; margin-top: 6px; padding: 10px 0 4px; font-size: 19px; line-height: 1.25; }
+.qb-chest small { display: block; font-size: 14px; color: var(--gray); }
+.qb-chest.ready img { animation: qb-wiggle 1.2s ease-in-out infinite; }
+@keyframes qb-wiggle { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-8deg); } 80% { transform: rotate(8deg); } 90% { transform: rotate(-4deg); } }
+
+/* 돔 아래 이름표 줄 (이름표 + 영양제) */
+.g-pills { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 10px; }
+.g-pills .g-pill { margin-top: 0; }
+.g-tonic { display: flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; }
+.g-pill.bugged { color: #4E7A3A; animation: g-pulse 1s ease-in-out infinite; }
+
+/* 벌레 몬스터 */
+.is-bugged .g-dome { background: color-mix(in srgb, #BFD8A0 30%, transparent); }
+.g-bug { position: absolute; right: -10px; top: 6px; z-index: 2; display: flex; flex-direction: column; align-items: center; touch-action: manipulation; }
+.g-bug-body { display: block; animation: g-crawl 1.6s ease-in-out infinite; }
+.g-bug-body.hurt { animation: g-hurt .3s ease-out, g-crawl 1.6s ease-in-out .3s infinite; }
+.g-bug.gone .g-bug-body { animation: g-poof .3s ease-in forwards; }
+.g-hp { display: flex; gap: 2px; margin-top: -2px; }
+.g-hp i { width: 6px; height: 6px; border-radius: 50%; background: rgba(139, 94, 52, .2); box-shadow: inset 0 0 0 1px #fff; }
+.g-hp i.on { background: #FF8C9E; }
+.g-dmg { position: absolute; left: 50%; top: -6px; font-family: var(--brand); font-weight: 700; font-size: 26px; color: #FF6F86; text-shadow: 0 0 4px #fff; pointer-events: none; animation: g-dmg .7s ease-out forwards; }
+@keyframes g-crawl { 0%, 100% { transform: translateX(0) rotate(-4deg); } 50% { transform: translateX(-3px) rotate(4deg); } }
+@keyframes g-hurt { 0% { transform: scale(1); filter: none; } 40% { transform: scale(.82) rotate(-12deg); filter: brightness(1.4); } 100% { transform: scale(1); } }
+@keyframes g-poof { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.6) rotate(30deg); opacity: 0; } }
+@keyframes g-dmg { 0% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, -28px); opacity: 0; } }
+
+/* 희귀 꽃 */
+.rare-shiny img { filter: drop-shadow(0 0 4px #FFE07A) drop-shadow(0 0 8px rgba(247, 198, 90, .9)) saturate(1.25); }
+.rare-rainbow img { animation: rare-rainbow 3s linear infinite; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)); }
+@keyframes rare-rainbow { 0% { filter: hue-rotate(0deg) saturate(1.6) drop-shadow(0 0 6px #fff); } 100% { filter: hue-rotate(360deg) saturate(1.6) drop-shadow(0 0 6px #fff); } }
+
+/* 씨앗 고르기에서 아직 못 심는 꽃 */
+.g-sd.locked { opacity: .55; cursor: default; }
+.g-sd.locked img { filter: grayscale(.8); }
+
+/* 도감 */
+.g-h3 small { margin-left: 6px; font-size: 22px; color: var(--gray); }
+.dx-tip { margin: -4px 2px 12px; }
+.dx-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 52vh; overflow-y: auto; padding: 2px; }
+.dx-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; font-size: 15px; text-align: center; }
+.dx-cell.unknown img { filter: brightness(0) opacity(.18); }
+.dx-cell.unknown .dx-name { color: var(--gray); }
+
+/* 위에서 잠깐 뜨는 소식 */
+.gt-stack { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%); pointer-events: none; }
+.gt { --fill: var(--glass-fill-strong); padding: 8px 16px; font-size: 18px; text-align: center; animation: gt-in .45s var(--spring), gt-out .4s ease-in 2.2s forwards; }
+.gt.rare { color: var(--brown-dark); }
+@keyframes gt-in { 0% { opacity: 0; transform: translateY(-14px) scale(.9); } 100% { opacity: 1; transform: none; } }
+@keyframes gt-out { 100% { opacity: 0; transform: translateY(-8px); } }
+
+/* 레벨 업 */
+.lv-pop {
+    --fill: var(--glass-fill-strong);
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 45;
+    width: min(320px, calc(100vw - 48px));
+    padding: 26px 22px 20px;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    animation: lv-in .55s var(--spring);
+}
+@keyframes lv-in { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+.lv-burst { position: absolute; left: 50%; top: 74px; width: 0; height: 0; z-index: -1; }
+.lv-burst i { position: absolute; left: -3px; top: -90px; width: 6px; height: 34px; border-radius: 3px; background: linear-gradient(var(--honey), transparent); transform-origin: 3px 90px; animation: lv-ray 1.2s ease-out both; }
+@keyframes lv-ray { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+.lv-big { margin-top: 6px; font-family: var(--brand); font-weight: 700; font-size: 52px; line-height: 1; color: var(--brown); }
+.lv-name { margin-top: 2px; font-size: 22px; }
+.lv-gifts { margin: 12px 0 0; padding: 0; list-style: none; font-size: 19px; line-height: 1.6; }
+.lv-gifts .new { color: var(--brown); }
+.lv-pop .save { margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) {
+    .g-bug-body, .qb-btn, .qb-chest.ready img, .rare-rainbow img, .g-pill.bugged { animation: none; }
+}

@@ -1,0 +1,49 @@
+/* ── 포춘쿠키: 병에서 꺼내기(s1) → 쪽지 당기기 → 쪼개기(s3) → 쪽지 펼치기(s4) ── */
+.fc-hint { min-height: 40px; margin-top: -4px; text-align: center; }
+.fc-hint-p { display: inline-block; padding: 7px 16px; font-size: 19px; color: var(--brown-dark); }
+.fc-stage { position: relative; height: 470px; margin: 0 -18px; padding: 0 18px; overflow-x: clip; }
+.fc-jar { position: absolute; left: 50%; top: 10px; width: 220px; height: 250px; margin-left: -110px; cursor: pointer;
+    transform-origin: 50% 100%; transition: transform .7s cubic-bezier(.3, .8, .3, 1); }
+.fc-jar img { position: absolute; }
+.fc-glass { left: 0; top: 0; width: 220px; }
+.fc-top { left: 56px; top: 88px; width: 74px; transform: rotate(18deg); }
+.fc-lid { left: 0; top: 0; width: 220px; transform-origin: 70% 10%; transition: transform .5s cubic-bezier(.3, .8, .3, 1.2), opacity .5s .2s; }
+.s1 .fc-lid { transform: translate(60px, -60px) rotate(28deg); opacity: 0; }
+.s1 .fc-top { opacity: 0; }
+.s1 .fc-jar { transform: translate(118px, 190px) scale(.32); cursor: default; }
+.fc-cookie { position: absolute; left: 50%; top: 60px; width: 220px; height: 154px; margin-left: -110px; opacity: 0; pointer-events: none; }
+.s1 .fc-cookie { animation: fc-rise .7s cubic-bezier(.3, .8, .3, 1.2) .25s forwards; pointer-events: auto; cursor: pointer; }
+@keyframes fc-rise { 0% { opacity: 1; transform: translateY(20px) scale(.34); } 100% { opacity: 1; transform: none; } }
+.fc-half { position: absolute; inset: 0; transform-origin: 50% 72%; transition: transform .55s cubic-bezier(.2, .8, .3, 1.3); }
+.fc-half img { display: block; width: 100%; height: 100%; }
+.fc-half.l { clip-path: inset(0 50% 0 0); }
+.fc-half.r { clip-path: inset(0 0 0 50%); }
+.fc-shake .fc-half { animation: fc-shake .45s ease-in-out; }
+@keyframes fc-shake { 20% { transform: rotate(-7deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(4deg); } }
+.s3 .fc-half.l { transform: translate(-70px, 70px) rotate(-34deg); }
+.s3 .fc-half.r { transform: translate(70px, 70px) rotate(34deg); }
+.fc-tail { position: absolute; left: 50%; top: 156px; width: 30px; height: 44px; margin-left: -15px; z-index: 2;
+    background: rgba(255, 255, 255, .78); box-shadow: inset 0 0 0 1px #fff, 0 6px 12px -6px rgba(122, 78, 28, .35); border-radius: 0 0 8px 8px;
+    touch-action: none; opacity: 0; pointer-events: none; transition: height .3s, opacity .3s; }
+.fc-tail::after { content: "⌄"; position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 18px; line-height: 1; color: var(--brown); }
+.s1 .fc-tail { opacity: 1; pointer-events: auto; transition: height .3s, opacity .3s .9s; }
+.fc-tail.dragging { transition: none; }
+.s3 .fc-tail { opacity: 0; pointer-events: none; }
+.fc-slip { position: absolute; left: 50%; top: 74px; width: 0; z-index: 3; overflow: hidden; opacity: 0;
+    --fill: var(--glass-fill-strong); transform: translateX(-50%) rotate(-2deg); border-radius: 18px; }
+.fc-slip p { margin: 0; padding: 16px 18px; font-family: var(--hand); font-size: 21px; line-height: 1.4; opacity: 0; transition: opacity .4s .25s; }
+.s4 .fc-slip { width: min(300px, 86vw); opacity: 1; transition: width .6s cubic-bezier(.2, .8, .3, 1), opacity .1s; }
+.s4 .fc-slip p { opacity: 1; }
+.fc-crumb { position: absolute; left: 50%; top: 160px; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: var(--honey); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8); opacity: 0; }
+.s3 .fc-crumb { animation: fc-crumb .7s ease-out forwards; }
+.s3 .fc-crumb.c1 { --x: -50px; --y: 80px; }
+.s3 .fc-crumb.c2 { --x: -12px; --y: 100px; }
+.s3 .fc-crumb.c3 { --x: 44px; --y: 86px; }
+@keyframes fc-crumb { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--x), var(--y)); } }
+.fc-bye { position: absolute; left: 18px; right: 108px; bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: var(--hand); font-size: 18px; line-height: 1.3; opacity: 0; transition: opacity .5s .6s; }
+.s4 .fc-bye { opacity: 1; }
+.fc-more { position: absolute; left: 18px; right: 18px; top: 4px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .5s .9s; }
+.s4 .fc-more { opacity: 1; pointer-events: auto; }
+.fc-more form, .fc-more p { margin: 0; }
+.fc-btn { padding: 9px 18px; font-size: 19px; }
+.fc-skip * { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }

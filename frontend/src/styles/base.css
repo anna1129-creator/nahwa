@@ -1,0 +1,78 @@
+* { box-sizing: border-box; }
+html { background: #FFF1C9; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body {
+    position: relative;
+    max-width: 480px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: calc(12px + env(safe-area-inset-top)) 18px 128px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 20px;
+    line-height: 1.45;
+    word-break: keep-all;
+    overflow-x: hidden;
+}
+h1 { margin: 12px 2px 12px; font-family: var(--brand); font-weight: 400; font-size: 44px; line-height: 1; color: var(--brown); }
+h2 { margin: 22px 4px 8px; font-family: var(--brand); font-weight: 700; font-size: 30px; line-height: 1; color: var(--brown); }
+a { color: var(--brown); }
+img { vertical-align: middle; }
+button { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
+
+.row { display: flex; align-items: center; gap: 12px; }
+.grow { flex: 1; min-width: 0; }
+.ctr { text-align: center; }
+.small { font-size: 16px; line-height: 1.55; color: var(--gray); }
+.small a { color: var(--brown); }
+.hand { font-family: var(--hand); }
+.brand { font-size: 16px; color: var(--gray); }
+.name { font-size: 22px; line-height: 1.25; }
+.lead { margin: 10px 0 14px; font-size: 22px; line-height: 1.45; text-align: center; }
+.lead b { color: var(--brown); }
+.sec { margin: 22px 4px 8px; font-family: var(--brand); font-weight: 700; font-size: 30px; line-height: 1; color: var(--brown); }
+
+/* 큰 단추 (저장 · 다음으로) */
+.save, .go {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin: 18px 0 0;
+    padding: 15px 18px;
+    font-size: 23px;
+    text-align: center;
+}
+.save:disabled { opacity: .55; }
+.later { display: block; margin-top: 12px; font-size: 18px; color: var(--gray); text-align: center; }
+
+/* 입력 칸: 유리 위에 한 겹 더 밝은 유리 */
+.in {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid rgba(255, 255, 255, .85);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .48);
+    font: inherit;
+    font-size: 20px;
+    color: var(--ink);
+    transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+.in:focus { outline: none; border-color: var(--honey); background: rgba(255, 255, 255, .68); box-shadow: 0 0 0 4px rgba(247, 198, 90, .22); }
+.in.miss { border-style: dashed; border-color: var(--honey); }
+.in::placeholder { color: var(--gray); }
+
+/* 숫자가 든 작은 알약 */
+.pill { display: inline-flex; align-items: center; padding: 4px 11px; font-size: 16px; white-space: nowrap; }
+
+/* 나화몬이 건네는 말 */
+.note { display: block; margin: 14px 0; padding: 16px; }
+.note .row { gap: 14px; }
+.note .say { font-family: var(--hand); font-size: 24px; line-height: 1.35; }
+.note b { color: var(--brown); }
+
+.guest-bar { margin: 8px 0 0; padding: 6px 14px; font-size: 16px; text-align: center; }
+.g-gift { display: block; margin: 0 0 12px; padding: 9px 14px; font-size: 18px; text-align: center; }

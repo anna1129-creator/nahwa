@@ -1,0 +1,82 @@
+/* ── 나화 마을 지도: 밀어서 보는 지도 · 건물 · 꾸미기 자리 · 밭 칸 · 걸어 다니는 이웃 ── */
+body.town { padding-bottom: 0; overscroll-behavior: none; }
+.vt { position: relative; margin: 6px -12px 0; border-radius: 28px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .8), 0 18px 40px -24px rgba(122, 78, 28, .45); }
+
+.vm { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 28px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: #EEF2D3; }
+.vm.dragging { cursor: grabbing; }
+.vm-world { position: absolute; left: 0; top: 0; will-change: transform; }
+.vm-ground { position: absolute; left: 0; top: 0; display: block; }
+.vm-scene { position: absolute; pointer-events: none; }
+.vm img { -webkit-user-drag: none; }
+
+/* 지도 안의 유리는 흐림을 끈다 (지도를 밀 때 버벅이지 않게). 대신 조금 더 채운다 */
+.vm-world { --glass-fill: rgba(255, 253, 245, .7); }
+.vm-world .glass, .vm-world .glass::after { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* 건물 */
+.vb { position: absolute; }
+.vb-hit, button.vb-home { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.vb-art { display: block; width: 100%; height: 100%; pointer-events: none; transform-origin: 50% 100%; transition: transform .3s var(--spring), opacity .3s; }
+.vb-hit:active .vb-art, .vb-home:active .vb-art { transform: scale(.95, .93); }
+.vb.is-empty .vb-art { opacity: .3; filter: grayscale(.55) brightness(1.08); }
+.vb.is-empty::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: 0; height: 40%; border: 2px dashed rgba(139, 94, 52, .28); border-radius: 50%; background: rgba(231, 190, 134, .14); pointer-events: none; }
+.vb.is-building .vb-art, .vb.is-upgrading .vb-art { opacity: .5; }
+.vb-scaffold { position: absolute; left: 5%; bottom: 3%; height: auto; pointer-events: none; transform-origin: 50% 100%; animation: vb-work 2.6s ease-in-out infinite; }
+.vb.is-ready .vb-art { animation: vb-ready 1.6s ease-in-out infinite; }
+.vb-tag { position: absolute; left: 50%; top: -12px; z-index: 2; transform: translateX(-50%); white-space: nowrap; pointer-events: none; }
+button.vb-home .vb-tag { top: auto; bottom: -8px; }
+.vb-sign { display: inline-flex; align-items: center; gap: 2px; padding: 4px 10px; font-size: 14px; line-height: 1.2; }
+.vb-sign.home { padding: 2px 9px; font-size: 13px; color: var(--brown); }
+.vb-sign.ready { color: var(--brown-dark); animation: g-pulse 1.1s ease-in-out infinite; }
+.vb-timer { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 10px 6px; font-size: 14px; line-height: 1.1; }
+.vb-time { font-variant-numeric: tabular-nums; }
+.vb-bar { display: block; width: 56px; height: 5px; overflow: hidden; border-radius: 999px; background: rgba(139, 94, 52, .14); }
+.vb-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--honey), var(--apricot-deep)); transition: width .6s var(--ease); }
+.vb-bar.wide { width: 100%; height: 8px; margin-top: 8px; }
+.vb-bubble { position: absolute; right: -10px; top: -8px; z-index: 3; display: inline-flex; align-items: center; gap: 2px; padding: 3px 10px 3px 5px; font-family: var(--brand); font-weight: 700; font-size: 20px; line-height: 1.1; color: var(--brown-dark); animation: vb-bob 1.6s ease-in-out infinite; }
+.vb-bubble.done { font-family: var(--font); font-weight: 400; font-size: 14px; }
+.vb-bubble.wait { padding: 0; animation: none; pointer-events: none; }
+.vb-lv { position: absolute; left: 2px; bottom: 4px; z-index: 2; padding: 0 6px; border-radius: 999px; background: rgba(255, 255, 255, .78); font-family: var(--brand); font-weight: 700; font-size: 18px; line-height: 1.25; color: var(--brown); pointer-events: none; }
+.vb-spark { position: absolute; inset: 0; pointer-events: none; }
+.vb-spark i { position: absolute; width: 12px; height: 12px; background: radial-gradient(closest-side, #fff, rgba(255, 224, 122, .9) 45%, rgba(255, 224, 122, 0)); border-radius: 50%; animation: vb-spark 1.8s ease-in-out infinite; }
+.vb-spark i:nth-child(1) { left: 12%; top: 18%; }
+.vb-spark i:nth-child(2) { right: 14%; top: 8%; animation-delay: .45s; }
+.vb-spark i:nth-child(3) { left: 30%; top: 52%; animation-delay: .9s; }
+.vb-spark i:nth-child(4) { right: 24%; top: 46%; animation-delay: 1.35s; }
+@keyframes vb-work { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-1.2deg) translateY(-1px); } }
+@keyframes vb-ready { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03, .98); } }
+@keyframes vb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes vb-spark { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.2); } }
+
+/* 꾸미기 자리 */
+.vd { position: absolute; padding: 0; border: 0; background: none; transform: translate(-50%, -100%); cursor: pointer; }
+.vd img { display: block; pointer-events: none; transform-origin: 50% 100%; transition: transform .3s var(--spring); }
+.vd:active img { transform: scale(.92); }
+.vd-plus { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-bottom: 2px; border: 1.5px dashed rgba(139, 94, 52, .32); border-radius: 50%; background: rgba(255, 255, 255, .32); font-size: 18px; line-height: 1; color: rgba(139, 94, 52, .55); }
+
+/* 밭 칸 */
+.vf-cell { position: absolute; display: flex; justify-content: center; }
+.vf-cell .g-spot { transform: scale(.74); transform-origin: 50% 0; }
+.vm-world .g-dome { background: rgba(255, 255, 255, .42); }
+.vm-world .is-empty .g-dome { background: rgba(255, 255, 255, .16); }
+.vm-world .is-thirsty .g-dome { background: color-mix(in srgb, var(--sky) 55%, rgba(255, 255, 255, .3)); }
+.vf-lot { display: flex; align-items: center; justify-content: center; width: 58px; height: 62px; margin-top: 4px; padding: 0; border: 2px dashed rgba(139, 94, 52, .3); border-radius: 31px 31px 10px 10px / 34px 34px 10px 10px; background: rgba(255, 255, 255, .22); cursor: pointer; }
+.vf-plus { font-size: 30px; line-height: 1; color: rgba(139, 94, 52, .55); }
+.vf-sign { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); padding: 3px 9px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.vf-far .vf-soil { display: block; width: 54px; height: 13px; margin-top: 56px; border-radius: 50%; background: rgba(214, 178, 128, .3); }
+
+/* 이웃 */
+.vv { position: absolute; left: 0; top: 0; transition-property: transform; transition-timing-function: linear; will-change: transform; }
+.vv-body { display: block; padding: 0; border: 0; background: none; cursor: pointer; }
+.vv-flip { display: block; transition: transform .25s var(--ease); }
+.vv-flip.on { transform: scaleX(-1); }
+.vv.walking .gmon { animation: vv-hop .52s ease-in-out infinite; }
+@keyframes vv-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-4px) scale(.97, 1.03); } }
+.vv-say { position: absolute; left: 50%; bottom: 100%; z-index: 6; max-width: 210px; margin-bottom: 4px; padding: 5px 11px; font-size: 14px; line-height: 1.3; white-space: normal; width: max-content; transform: translateX(-50%); animation: gt-in .35s var(--spring); }
+.vv-say b { font-weight: 400; color: var(--brown); }
+.vv-ask { position: absolute; left: 50%; top: -16px; z-index: 6; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--custard); box-shadow: 0 0 0 2px #fff, 0 4px 8px -4px rgba(122, 78, 28, .5); font-family: var(--brand); font-weight: 700; font-size: 20px; line-height: 21px; text-align: center; color: var(--brown-dark); pointer-events: none; animation: vb-bob 1.2s ease-in-out infinite; }
+
+
+@media (prefers-reduced-motion: reduce) {
+    .vb-scaffold, .vb.is-ready .vb-art, .vb-bubble, .vb-spark i, .vv.walking .gmon, .vv-ask, .vb-sign.ready { animation: none; }
+}

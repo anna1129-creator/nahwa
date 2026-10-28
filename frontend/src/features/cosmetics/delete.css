@@ -1,0 +1,8 @@
+/* ── 버리기 · 계정 삭제 ── */
+.dl-item { display: flex; align-items: center; gap: 12px; padding: 14px; }
+.dl-why { margin: 22px 4px 10px; font-size: 18px; color: var(--brown); }
+.dl-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dl-reason { padding: 15px 8px; font-size: 19px; text-align: center; }
+.ad-list { margin: 0; padding: 16px 18px 16px 34px; font-size: 19px; line-height: 1.9; }
+.ad-p { margin: 12px 4px 0; }
+.dl-ic { display: flex; align-items: center; justify-content: center; flex: none; width: 54px; height: 54px; }

@@ -1,0 +1,60 @@
+/* ── 유리 나화몬: 몸이 진짜 비치는 유리 찹쌀떡. 얼굴과 꽃만 위에 그린다 ── */
+.gmon { position: relative; display: inline-block; flex: none; width: var(--s); height: var(--s); vertical-align: middle; }
+.gmon > * { position: absolute; }
+.gmon-body, .gmon-arm {
+    background: rgba(255, 255, 255, .5);
+    -webkit-backdrop-filter: blur(8px) saturate(160%);
+    backdrop-filter: blur(8px) saturate(160%);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, .95),
+        inset 0 calc(var(--s) * -.07) calc(var(--s) * .12) calc(var(--s) * -.05) rgba(255, 228, 150, .75),
+        0 calc(var(--s) * .05) calc(var(--s) * .1) calc(var(--s) * -.04) rgba(122, 78, 28, .3);
+}
+.gmon-body { left: 9%; top: 33%; width: 82%; height: 59%; border-radius: 50% 50% 46% 46% / 66% 66% 34% 34%; }
+.gmon-body::after {
+    content: "";
+    position: absolute;
+    left: 16%;
+    top: 12%;
+    width: 24%;
+    height: 14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0));
+    transform: rotate(-24deg);
+}
+.gmon-arm { width: 11%; height: 13.5%; border-radius: 50%; }
+.gmon-arm.l { left: 9.5%; top: 73.5%; transform: rotate(24deg); }
+.gmon-arm.r { left: 79.5%; top: 73.5%; transform: rotate(-24deg); }
+.m-hi .gmon-arm.r { left: 82.5%; top: 52%; transform: rotate(28deg); transform-origin: 30% 100%; animation: gmon-wave 1.6s ease-in-out infinite; }
+.gmon-face { left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.gmon-cheek { fill: #FF8C9E; opacity: .55; }
+.gmon-shadow { left: 17%; top: 92%; width: 66%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(122, 78, 28, .28), rgba(122, 78, 28, 0)); }
+
+@keyframes gmon-wave { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(8deg); } }
+.gmon.bob { animation: gmon-bob 2.4s ease-in-out infinite; }
+@keyframes gmon-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
+@media (prefers-reduced-motion: reduce) { .m-hi .gmon-arm.r, .gmon.bob { animation: none; } }
+
+/* 나와몬: 초콜릿빛 유리 찹쌀떡 + 머리 위 새싹, 얼굴은 흰 선 */
+.w-nawa .gmon-body, .w-nawa .gmon-arm {
+    background: rgba(132, 88, 58, .92);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, .7),
+        inset 0 calc(var(--s) * -.07) calc(var(--s) * .12) calc(var(--s) * -.05) rgba(196, 140, 100, .7),
+        0 calc(var(--s) * .05) calc(var(--s) * .1) calc(var(--s) * -.04) rgba(95, 63, 34, .4);
+}
+.w-nawa .gmon-body::after { background: radial-gradient(closest-side, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); }
+.w-nawa .gmon-arm.l { left: 13%; top: 74%; transform: rotate(30deg); }
+.w-nawa .gmon-arm.r { left: 76%; top: 74%; transform: rotate(-30deg); }
+.w-nawa .gmon-cheek { opacity: .7; }
+.gmon.bob.slow { animation-duration: 3.2s; animation-delay: -.8s; }
+
+/* 마을 이웃들: 같은 유리 찹쌀떡, 몸 빛깔과 머리 장식만 다르다 */
+.w-ninan .gmon-body, .w-ninan .gmon-arm { background: rgba(214, 236, 245, .72); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), inset 0 calc(var(--s) * -.07) calc(var(--s) * .12) calc(var(--s) * -.05) rgba(160, 205, 228, .8), 0 calc(var(--s) * .05) calc(var(--s) * .1) calc(var(--s) * -.04) rgba(90, 120, 140, .3); }
+.w-nana .gmon-body, .w-nana .gmon-arm { background: rgba(255, 211, 220, .74); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), inset 0 calc(var(--s) * -.07) calc(var(--s) * .12) calc(var(--s) * -.05) rgba(255, 159, 178, .7), 0 calc(var(--s) * .05) calc(var(--s) * .1) calc(var(--s) * -.04) rgba(140, 80, 90, .28); }
+.w-jjon .gmon-body, .w-jjon .gmon-arm { background: rgba(255, 213, 176, .8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), inset 0 calc(var(--s) * -.07) calc(var(--s) * .12) calc(var(--s) * -.05) rgba(238, 170, 120, .7), 0 calc(var(--s) * .05) calc(var(--s) * .1) calc(var(--s) * -.04) rgba(122, 78, 28, .3); }
+.w-kkul .gmon-body, .w-kkul .gmon-arm { background: rgba(255, 224, 122, .72); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), inset 0 calc(var(--s) * -.07) calc(var(--s) * .12) calc(var(--s) * -.05) rgba(240, 180, 60, .7), 0 calc(var(--s) * .05) calc(var(--s) * .1) calc(var(--s) * -.04) rgba(122, 78, 28, .3); }
+
+/* 지도 위에서 움직이는 나화몬: 흐림을 끄고 조금 더 채운다 (지도를 밀 때 버벅이지 않게) */
+.gmon.flat .gmon-body, .gmon.flat .gmon-arm { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gmon.flat.w-nahwa .gmon-body, .gmon.flat.w-nahwa .gmon-arm { background: rgba(255, 253, 245, .88); }

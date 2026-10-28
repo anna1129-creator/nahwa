@@ -1,0 +1,55 @@
+/* ── 내 화장대: 유리 카드 목록 + 아래에 떠 있는 꽃밭 ── */
+body.list { padding-bottom: 210px; }
+
+.ck { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 12px; padding: 14px 14px 12px; }
+.ck-ic { display: flex; align-items: center; justify-content: center; flex: none; width: 54px; height: 54px; }
+.ck .brand { margin-top: 1px; }
+.ck .name { margin-top: 1px; }
+.ck-pao { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 16px; color: var(--gray); }
+.ck-guess { padding: 2px 8px; font-size: 14px; color: var(--brown-dark); }
+.ck-acts { display: flex; gap: 6px; margin-top: 10px; }
+.ck-act { padding: 5px 12px; font-size: 15px; color: var(--brown); }
+.ck-rt { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+.ck-rt .pill { color: var(--brown-dark); }
+
+/* 비어 있을 때 */
+.es { position: relative; height: 230px; margin: 4px 0 6px; overflow: hidden; }
+.es-hole {
+    position: absolute;
+    left: 50%;
+    top: 34px;
+    width: 156px;
+    margin-left: -78px;
+    padding: 30px 8px;
+    border: 1.5px dashed rgba(139, 94, 52, .35);
+    border-radius: 50%;
+    font-size: 18px;
+
+    line-height: 1.35;
+    text-align: center;
+    color: var(--brown);
+}
+.es-mon { position: absolute; right: 18px; bottom: 12px; }
+
+/* 아래에 떠 있는 꽃밭 */
+.field {
+    --fill: rgba(255, 253, 245, .42);
+    position: fixed;
+    left: max(12px, calc(50% - 228px));
+    right: max(12px, calc(50% - 228px));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 10;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    min-height: 138px;
+    padding: 34px 10px 12px 12px;
+}
+.field-t { position: absolute; left: 16px; top: 8px; font-family: var(--brand); font-weight: 700; font-size: 26px; line-height: 1; color: var(--brown); }
+.field-t small { margin-left: 3px; font-size: 15px; color: var(--gray); }
+.field-bed { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.field-row { display: flex; justify-content: space-around; align-items: flex-end; }
+.field-row img { min-width: 0; }
+.field-row.back { padding: 0 6px; opacity: .85; }
+.field-home { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; font-size: 15px; color: var(--brown); text-decoration: none; }
+.field-mon { display: flex; align-items: center; justify-content: center; width: 66px; height: 66px; }

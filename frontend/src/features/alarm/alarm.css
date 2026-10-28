@@ -1,0 +1,9 @@
+/* ── 알림: 꺼져 있을 때 안내 · 켜져 있을 때 앞으로 올 알림 ── */
+.al-mon { display: flex; justify-content: center; margin: 10px 0 2px; }
+.step { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 13px 14px; font-size: 19px; line-height: 1.4; }
+.step i { display: flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; font-style: normal; font-family: var(--brand); font-weight: 700; font-size: 26px; line-height: 1; color: var(--brown-dark); }
+.al-card { margin: 0 0 10px; padding: 13px 14px; }
+.al-card .brand { margin-top: 2px; }
+.al-ic { display: flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; }
+.al-off { flex: none; padding: 8px 15px; font-size: 16px; color: var(--brown); }
+.al-card .pill { color: var(--brown-dark); }

@@ -1,0 +1,62 @@
+/* ── 마을 창: 아래에서 올라오는 유리판과 그 안의 줄 · 단추 · 목록 ── */
+.vs-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.vs-x { flex: none; width: 34px; height: 34px; margin-top: -4px; border-radius: 50%; background: rgba(255, 255, 255, .5); font-size: 24px; line-height: 1; color: var(--brown); }
+.vs-body { max-height: min(64vh, 560px); overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px 2px; }
+.vs-hero { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.vs-hero img { flex: none; max-width: 120px; max-height: 96px; }
+.vs-hero img.ghost { opacity: .45; filter: grayscale(.5); }
+.vs-hero p { margin: 0; font-size: 17px; line-height: 1.45; color: var(--ink); }
+.vs-box { margin: 0 0 10px; padding: 10px 12px; border-radius: 18px; background: rgba(255, 255, 255, .42); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .85); font-size: 17px; line-height: 1.35; }
+.vs-box b { font-family: var(--brand); font-weight: 700; font-size: 24px; line-height: .9; color: var(--brown); }
+.vs-box small { font-size: 13px; color: var(--gray); }
+.vs-box .small { margin: 6px 0 0; font-size: 14px; }
+.vs-row { display: flex; align-items: center; gap: 10px; }
+.vs-btn { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 6px 14px; font-size: 16px; line-height: 1.2; white-space: nowrap; color: var(--brown-dark); }
+.vs-btn.big { padding: 9px 18px; font-size: 18px; }
+.vs-btn.light { color: var(--gray); }
+.vs-btn:disabled { opacity: .42; cursor: default; }
+.vs-list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
+.vs-recipe { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: rgba(255, 255, 255, .38); }
+.vs-recipe.off { opacity: .55; }
+.vs-name { font-size: 18px; line-height: 1.25; }
+.vs-name small { margin-left: 4px; font-size: 13px; color: var(--gray); }
+.vs-needs { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 3px; }
+.vs-need { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--gray); }
+.vs-need b { font-family: var(--brand); font-weight: 700; font-size: 19px; line-height: 1; color: #C97A6E; }
+.vs-need.ok b { color: #5E8A45; }
+.vs-honey { display: inline-flex; align-items: center; gap: 1px; font-family: var(--brand); font-weight: 700; font-size: 21px; line-height: .9; color: var(--brown); }
+.vs-sub { margin: 12px 2px 6px; font-family: var(--brand); font-weight: 700; font-size: 24px; line-height: 1; color: var(--brown); }
+.vs-say { font-size: 18px; line-height: 1.4; }
+.vs-effect { margin: 0 0 10px; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--sky) 40%, transparent); font-size: 17px; }
+.vs-effect b { font-family: var(--brand); font-weight: 700; font-size: 24px; color: var(--brown); }
+
+.vo { display: flex; gap: 10px; padding: 10px 12px; }
+.vo-who { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 62px; font-size: 14px; }
+.vo-who b { font-weight: 400; }
+.vo-pay { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; font-size: 14px; color: var(--gray); }
+.vo-gift { color: #5E8A45; }
+.vo-acts { display: flex; gap: 6px; margin-top: 8px; }
+.vo.wait { align-items: center; opacity: .8; }
+.vo-think { flex: none; width: 62px; font-size: 26px; text-align: center; color: var(--gray); animation: g-pulse 1.4s ease-in-out infinite; }
+
+.vst-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.vst-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 8px; font-size: 14px; }
+.vst-cell b { font-family: var(--brand); font-weight: 700; font-size: 28px; line-height: .9; color: var(--brown); }
+
+.vdc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+.vdc { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px 8px; }
+.vdc > img { height: 46px; width: auto; }
+.vdc-name { font-size: 16px; }
+.vdc-meta { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--gray); }
+.vdc:disabled { opacity: .5; cursor: default; }
+.vdc.locked img { filter: grayscale(.8); }
+
+.vhm-people { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.vhm-p { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.vhm-p small { font-size: 13px; color: var(--ink); }
+.vhm-rules { margin: 0 0 10px; padding-left: 20px; font-size: 16px; line-height: 1.55; }
+.vhm-rules li + li { margin-top: 5px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .vo-think { animation: none; }
+}

@@ -1,0 +1,13 @@
+/* 관리자: 위에 숫자 타일 네 개, 아래에 줄과 막대 */
+.ad-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ad-tile { padding: 12px 14px; }
+.ad-tile b { display: block; margin: 2px 0; font-family: var(--brand); font-weight: 700; font-size: 40px; line-height: 1; color: var(--brown); }
+.ad-cap { font-size: 15px; color: var(--gray); }
+.ad-card { padding: 6px 16px; }
+.ad-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; font-size: 18px; border-bottom: 1px solid rgba(139, 94, 52, .12); }
+.ad-row:last-child, .ad-bar:last-child { border-bottom: 0; }
+.ad-row b, .ad-bar b { font-family: var(--brand); font-weight: 700; font-size: 26px; line-height: 1; color: var(--brown); }
+.ad-bar { display: grid; grid-template-columns: 7.5em 1fr 2.2em; align-items: center; gap: 10px; padding: 8px 0; font-size: 16px; border-bottom: 1px solid rgba(139, 94, 52, .12); }
+.ad-bar b { text-align: right; }
+.ad-track { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .45); box-shadow: inset 0 0 0 1px rgba(139, 94, 52, .12); overflow: hidden; }
+.ad-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--custard), var(--apricot)); }

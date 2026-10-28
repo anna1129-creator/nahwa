@@ -6,6 +6,9 @@ __pycache__/
 venv/
 .venv/
 
+# 화면(React) 도구가 내려받는 것. static/app/ 은 서버가 쓰는 결과물이라 올림
+frontend/node_modules/
+
 # API 키 — 절대 올리지 말 것
 .env
 
