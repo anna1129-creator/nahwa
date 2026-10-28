@@ -1,6 +1,6 @@
 """
 나화몬 정원 RPG: 정원사 레벨 · 오늘의 퀘스트 · 영양제 · 도감
-밭에서 일어나는 일(심기 · 물 · 뽑기 · 벌레)은 garden.py 가 맡고, 여기서는 그 위에 쌓이는 성장을 맡는다
+밭에서 일어나는 일(심기 · 물 · 뽑기 · 벌레)은 game/garden/ 이 맡고, 여기서는 그 위에 쌓이는 성장을 맡는다
 """
 from datetime import datetime
 import random

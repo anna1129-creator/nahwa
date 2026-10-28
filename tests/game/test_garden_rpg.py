@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from game import garden
 from game import garden_rpg
+from game.garden import luck as garden_luck
 
 T0 = datetime(2026, 10, 27, 12, 0, 0)
 
@@ -108,7 +109,7 @@ def test_날이_바뀌면_퀘스트를_새로_시작한다(tmp_path, monkeypatch
 
 def test_물을_주면_가끔_벌레가_붙고_쫓기_전에는_물도_뽑기도_안_된다(tmp_path, monkeypatch):
     _빈_정원(tmp_path, monkeypatch)
-    monkeypatch.setattr(garden, "roll", lambda: 0.1)
+    monkeypatch.setattr(garden_luck, "roll", lambda: 0.1)
     garden.plant(1, 0, "daisy", T0)
     assert garden.water(1, 0, later(5))
     assert garden.load(1, later(25))["plots"][0]["pest"] == garden.PEST_HP["daisy"]
@@ -145,9 +146,9 @@ def test_희귀_꽃은_점수가_몇_배이고_도감에_남는다(tmp_path, mon
     _빈_정원(tmp_path, monkeypatch)
     _핀_데이지(0)
     _핀_데이지(1)
-    monkeypatch.setattr(garden, "roll", lambda: 0.01)
+    monkeypatch.setattr(garden_luck, "roll", lambda: 0.01)
     assert garden.harvest(1, 0, later(85)) == {"points": 5 * 3, "kind": "daisy", "rare": "rainbow"}
-    monkeypatch.setattr(garden, "roll", lambda: 0.1)
+    monkeypatch.setattr(garden_luck, "roll", lambda: 0.1)
     assert garden.harvest(1, 1, later(85))["rare"] == "shiny"
     assert garden.dex(1) == {("daisy", "rainbow"), ("daisy", "shiny")}
     book = garden_rpg.state(1, later(85))["dex"]

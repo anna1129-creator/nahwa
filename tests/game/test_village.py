@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from game import garden
 from game import garden_rpg
 from game import village
+from game.garden import luck as garden_luck
 from game.village import orders
 
 T0 = datetime(2026, 10, 28, 12, 0, 0)
@@ -276,7 +277,7 @@ def test_분수와_온실은_정원을_돕는다(tmp_path, monkeypatch):
 
 def test_분수가_있으면_벌레가_덜_붙는다(tmp_path, monkeypatch):
     _새_마을(tmp_path, monkeypatch)
-    monkeypatch.setattr(garden, "roll", lambda: 0.2)       # 기본 25% 면 붙고, 12% 면 안 붙는 운
+    monkeypatch.setattr(garden_luck, "roll", lambda: 0.2)       # 기본 25% 면 붙고, 12% 면 안 붙는 운
     garden.plant(1, 0, "daisy", T0)
     garden.plant(1, 1, "daisy", T0)
     garden.water(1, 0, later(5))
@@ -286,11 +287,11 @@ def test_분수가_있으면_벌레가_덜_붙는다(tmp_path, monkeypatch):
 
 
 def test_온실이_있으면_희귀_꽃이_더_자주_핀다(tmp_path, monkeypatch):
-    monkeypatch.setattr(garden, "roll", lambda: 0.1)       # 빛나는 꽃 끝(0.03+0.12=0.15) 안쪽
-    assert garden._rare() == ("shiny", 2)
-    monkeypatch.setattr(garden, "roll", lambda: 0.2)
-    assert garden._rare() == ("", 1)
-    assert garden._rare(village.GREENHOUSE_LUCK) == ("shiny", 2)   # 0.045 + 0.18 = 0.225
+    monkeypatch.setattr(garden_luck, "roll", lambda: 0.1)       # 빛나는 꽃 끝(0.03+0.12=0.15) 안쪽
+    assert garden_luck.rare() == ("shiny", 2)
+    monkeypatch.setattr(garden_luck, "roll", lambda: 0.2)
+    assert garden_luck.rare() == ("", 1)
+    assert garden_luck.rare(village.GREENHOUSE_LUCK) == ("shiny", 2)   # 0.045 + 0.18 = 0.225
 
 
 def test_부탁은_공방을_지으면_만든_것도_달라고_한다(tmp_path, monkeypatch):

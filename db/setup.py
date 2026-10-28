@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS usage(
 )
 """)
 
-# 나화몬 정원 (garden.py 도 처음 열 때 같은 표를 만든다)
+# 나화몬 정원 (game/garden/tables.py 도 처음 열 때 같은 표를 만든다)
 conn.execute("""
 CREATE TABLE IF NOT EXISTS garden_plots(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
