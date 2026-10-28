@@ -14,11 +14,12 @@ DROP_TONIC = 0.35                             # 벌레를 쫓으면 영양제가
 TITLES = ((1, "씨앗 정원사"), (2, "새싹 정원사"), (4, "꽃봉오리 정원사"), (6, "꽃밭 정원사"), (9, "꽃의 마법사"), (12, "전설의 정원사"))
 UNLOCK = {"sunflower": 3}                     # 정원사 레벨이 이만큼 되어야 심을 수 있는 꽃
 
-# 오늘의 퀘스트: (이름, 보여 줄 말, 채울 횟수, 보상). 셋을 다 받으면 보물상자가 열린다
+# 오늘의 퀘스트: (이름, 보여 줄 말, 채울 횟수, 보상). 넷을 다 받으면 보물상자가 열린다
 QUESTS = (
     ("water", "물 3번 주기", 3, {"seeds": 1, "exp": 10}),
     ("plant", "씨앗 2개 심기", 2, {"exp": 15}),
     ("pick", "꽃 1송이 뽑기", 1, {"tonics": 1}),
+    ("deliver", "이웃 부탁 1개 들어주기", 1, {"seeds": 1, "exp": 10}),
 )
 QUEST_IDS = tuple(q[0] for q in QUESTS)
 CHEST = {"seeds": 2, "exp": 20}
@@ -66,8 +67,12 @@ def _connect():
         q_water INTEGER NOT NULL DEFAULT 0,
         q_plant INTEGER NOT NULL DEFAULT 0,
         q_pick INTEGER NOT NULL DEFAULT 0,
+        q_deliver INTEGER NOT NULL DEFAULT 0,
         q_claimed TEXT NOT NULL DEFAULT ''
     )""")
+    # 마을 부탁 퀘스트가 생기기 전에 만들어진 표에도 칸을 붙인다
+    if "q_deliver" not in [c[1] for c in conn.execute("PRAGMA table_info(garden_rpg)")]:
+        conn.execute("ALTER TABLE garden_rpg ADD COLUMN q_deliver INTEGER NOT NULL DEFAULT 0")
     return conn
 
 
@@ -80,7 +85,7 @@ def _row(conn, user_id, now):
         start = (stats["picked"] if stats is not None else 0) * 10
         conn.execute("INSERT INTO garden_rpg (user_id, exp, tonics, quest_day) VALUES (?,?,?,?)", (user_id, start, START_TONICS, today))
     elif row["quest_day"] != today:
-        conn.execute("UPDATE garden_rpg SET quest_day=?, q_water=0, q_plant=0, q_pick=0, q_claimed='' WHERE user_id=?", (today, user_id))
+        conn.execute("UPDATE garden_rpg SET quest_day=?, q_water=0, q_plant=0, q_pick=0, q_deliver=0, q_claimed='' WHERE user_id=?", (today, user_id))
     conn.commit()
     return conn.execute("SELECT * FROM garden_rpg WHERE user_id=?", (user_id,)).fetchone()
 
@@ -105,7 +110,7 @@ def _add(conn, user_id, exp=0, seeds=0, tonics=0):
 
 
 def record(user_id, action, exp=None, now=None):
-    """심기 · 물 주기 · 뽑기 · 벌레 쫓기를 한 뒤에 부른다. 경험치를 주고 오늘의 퀘스트를 한 칸 채운다.
+    """심기 · 물 주기 · 뽑기 · 벌레 쫓기 · 마을 일을 한 뒤에 부른다. 경험치를 주고 오늘의 퀘스트를 한 칸 채운다.
     벌레를 쫓으면 가끔 영양제가 떨어진다. 일어난 일을 목록으로 돌려준다"""
     now = now or datetime.now()
     conn = _connect()
@@ -116,6 +121,16 @@ def record(user_id, action, exp=None, now=None):
     if action == "shoo" and roll() < DROP_TONIC:
         conn.execute("UPDATE garden_rpg SET tonics = tonics + 1 WHERE user_id=?", (user_id,))
         events.append({"type": "drop", "item": "tonic"})
+    conn.commit()
+    conn.close()
+    return events
+
+
+def give(user_id, exp=0, seeds=0, tonics=0, now=None):
+    """경험치 · 씨앗 · 영양제 묶음을 준다 (마을 부탁 선물 같은 것). 레벨이 오르면 레벨 보상까지. 일어난 일을 목록으로 돌려준다"""
+    conn = _connect()
+    _row(conn, user_id, now or datetime.now())
+    events = _add(conn, user_id, exp=exp, seeds=seeds, tonics=tonics)
     conn.commit()
     conn.close()
     return events

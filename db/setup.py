@@ -122,7 +122,8 @@ CREATE TABLE IF NOT EXISTS garden_stats(
     coupons_used INTEGER NOT NULL DEFAULT 0,
     coupon_day TEXT,
     coupon_today INTEGER NOT NULL DEFAULT 0,
-    tickets_made INTEGER NOT NULL DEFAULT 0
+    tickets_made INTEGER NOT NULL DEFAULT 0,
+    extra_slots INTEGER NOT NULL DEFAULT 0
 )
 """)
 conn.execute("""
@@ -134,7 +135,60 @@ CREATE TABLE IF NOT EXISTS garden_rpg(
     q_water INTEGER NOT NULL DEFAULT 0,
     q_plant INTEGER NOT NULL DEFAULT 0,
     q_pick INTEGER NOT NULL DEFAULT 0,
+    q_deliver INTEGER NOT NULL DEFAULT 0,
     q_claimed TEXT NOT NULL DEFAULT ''
+)
+""")
+
+# 나화 마을 (game/village/tables.py 도 처음 열 때 같은 표를 만든다)
+conn.execute("""
+CREATE TABLE IF NOT EXISTS village(
+    user_id INTEGER PRIMARY KEY,
+    honey INTEGER NOT NULL DEFAULT 0,
+    seed_day TEXT,
+    seed_bought INTEGER NOT NULL DEFAULT 0
+)
+""")
+conn.execute("""
+CREATE TABLE IF NOT EXISTS village_buildings(
+    user_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    level INTEGER NOT NULL DEFAULT 1,
+    opened INTEGER NOT NULL DEFAULT 0,
+    work_end TEXT,
+    made_at TEXT,
+    job TEXT,
+    job_end TEXT,
+    PRIMARY KEY(user_id, kind)
+)
+""")
+conn.execute("""
+CREATE TABLE IF NOT EXISTS village_items(
+    user_id INTEGER NOT NULL,
+    item TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(user_id, item)
+)
+""")
+conn.execute("""
+CREATE TABLE IF NOT EXISTS village_orders(
+    user_id INTEGER NOT NULL,
+    slot INTEGER NOT NULL,
+    who TEXT NOT NULL DEFAULT '',
+    wants TEXT NOT NULL DEFAULT '',
+    honey INTEGER NOT NULL DEFAULT 0,
+    exp INTEGER NOT NULL DEFAULT 0,
+    gift TEXT NOT NULL DEFAULT '',
+    ready_at TEXT NOT NULL,
+    PRIMARY KEY(user_id, slot)
+)
+""")
+conn.execute("""
+CREATE TABLE IF NOT EXISTS village_decor(
+    user_id INTEGER NOT NULL,
+    spot INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    PRIMARY KEY(user_id, spot)
 )
 """)
 

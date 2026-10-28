@@ -80,13 +80,16 @@ def test_퀘스트는_다_채워야_한_번만_받는다(tmp_path, monkeypatch):
     assert garden_rpg.claim(1, "water", T0) == []
 
 
-def test_세_퀘스트를_다_받아야_보물상자가_열린다(tmp_path, monkeypatch):
+def test_네_퀘스트를_다_받아야_보물상자가_열린다(tmp_path, monkeypatch):
     _빈_정원(tmp_path, monkeypatch)
-    for action, times in (("water", 3), ("plant", 2), ("pick", 1)):
+    for action, times in (("water", 3), ("plant", 2), ("pick", 1), ("deliver", 1)):
         for _ in range(times):
             garden_rpg.record(1, action, now=T0)
     assert garden_rpg.claim(1, "chest", T0) == []
     for quest in ("water", "plant", "pick"):
+        assert garden_rpg.claim(1, quest, T0)
+    assert garden_rpg.claim(1, "chest", T0) == []
+    for quest in ("deliver",):
         assert garden_rpg.claim(1, quest, T0)
     state = garden_rpg.state(1, T0)
     assert state["chest"] == {"ready": True, "claimed": False}

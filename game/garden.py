@@ -9,7 +9,8 @@ import random
 from db import storage
 
 FMT = "%Y-%m-%d %H:%M:%S"
-SLOTS = 6            # 밭 칸 수
+SLOTS = 6            # 처음 밭 칸 수
+MAX_SLOTS = 12       # 마을에서 밭을 넓히면 여기까지 늘어난다
 START_SEEDS = 6      # 처음 받는 씨앗
 DAILY_SEEDS = 2      # 하루에 한 번 정원에 오면 받는 씨앗 (게시판이 생기면 글·답글로 받게 바꿀 것)
 COUPON_EVERY = 100   # 점수 100점을 뽑기 쿠폰(포춘쿠키 하나 더)이나 테스트 티켓(심리테스트 한 번) 한 장으로 바꿀 수 있다. 쿠폰은 나중에 게시판에서도 쓸 것
@@ -113,7 +114,8 @@ def _connect():
         coupons_used INTEGER NOT NULL DEFAULT 0,
         coupon_day TEXT,
         coupon_today INTEGER NOT NULL DEFAULT 0,
-        tickets_made INTEGER NOT NULL DEFAULT 0
+        tickets_made INTEGER NOT NULL DEFAULT 0,
+        extra_slots INTEGER NOT NULL DEFAULT 0
     )""")
     # 딴 꽃 하나하나의 기록 (꽃다발 통에서 무슨 꽃을 땄는지 보여 줄 때 씀). 이 표가 생기기 전에 딴 꽃은 picked 수에만 있다
     conn.execute("""
@@ -127,7 +129,7 @@ def _connect():
     # 쿠폰이 생기기 전에 만들어진 표에는 쿠폰 칸이 없다. 없는 칸만 붙인다
     columns = [c[1] for c in conn.execute("PRAGMA table_info(garden_stats)")]
     for name, kind in (("coupons_used", "INTEGER NOT NULL DEFAULT 0"), ("coupon_day", "TEXT"), ("coupon_today", "INTEGER NOT NULL DEFAULT 0"),
-                       ("tickets_made", "INTEGER NOT NULL DEFAULT 0")):
+                       ("tickets_made", "INTEGER NOT NULL DEFAULT 0"), ("extra_slots", "INTEGER NOT NULL DEFAULT 0")):
         if name not in columns:
             conn.execute(f"ALTER TABLE garden_stats ADD COLUMN {name} {kind}")
     if "coupons_made" not in columns:
@@ -145,6 +147,11 @@ def _connect():
 def _made(row):
     """쿠폰과 티켓으로 바꾼 장수를 합친 것"""
     return row["coupons_made"] + row["tickets_made"]
+
+
+def slot_count(stats):
+    """이 사람의 밭 칸 수 (처음 여섯 칸 + 마을에서 넓힌 칸)"""
+    return min(MAX_SLOTS, SLOTS + (stats["extra_slots"] if stats is not None else 0))
 
 
 def _to_time(text):
@@ -176,7 +183,7 @@ def load(user_id, now=None):
         gift = DAILY_SEEDS
     conn.commit()
     stats = dict(conn.execute("SELECT * FROM garden_stats WHERE user_id=?", (user_id,)).fetchone())
-    plots = [None] * SLOTS
+    plots = [None] * slot_count(stats)
     for r in conn.execute("SELECT * FROM garden_plots WHERE user_id=?", (user_id,)):
         if 0 <= r["slot"] < len(plots):
             step, left = _stage_of(r, now)
@@ -242,6 +249,26 @@ def _exchange(user_id, column):
     return ok
 
 
+def add_seeds(user_id, count, now=None):
+    """씨앗을 더한다 (마을 씨앗 가게 · 부탁 선물). 정원에 처음 온 사람이면 정원부터 만든다"""
+    load(user_id, now)
+    conn = _connect()
+    conn.execute("UPDATE garden_stats SET seeds = seeds + ? WHERE user_id=?", (count, user_id))
+    conn.commit()
+    conn.close()
+
+
+def add_slot(user_id, now=None):
+    """밭을 한 칸 넓힌다. 이미 MAX_SLOTS 칸이면 False"""
+    load(user_id, now)
+    conn = _connect()
+    cur = conn.execute("UPDATE garden_stats SET extra_slots = extra_slots + 1 WHERE user_id=? AND extra_slots < ?",
+                       (user_id, MAX_SLOTS - SLOTS))
+    conn.commit()
+    conn.close()
+    return cur.rowcount == 1
+
+
 def make_coupon(user_id):
     """점수 100점을 뽑기 쿠폰 한 장으로 바꾼다."""
     return _exchange(user_id, "coupons_made")
@@ -294,12 +321,12 @@ def extra_today(user_id, now=None):
 def plant(user_id, slot, kind, now=None):
     """빈 칸에 씨앗을 심는다. 씨앗이 없거나 칸이 차 있으면 아무 일도 하지 않는다."""
     now = now or datetime.now()
-    if kind not in KINDS or not 0 <= slot < SLOTS:
+    if kind not in KINDS:
         return False
     load(user_id, now)
     conn = _connect()
-    seeds = conn.execute("SELECT seeds FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()["seeds"]
-    ok = seeds > 0 and _plot(conn, user_id, slot) is None
+    stats = conn.execute("SELECT seeds, extra_slots FROM garden_stats WHERE user_id=?", (user_id,)).fetchone()
+    ok = 0 <= slot < slot_count(stats) and stats["seeds"] > 0 and _plot(conn, user_id, slot) is None
     if ok:
         conn.execute("INSERT INTO garden_plots (user_id, slot, kind, planted_at) VALUES (?,?,?,?)",
                      (user_id, slot, kind, now.strftime(FMT)))
@@ -309,17 +336,18 @@ def plant(user_id, slot, kind, now=None):
     return ok
 
 
-def water(user_id, slot, now=None):
+def water(user_id, slot, now=None, pest_chance=None):
     """물 줄 때가 된 칸에만 물을 준다. 첫 물은 씨앗에, 두 번째 물은 새싹에 준다.
-    벌레가 붙어 있으면 주지 않는다. 물을 주고 나면 가끔 벌레가 붙는다."""
+    벌레가 붙어 있으면 주지 않는다. 물을 주고 나면 가끔 벌레가 붙는다 (마을에 분수가 있으면 덜 붙는다: pest_chance)."""
     now = now or datetime.now()
+    chance = PEST_CHANCE if pest_chance is None else pest_chance
     conn = _connect()
     r = _plot(conn, user_id, slot)
     step = _stage_of(r, now)[0] if r is not None else ""
     ok = step in ("water", "water2") and not r["pest"]
     if ok:
         column = "watered_at" if step == "water" else "watered2_at"
-        pest = PEST_HP[r["kind"]] if roll() < PEST_CHANCE else 0
+        pest = PEST_HP[r["kind"]] if roll() < chance else 0
         conn.execute(f"UPDATE garden_plots SET {column}=?, pest=? WHERE id=?", (now.strftime(FMT), pest, r["id"]))
     conn.commit()
     conn.close()
@@ -355,18 +383,18 @@ def tonic(user_id, slot, now=None):
     return ok
 
 
-def _rare():
-    """뽑을 때 운을 굴려 (희귀 이름, 점수 배수)를 돌려준다. 보통 꽃이면 ("", 1)"""
+def _rare(luck=1.0):
+    """뽑을 때 운을 굴려 (희귀 이름, 점수 배수)를 돌려준다. 보통 꽃이면 ("", 1). luck 은 희귀 꽃이 나올 확률에 곱하는 수 (마을의 유리 온실)"""
     dice = roll()
     edge = 0
     for name, chance, times in RARES:
-        edge += chance
+        edge += chance * luck
         if dice < edge:
             return name, times
     return "", 1
 
 
-def harvest(user_id, slot, now=None):
+def harvest(user_id, slot, now=None, luck=1.0):
     """다 핀 꽃을 뽑아 꽃다발 통에 넣는다. 가끔 희귀 꽃이 나와 점수가 몇 배가 된다.
     {"points": 받은 점수, "kind": 꽃 종류, "rare": 희귀 이름}을 돌려준다. 아직 안 폈거나 벌레가 있으면 점수 0."""
     now = now or datetime.now()
@@ -374,7 +402,7 @@ def harvest(user_id, slot, now=None):
     r = _plot(conn, user_id, slot)
     got = {"points": 0, "kind": None, "rare": ""}
     if r is not None and not r["pest"] and _stage_of(r, now)[0] == "bloom":
-        rare, times = _rare()
+        rare, times = _rare(luck)
         points = KINDS[r["kind"]][2] * times
         conn.execute("DELETE FROM garden_plots WHERE id=?", (r["id"],))
         conn.execute("UPDATE garden_stats SET score = score + ?, picked = picked + 1 WHERE user_id=?", (points, user_id))
