@@ -5,7 +5,7 @@
 """
 from datetime import datetime, timedelta
 import math
-import storage
+from db import storage
 
 FMT = "%Y-%m-%d %H:%M:%S"
 SLOTS = 6            # 밭 칸 수

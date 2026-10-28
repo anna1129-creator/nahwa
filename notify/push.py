@@ -1,9 +1,9 @@
 import os
 import json
 from dotenv import load_dotenv
-import storage
-import message
-from cosmetic import from_dict
+from db import storage
+from notify import message
+from cosmetics.cosmetic import from_dict
 from pywebpush import webpush, WebPushException
 
 load_dotenv()

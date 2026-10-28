@@ -1,6 +1,6 @@
 from datetime import date
-import date_utils
-import demo
+from cosmetics import date_utils
+from cosmetics import demo
 
 TODAY = date(2026, 10, 4)
 

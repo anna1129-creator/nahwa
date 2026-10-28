@@ -1,5 +1,5 @@
-import date_utils
-from category import guess_pao
+from cosmetics import date_utils
+from cosmetics.category import guess_pao
 
 def by_days_left(item):
     """

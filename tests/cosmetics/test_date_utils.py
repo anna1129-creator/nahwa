@@ -1,5 +1,5 @@
 from datetime import date
-import date_utils
+from cosmetics import date_utils
 
 def test_to_date():
     결과 = date_utils.to_date("2026-09-25")

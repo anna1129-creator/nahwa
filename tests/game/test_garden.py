@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-import garden
+from game import garden
 
 T0 = datetime(2026, 10, 4, 12, 0, 0)
 
@@ -90,7 +90,7 @@ def test_쓸_수_있는_쿠폰은_바꾼_것에서_쓴_것을_뺀_수():
 
 def _빈_정원(tmp_path, monkeypatch):
     """진짜 화장대를 건드리지 않게, 테스트마다 빈 DB 파일을 따로 쓴다"""
-    import storage
+    from db import storage
     monkeypatch.setattr(storage, "DB_PATH", str(tmp_path / "garden.db"))
     return storage
 

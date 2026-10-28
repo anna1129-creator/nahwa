@@ -1,6 +1,6 @@
 import pytest
 from google.genai import errors
-import vision
+from ai import vision
 
 def test_빈칸채우기():
     old = {"brand": "밀크터치", "name": "콜라겐 크림", "pao_month": None}

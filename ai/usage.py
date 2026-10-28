@@ -1,7 +1,7 @@
 from datetime import datetime, date
 import os
 import sqlite3
-from storage import connect
+from db.storage import connect
 from dotenv import load_dotenv
 
 load_dotenv()

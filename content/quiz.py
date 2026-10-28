@@ -5,8 +5,8 @@
 고른 답은 저장하지 않고, 마지막으로 나온 결과 유형만 저장한다.
 """
 from datetime import datetime
-import garden
-import storage
+from game import garden
+from db import storage
 
 # ── 뷰티: 내 화장대 속 숨은 캐릭 찾기 ── (질문, A, B)
 BEAUTY_QUESTIONS = [

@@ -1,29 +1,29 @@
 from flask import Flask, request, redirect, send_from_directory, abort, render_template
-import storage
-from cosmetic import from_dict
-import report
-import date_utils
-import usage
-import vision
+from db import storage
+from cosmetics.cosmetic import from_dict
+from cosmetics import report
+from cosmetics import date_utils
+from ai import usage
+from ai import vision
 import os
 from flask import session
 from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 from flask import url_for
 from markupsafe import escape
-import category
-import fortune
+from cosmetics import category
+from content import fortune
 from datetime import date, timedelta
-import push
-import message
+from notify import push
+from notify import message
 import hmac
 import time
-import privacy
-import demo
-import garden
-import story
-import quiz
-import stats
+from content import privacy
+from cosmetics import demo
+from game import garden
+from content import story
+from content import quiz
+from db import stats
 
 load_dotenv()
 os.environ["TZ"] = "Asia/Seoul"

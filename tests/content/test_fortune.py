@@ -1,5 +1,5 @@
 from datetime import date
-import fortune
+from content import fortune
 
 DAY = date(2026, 10, 4)
 

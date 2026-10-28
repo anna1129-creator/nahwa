@@ -1,4 +1,4 @@
-import message
+from notify import message
 
 def test_7일():
     items = [{"brand": "라운드랩", "name":"독도 토너","left": 7}]

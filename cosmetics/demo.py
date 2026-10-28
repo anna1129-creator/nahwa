@@ -1,4 +1,4 @@
-import date_utils
+from cosmetics import date_utils
 
 # 예시 화장품: (브랜드, 제품명, 종류, 사용기간(개월), 개봉한 지 며칠)
 SAMPLE = [

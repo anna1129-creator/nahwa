@@ -5,10 +5,10 @@
 import sqlite3
 import os
 from datetime import datetime, timedelta
-import date_utils
+from cosmetics import date_utils
 import secrets
 
-base_dir = os.path.dirname(os.path.abspath(__file__))
+base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(base_dir, "data", "nahwa.db")
 # JSON 에는 날짜 자료형이 없어서 글자로 저장
 # left는 매일 달라지기 때문에 저장하지 않음 

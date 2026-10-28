@@ -1,4 +1,4 @@
-import category
+from cosmetics import category
 
 def test_마스카라():
     assert category.guess_pao("마스카라·아이라이너") == 3

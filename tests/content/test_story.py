@@ -1,8 +1,8 @@
 import os
 import re
-import story
+from content import story
 
-IMG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "img")
+IMG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "static", "img")
 
 
 def all_cuts():

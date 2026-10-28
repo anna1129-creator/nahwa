@@ -1,5 +1,5 @@
 from datetime import date,timedelta
-import date_utils
+from cosmetics import date_utils
 
 class Cosmetic:
 

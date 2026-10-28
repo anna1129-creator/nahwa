@@ -1,5 +1,5 @@
 import sqlite3
-import stats
+from db import stats
 
 def make_db():
     conn = sqlite3.connect(":memory:")

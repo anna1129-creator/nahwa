@@ -1,8 +1,8 @@
 import sqlite3
 import os
-import storage
-import usage
-import report
+from db import storage
+from ai import usage
+from cosmetics import report
 
 DB_PATH = os.path.join(storage.base_dir, "data", "nahwa.db")
 
