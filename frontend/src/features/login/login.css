@@ -7,3 +7,4 @@
 .lg-go { display: inline-flex; align-items: center; justify-content: center; min-width: 240px; padding: 15px 28px; font-size: 22px; color: var(--brown-dark); }
 .lg .small { margin: 8px 0 0; }
 .lg .small:first-of-type { margin-top: 18px; }
+.lg-fail { margin: -12px 0 14px; font-size: 19px; color: var(--brown); }

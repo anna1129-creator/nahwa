@@ -1,4 +1,8 @@
 """구글 로그인 · 둘러보기(손님 계정) · 로그아웃"""
+import logging
+
+import httpx
+from authlib.integrations.base_client.errors import OAuthError
 from authlib.integrations.starlette_client import OAuth
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
@@ -7,6 +11,7 @@ from db import storage
 from server import settings
 
 router = APIRouter(include_in_schema=False)
+log = logging.getLogger("nahwa")
 
 oauth = OAuth()
 oauth.register(
@@ -35,7 +40,13 @@ async def login_google(request: Request):
 
 @router.get("/callback")
 async def callback(request: Request):
-    token = await oauth.google.authorize_access_token(request)
+    """구글에서 돌아오는 곳. 구글에서 취소했거나 서버가 구글에 못 닿으면 하얀 오류 화면 대신 로그인 화면에 안내를 띄운다
+    (무엇이 문제였는지는 서버 오류 기록에 남긴다)"""
+    try:
+        token = await oauth.google.authorize_access_token(request)
+    except (OAuthError, httpx.HTTPError):
+        log.exception("login")
+        return go("/login?fail=1")
     sub = token["userinfo"]["sub"]
     first_time = storage.find_user(sub) is None
     request.session["user_id"] = storage.get_or_create_user(sub)

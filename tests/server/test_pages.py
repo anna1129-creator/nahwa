@@ -1,4 +1,6 @@
 """로그인 검사 · 화면 주소 · 로그인 없이 여는 주소 · 관리자"""
+import httpx
+from authlib.integrations.base_client.errors import OAuthError
 from fastapi.responses import RedirectResponse
 
 from db import storage
@@ -18,6 +20,17 @@ def test_구글에서_돌아올_주소는_바깥_주소로(app, monkeypatch):
     assert client.get("/login/google").headers["location"] == "http://testserver/callback"
     monkeypatch.setenv("PUBLIC_URL", "https://nahwa.pythonanywhere.com/")
     assert client.get("/login/google").headers["location"] == "https://nahwa.pythonanywhere.com/callback"
+
+
+def test_구글_로그인이_실패하면_로그인_화면에_안내(app, monkeypatch):
+    """구글에서 취소했을 때(OAuthError)와 서버가 구글에 못 닿았을 때(httpx.ConnectError)"""
+    for problem in (OAuthError(error="access_denied"), httpx.ConnectError("All connection attempts failed")):
+        async def 실패(request, **kwargs):
+            raise problem
+
+        monkeypatch.setattr(login_routes.oauth.google, "authorize_access_token", 실패)
+        response = guest(app).get("/callback?state=x&code=y")
+        assert (response.status_code, response.headers["location"]) == (302, "/login?fail=1"), type(problem).__name__
 
 
 def test_로그인_화면은_로그인하면_홈으로(app):
