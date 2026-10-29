@@ -1,7 +1,21 @@
 """로그인 검사 · 화면 주소 · 로그인 없이 여는 주소 · 관리자"""
+from fastapi.responses import RedirectResponse
+
 from db import storage
 from server import settings
+from server.routes import login as login_routes
 from tests.server.helpers import guest, login
+
+
+def test_구글에서_돌아올_주소는_https(app, monkeypatch):
+    """PythonAnywhere 는 https 로 받은 요청을 http 로 넘기고 X-Forwarded-Proto 에 https 라고 적는다"""
+    async def 구글로(request, redirect_uri, **kwargs):
+        return RedirectResponse(redirect_uri)
+
+    monkeypatch.setattr(login_routes.oauth.google, "authorize_redirect", 구글로)
+    client = guest(app)
+    assert client.get("/login/google").headers["location"] == "http://testserver/callback"
+    assert client.get("/login/google", headers={"X-Forwarded-Proto": "https"}).headers["location"] == "https://testserver/callback"
 
 
 def test_로그인_화면은_로그인하면_홈으로(app):
