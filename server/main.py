@@ -2,6 +2,7 @@
 나화 서버 (FastAPI). 요청은 바깥부터 이 순서로 지난다:
 https 였는지 읽기 → 로그인 쿠키 읽기(session.py) → 로그인 검사(guard.py) → 주소(routes/ · pages.py) → /static 파일
 내 컴퓨터에서: python -m uvicorn server.main:app --reload --port 5000
+PythonAnywhere 에서는 ASGI 사이트(시험판)로 uvicorn 이 이 app 을 바로 돌린다 (README 의 배포)
 """
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
