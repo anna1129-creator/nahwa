@@ -16,3 +16,4 @@
 .lk { margin-top: 16px; font-size: 18px; text-align: center; color: var(--brown); }
 .lk label, .lk a { color: var(--brown); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .photo-hint { margin-top: 8px; }
+.retry { cursor: pointer; }
