@@ -31,5 +31,11 @@ def cron_key():
     return os.getenv("CRON_KEY", "")
 
 
+def public_url():
+    """바깥에서 보이는 주소 (예: https://nahwa.pythonanywhere.com). 비어 있으면 들어온 요청의 주소를 그대로 쓴다.
+    PythonAnywhere 의 ASGI 사이트는 https 로 받았다는 것을 앱에 알려 주지 않아서, 구글 로그인에서 돌아올 주소를 이걸로 만든다"""
+    return os.getenv("PUBLIC_URL", "").rstrip("/")
+
+
 def vapid_public_key():
     return os.getenv("VAPID_PUBLIC_KEY", "")

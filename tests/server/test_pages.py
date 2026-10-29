@@ -7,15 +7,17 @@ from server.routes import login as login_routes
 from tests.server.helpers import guest, login
 
 
-def test_구글에서_돌아올_주소는_https(app, monkeypatch):
-    """PythonAnywhere 는 https 로 받은 요청을 http 로 넘기고 X-Forwarded-Proto 에 https 라고 적는다"""
+def test_구글에서_돌아올_주소는_바깥_주소로(app, monkeypatch):
+    """PythonAnywhere 의 ASGI 사이트는 https 로 받아도 앱에는 http 로 보인다 → .env 의 PUBLIC_URL 로 만든다"""
     async def 구글로(request, redirect_uri, **kwargs):
         return RedirectResponse(redirect_uri)
 
     monkeypatch.setattr(login_routes.oauth.google, "authorize_redirect", 구글로)
     client = guest(app)
+    monkeypatch.delenv("PUBLIC_URL", raising=False)
     assert client.get("/login/google").headers["location"] == "http://testserver/callback"
-    assert client.get("/login/google", headers={"X-Forwarded-Proto": "https"}).headers["location"] == "https://testserver/callback"
+    monkeypatch.setenv("PUBLIC_URL", "https://nahwa.pythonanywhere.com/")
+    assert client.get("/login/google").headers["location"] == "https://nahwa.pythonanywhere.com/callback"
 
 
 def test_로그인_화면은_로그인하면_홈으로(app):

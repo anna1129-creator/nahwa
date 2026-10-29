@@ -22,9 +22,15 @@ def go(path):
     return RedirectResponse(path, status_code=302)
 
 
+def callback_url(request):
+    """구글 로그인 뒤 돌아올 주소. 바깥 주소(PUBLIC_URL)가 정해져 있으면 그 주소로 만든다"""
+    base = settings.public_url()
+    return base + "/callback" if base else str(request.url_for("callback"))
+
+
 @router.get("/login/google")
 async def login_google(request: Request):
-    return await oauth.google.authorize_redirect(request, str(request.url_for("callback")), prompt="select_account")
+    return await oauth.google.authorize_redirect(request, callback_url(request), prompt="select_account")
 
 
 @router.get("/callback")
