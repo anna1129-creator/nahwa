@@ -11,6 +11,34 @@ def days_ago(n):
     return str(date.today() - timedelta(days=n))
 
 
+def app_open_count():
+    conn = storage.connect()
+    count = conn.execute("SELECT COUNT(*) FROM app_opens").fetchone()[0]
+    conn.close()
+    return count
+
+
+def test_앱으로_열면_하루에_한_번만_적는다(app):
+    client = login(app)
+    assert client.post("/api/app-open").json() == {"ok": True}
+    client.post("/api/app-open")
+    assert app_open_count() == 1
+
+
+def test_체험_계정은_앱으로_열어도_세지_않는다(app):
+    client = guest(app)
+    client.get("/demo")
+    assert client.post("/api/app-open").json() == {"ok": True}
+    assert app_open_count() == 0
+
+
+def test_계정을_지우면_앱_기록도_지운다(app):
+    client = login(app)
+    client.post("/api/app-open")
+    client.post("/api/account/delete")
+    assert app_open_count() == 0
+
+
 def test_로그인_안_하면_자료_주소는_401(app):
     response = guest(app).get("/api/home")
     assert response.status_code == 401

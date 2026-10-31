@@ -51,6 +51,10 @@ def record_visit(conn, user_id, day):
     conn.execute("INSERT OR IGNORE INTO visits (user_id, day) VALUES (?, ?)", (user_id, day))
     conn.commit()
 
+def record_app_open(conn, user_id, day):
+    conn.execute("INSERT OR IGNORE INTO app_opens (user_id, day) VALUES (?, ?)", (user_id, day))
+    conn.commit()
+
 def count_visitors(conn, start):
     row = conn.execute(
         "SELECT COUNT(DISTINCT user_id) FROM visits WHERE day LIKE ?", (start + "%",)).fetchone()

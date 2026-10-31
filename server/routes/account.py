@@ -1,4 +1,4 @@
-"""나 (로그인한 사람의 기본 정보) · 둘러보기 견본 넣기 · 계정 삭제"""
+"""나 (로그인한 사람의 기본 정보) · 앱으로 열었다는 기록 · 둘러보기 견본 넣기 · 계정 삭제"""
 from datetime import date
 
 from fastapi import APIRouter
@@ -20,6 +20,18 @@ def me(uid: Uid, session: Session):
         "admin": stats.is_admin(storage.get_sub(uid), settings.admin_sub()),
         "vapid_key": settings.vapid_public_key(),
     }
+
+
+@router.post("/app-open")
+def app_open(uid: Uid, session: Session):
+    """Play 에서 받은 앱 안에서 열렸다고 화면이 알려 주면 하루 한 번 적는다. 체험 계정은 세지 않는다"""
+    today = str(date.today())
+    if not session.get("guest") and session.get("app_day") != today:
+        conn = storage.connect()
+        stats.record_app_open(conn, uid, today)
+        conn.close()
+        session["app_day"] = today
+    return {"ok": True}
 
 
 @router.post("/demo/sample")

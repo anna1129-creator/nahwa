@@ -9,6 +9,7 @@ def make_db():
     conn.execute("CREATE TABLE usage (id INTEGER PRIMARY KEY AUTOINCREMENT, model TEXT NOT NULL, input_tokens INTEGER NOT NULL, output_tokens INTEGER NOT NULL, result TEXT NOT NULL, created_at TEXT NOT NULL)")
     conn.execute("CREATE TABLE push_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL)")
     conn.execute("CREATE TABLE visits (user_id INTEGER NOT NULL, day TEXT NOT NULL, UNIQUE(user_id, day))")
+    conn.execute("CREATE TABLE app_opens (user_id INTEGER NOT NULL, day TEXT NOT NULL, UNIQUE(user_id, day))")
     return conn
 
 def add_cosmetic(conn, category):

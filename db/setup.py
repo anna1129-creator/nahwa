@@ -214,6 +214,11 @@ conn.execute("""
 CREATE TABLE IF NOT EXISTS visits (user_id INTEGER NOT NULL, day TEXT NOT NULL, UNIQUE(user_id, day))
 """)
 
+# Play 에서 받은 앱으로 연 날 (visits 는 브라우저로 들어온 날도 세므로 따로 둔다)
+conn.execute("""
+CREATE TABLE IF NOT EXISTS app_opens (user_id INTEGER NOT NULL, day TEXT NOT NULL, UNIQUE(user_id, day))
+""")
+
 print("테이블을 만들었습니다.")
 print("push_subscriptions 칸:", [c[1] for c in conn.execute("PRAGMA table_info(push_subscriptions)")])
 conn.commit()
