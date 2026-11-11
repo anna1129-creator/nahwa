@@ -1,4 +1,5 @@
 import asyncio
+import threading
 
 import pytest
 from google.genai import errors
@@ -61,7 +62,7 @@ def 가짜_AI(답들, 부른_모델):
 def test_하루_한도가_차면_다음_모델로(monkeypatch):
     기록 = []
     부른_모델 = []
-    monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
+    monkeypatch.setattr(vision.usage, "add_usages", lambda rows: 기록.extend(rows))
     답들 = [errors.ClientError(429, {}), '{"brand": "랑콤", "name": "UV", "pao_month": 12}']
     monkeypatch.setattr(vision.genai, "Client", 가짜_AI(답들, 부른_모델))
     assert asyncio.run(vision.ask_ai(b"x"))["pao_month"] == 12
@@ -71,7 +72,7 @@ def test_하루_한도가_차면_다음_모델로(monkeypatch):
 def test_붐비면_다음_모델로_한_번_더(monkeypatch):
     기록 = []
     부른_모델 = []
-    monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
+    monkeypatch.setattr(vision.usage, "add_usages", lambda rows: 기록.extend(rows))
     답들 = [errors.ServerError(503, {}), '{"brand": "랑콤", "name": "UV", "pao_month": 12}']
     monkeypatch.setattr(vision.genai, "Client", 가짜_AI(답들, 부른_모델))
     assert asyncio.run(vision.ask_ai(b"x"))["pao_month"] == 12
@@ -81,7 +82,7 @@ def test_붐비면_다음_모델로_한_번_더(monkeypatch):
 def test_두_번_붐비면_더_안_부르고_Busy(monkeypatch):
     기록 = []
     부른_모델 = []
-    monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
+    monkeypatch.setattr(vision.usage, "add_usages", lambda rows: 기록.extend(rows))
     답들 = [errors.ServerError(503, {}), errors.ServerError(503, {})]
     monkeypatch.setattr(vision.genai, "Client", 가짜_AI(답들, 부른_모델))
     with pytest.raises(vision.Busy):
@@ -92,7 +93,7 @@ def test_두_번_붐비면_더_안_부르고_Busy(monkeypatch):
 def test_모든_모델의_하루_한도가_차면_Busy(monkeypatch):
     기록 = []
     부른_모델 = []
-    monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
+    monkeypatch.setattr(vision.usage, "add_usages", lambda rows: 기록.extend(rows))
     답들 = [errors.ClientError(429, {}) for _ in vision.MODELS]
     monkeypatch.setattr(vision.genai, "Client", 가짜_AI(답들, 부른_모델))
     with pytest.raises(vision.Busy):
@@ -103,7 +104,7 @@ def test_모든_모델의_하루_한도가_차면_Busy(monkeypatch):
 def test_다른_오류는_다음_모델로_안_감(monkeypatch):
     기록 = []
     부른_모델 = []
-    monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
+    monkeypatch.setattr(vision.usage, "add_usages", lambda rows: 기록.extend(rows))
     monkeypatch.setattr(vision.genai, "Client", 가짜_AI([errors.ClientError(400, {})], 부른_모델))
     with pytest.raises(errors.ClientError):
         asyncio.run(vision.ask_ai(b"x"))
@@ -119,3 +120,14 @@ def test_사진은_줄여서_한_번만_보냄(monkeypatch):
     monkeypatch.setattr(vision, "ask_ai", 가짜_읽기)
     asyncio.run(vision.read_photo(b"original"))
     assert 보낸_사진 == [b"small"]
+
+def test_사용량_기록은_한_일꾼이_모아서_씀(monkeypatch):
+    쓴_스레드 = []
+    monkeypatch.setattr(vision.usage, "add_usages", lambda rows: 쓴_스레드.extend(threading.current_thread().name for _ in rows))
+
+    async def 한꺼번에():
+        await asyncio.gather(*(vision.record("m", 1, 1, "chat") for _ in range(5)))
+
+    asyncio.run(한꺼번에())
+    assert len(쓴_스레드) == 5
+    assert len(set(쓴_스레드)) == 1 and 쓴_스레드[0].startswith("usage-writer")

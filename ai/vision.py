@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from google.genai import errors
-from ai import usage
+from ai import usage, usage_writer
 from PIL import Image
 import io
 import re
@@ -30,7 +30,7 @@ JSON 으로 보내줘. 형식은 다음과 같아.
 {"brand": "...", "name": "...", "pao_month": 12}
 """
 async def record(model, input_tokens, output_tokens, result):
-    await asyncio.to_thread(usage.add_usage, model, input_tokens, output_tokens, result)
+    await usage_writer.write(model, input_tokens, output_tokens, result)
 
 async def ask_ai(image_bytes):
     img = types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg")

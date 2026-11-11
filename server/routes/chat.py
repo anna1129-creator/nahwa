@@ -1,6 +1,7 @@
 """나화몬에게 말하기: 말하기 · 카드 확인 · 답변 신고"""
 import asyncio
 import logging
+from contextlib import closing
 from datetime import date
 from typing import Literal
 
@@ -41,6 +42,11 @@ class ReportBody(BaseModel):
     reason: str = Field(default="", max_length=300)
 
 
+def _db():
+    """도구가 다른 스레드에서 `with _db() as conn` 으로 연다 (끝나면 닫힌다)"""
+    return closing(storage.connect())
+
+
 def _count(session):
     """하루 · 둘러보기 횟수를 넘었으면 돌려줄 오류, 아니면 None (센다)"""
     if session.get("guest"):
@@ -70,18 +76,15 @@ async def chat(body: ChatBody, uid: Uid, session: Session):
         return limited
     today = date.today()
     history = [said.model_dump() for said in body.history]
-    conn = storage.connect()
     try:
         async with gemini.asker(today) as ask:
-            turn = await loop.run(ask, conn, uid, today, history, message,
+            turn = await loop.run(ask, _db, uid, today, history, message,
                                   lambda tool, run: actions.make_token(settings.SECRET_KEY, uid, tool, run))
     except gemini.Busy:
         return error("지금 나화몬이 붐벼요. 잠시 뒤 다시 말해 주세요.", 503)
     except Exception:
         log.exception("chat")
         return error("답을 만들지 못했어요. 잠시 뒤 다시 말해 주세요.", 500)
-    finally:
-        conn.close()
     return {"reply": turn.reply, "cards": turn.cards}
 
 

@@ -1,5 +1,7 @@
 import asyncio
 import sqlite3
+import threading
+from contextlib import nullcontext
 from datetime import date
 
 from google.genai import types
@@ -11,7 +13,7 @@ from ai.agent import actions, loop
 
 
 def make_db():
-    conn = sqlite3.connect(":memory:")
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("""CREATE TABLE cosmetics(id INTEGER PRIMARY KEY AUTOINCREMENT, brand TEXT NOT NULL, name TEXT NOT NULL,
         open_date TEXT NOT NULL, pao_month INTEGER NOT NULL, exp TEXT, user_id INTEGER, pao_expiry TEXT, category TEXT,
@@ -37,8 +39,8 @@ def 가짜_모델(답들, 받은_대화):
     return ask
 
 
-def 돌리기(*args):
-    return asyncio.run(loop.run(*args))
+def 돌리기(ask, conn, *rest):
+    return asyncio.run(loop.run(ask, lambda: nullcontext(conn), *rest))
 
 
 def 표_만들기(만든_표):
@@ -186,3 +188,24 @@ def test_카드_표는_시간이_지나면_못_씀(monkeypatch):
     token = actions.make_token("secret", 1, "insert_cos", {"brand": "a"})
     monkeypatch.setattr(actions, "CARD_SECONDS", -1)
     assert actions.read_token("secret", token) is None
+
+
+def test_도구는_이벤트_루프_밖에서_DB를_읽음(monkeypatch):
+    conn = make_db()
+    도구_스레드 = []
+    루프_스레드 = []
+    원래_목록 = tools.my_cosmetic_list
+
+    def 재는_목록(*args):
+        도구_스레드.append(threading.current_thread().name)
+        return 원래_목록(*args)
+
+    monkeypatch.setattr(tools, "my_cosmetic_list", 재는_목록)
+    답들 = [부름("my_cosmetic_list"), 글("없어요.")]
+
+    async def ask(contents):
+        루프_스레드.append(threading.current_thread().name)
+        return 답들.pop(0)
+
+    돌리기(ask, conn, 1, 오늘, [], "목록", 표_만들기([]))
+    assert 도구_스레드 and 도구_스레드[0] != 루프_스레드[0]

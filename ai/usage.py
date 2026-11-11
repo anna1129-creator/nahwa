@@ -53,6 +53,17 @@ def add_usage(model, input_tokens, output_tokens, result):
     conn.commit()
     conn.close()
 
+def add_usages(rows):
+    """(모델, 입력 토큰, 출력 토큰, 결과) 여러 줄을 commit 한 번으로 (ai/usage_writer.py 의 일꾼이 부른다)"""
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    conn = connect()
+    conn.executemany(
+        "INSERT INTO usage (model, input_tokens, output_tokens, result, created_at) "
+        "VALUES (?,?,?,?,?)",
+        [(model, input_tokens, output_tokens, result, now) for model, input_tokens, output_tokens, result in rows])
+    conn.commit()
+    conn.close()
+
 def load_usage():
     conn = connect()
     rows = conn.execute("SELECT * FROM usage").fetchall()
