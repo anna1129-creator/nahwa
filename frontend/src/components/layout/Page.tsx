@@ -18,7 +18,7 @@ interface PageProps {
   children: ReactNode;
 }
 
-export function Page({ title = "", tab = "home", sun = false, bare = false, bodyClass = "", children }: PageProps) {
+export function Page({ title = "", tab = "mon", sun = false, bare = false, bodyClass = "", children }: PageProps) {
   const { me } = useMe();
   const [menuOpen, setMenuOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);

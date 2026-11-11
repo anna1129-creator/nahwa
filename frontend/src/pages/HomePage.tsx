@@ -10,7 +10,7 @@ import { useApi } from "../hooks/useApi";
 export default function HomePage() {
   const { data } = useApi(getHome);
   return (
-    <Page tab="plus" sun bodyClass="home">
+    <Page sun bodyClass="home">
       {data && (
         <>
           <div className="hm-date">{data.today.month}월 {data.today.day}일 {data.today.weekday}요일</div>

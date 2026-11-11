@@ -2,8 +2,9 @@ import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { glass } from "../../lib/glass";
 import { Icon } from "../Icon";
+import { MonButton } from "./MonButton";
 
-export type TabCenter = "home" | "plus" | "camera";
+export type TabCenter = "mon" | "camera";
 
 interface TabBarProps {
   center: TabCenter;
@@ -30,20 +31,30 @@ const TABS: Tab[] = [
   { to: null, icon: "ic_more", label: "더보기" },
 ];
 
+const HOME_TAB: Tab = { to: "/", icon: "ic_home", label: "홈" };
+
+// 홈에서는 화장대, 다른 화면에서는 같은 자리에 홈
+export function tabsFor(pathname: string): Tab[] {
+  return pathname === "/" ? TABS : TABS.map((tab) => (tab.to === "/list" ? HOME_TAB : tab));
+}
+
+function isOn(tab: Tab, pathname: string) {
+  if (tab.to === null) {
+    return false;
+  }
+  return tab.to === "/" ? pathname === "/" : pathname.startsWith(tab.to);
+}
+
 const LENS_W = 84;
 const LENS_H = 80;
 const ZOOM = 1.3;
 const SETTLE_MS = 260;
 
 function Center({ center }: { center: TabCenter }) {
-  const cls = glass("circle", "custard", "fab");
-  if (center === "plus") {
-    return <Link className={cls} to="/photo" aria-label="화장품 등록">+</Link>;
-  }
   if (center === "camera") {
-    return <label className={cls} htmlFor="cam" aria-label="사진 찍기"><Icon name="ic_cam" size={32} /></label>;
+    return <label className={glass("circle", "custard", "fab")} htmlFor="cam" aria-label="사진 찍기"><Icon name="ic_cam" size={32} /></label>;
   }
-  return <Link className={cls} to="/" aria-label="홈"><Icon name="ic_home" size={32} /></Link>;
+  return <MonButton />;
 }
 
 function TabFace({ tab }: { tab: Tab }) {
@@ -60,8 +71,8 @@ function Magnifier({ lens, pathname }: { lens: Lens; pathname: string }) {
         className="lens-in"
         style={{ left: -left, top: -top, width: lens.width, height: lens.height, transformOrigin: `${lens.x}px ${lens.height / 2}px`, transform: `scale(${ZOOM})` }}
       >
-        {TABS.map((tab) => (
-          <span key={tab.label} className={tab.to !== null && pathname.startsWith(tab.to) ? "tab on" : "tab"}><TabFace tab={tab} /></span>
+        {tabsFor(pathname).map((tab) => (
+          <span key={tab.label} className={isOn(tab, pathname) ? "tab on" : "tab"}><TabFace tab={tab} /></span>
         ))}
       </span>
     </span>
@@ -90,8 +101,10 @@ export function TabBar({ center, onMore }: TabBarProps) {
   const localX = (event: PointerEvent) => event.clientX - (bar.current?.getBoundingClientRect().left ?? 0);
   const size = () => ({ width: bar.current?.offsetWidth ?? 0, height: bar.current?.offsetHeight ?? 0 });
 
+  const tabs = tabsFor(pathname);
+
   const go = (index: number) => {
-    const tab = TABS[index];
+    const tab = tabs[index];
     if (tab.to) {
       navigate(tab.to);
     } else {
@@ -147,8 +160,8 @@ export function TabBar({ center, onMore }: TabBarProps) {
         onClickCapture={stopClick}
         onContextMenu={(event) => event.preventDefault()}
       >
-        {TABS.map((tab) => {
-          const on = tab.to !== null && pathname.startsWith(tab.to);
+        {tabs.map((tab) => {
+          const on = isOn(tab, pathname);
           return tab.to
             ? <Link key={tab.label} className={on ? "tab on" : "tab"} to={tab.to} draggable={false}><TabFace tab={tab} /></Link>
             : <button key={tab.label} type="button" className="tab" onClick={onMore}><TabFace tab={tab} /></button>;

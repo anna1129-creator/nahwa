@@ -108,3 +108,29 @@
 .lens.drag .lens-in { transition: none; }
 @keyframes lens-in { 0% { transform: scale(.4, .3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lens { animation: none; transition: none; } .menu { transition: none; } }
+
+/* 오른쪽 아래 나화몬: 뒤가 살짝 비치는 유리 나화몬이 둥실 떠 있다. 누르면 나화몬에게 말하기 */
+.fab-mon { position: relative; width: 66px; height: 70px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.fab-mon-float { position: absolute; left: 2px; bottom: 7px; animation: mon-float 3.2s ease-in-out infinite; }
+.fab-mon .gmon { transition: transform .15s var(--spring); }
+.fab-mon:active .gmon { transform: scale(.88); }
+.fab-mon .gmon-shadow { display: none; }
+.fab-mon .gmon-body, .fab-mon .gmon-arm {
+    background: rgba(255, 255, 255, .26);
+    -webkit-backdrop-filter: blur(2px) saturate(150%);
+    backdrop-filter: blur(2px) saturate(150%);
+}
+.fab-mon-ground {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 44px;
+    height: 9px;
+    margin-left: -22px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(122, 78, 28, .3), rgba(122, 78, 28, 0));
+    animation: mon-ground 3.2s ease-in-out infinite;
+}
+@keyframes mon-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes mon-ground { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.7); opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .fab-mon-float, .fab-mon-ground { animation: none; } }
