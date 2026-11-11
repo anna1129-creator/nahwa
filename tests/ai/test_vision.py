@@ -59,14 +59,25 @@ def test_하루_한도가_차면_다음_모델로(monkeypatch):
     assert 부른_모델 == vision.MODELS[:2]
     assert 기록 == [(vision.MODELS[1], 10, 5, "success")]
 
-def test_붐비면_다른_모델_안_부르고_Busy(monkeypatch):
+def test_붐비면_다음_모델로_한_번_더(monkeypatch):
     기록 = []
     부른_모델 = []
     monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
-    monkeypatch.setattr(vision.genai, "Client", 가짜_AI([errors.ServerError(503, {})], 부른_모델))
+    답들 = [errors.ServerError(503, {}), '{"brand": "랑콤", "name": "UV", "pao_month": 12}']
+    monkeypatch.setattr(vision.genai, "Client", 가짜_AI(답들, 부른_모델))
+    assert vision.ask_ai(b"x")["pao_month"] == 12
+    assert 부른_모델 == vision.MODELS[:2]
+    assert 기록 == [(vision.MODELS[1], 10, 5, "success")]
+
+def test_두_번_붐비면_더_안_부르고_Busy(monkeypatch):
+    기록 = []
+    부른_모델 = []
+    monkeypatch.setattr(vision.usage, "add_usage", lambda *a: 기록.append(a))
+    답들 = [errors.ServerError(503, {}), errors.ServerError(503, {})]
+    monkeypatch.setattr(vision.genai, "Client", 가짜_AI(답들, 부른_모델))
     with pytest.raises(vision.Busy):
         vision.ask_ai(b"x")
-    assert 부른_모델 == vision.MODELS[:1]
+    assert 부른_모델 == vision.MODELS[:2]
     assert 기록 == [(vision.MODEL, 0, 0, "busy")]
 
 def test_모든_모델의_하루_한도가_차면_Busy(monkeypatch):

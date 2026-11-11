@@ -11,7 +11,8 @@ import re
 
 load_dotenv()
 MODEL=os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
-MODELS = list(dict.fromkeys([MODEL, "gemini-3.7-flash", "gemini-3.8-flash", "gemini-3.5-flash"]))
+MODELS = list(dict.fromkeys([MODEL, "gemini-3.5-flash-lite", "gemini-3.7-flash", "gemini-3.8-flash"]))
+BUSY_TRIES = 2
 
 class Busy(Exception):
     pass
@@ -30,6 +31,7 @@ JSON 으로 보내줘. 형식은 다음과 같아.
 def ask_ai(image_bytes):
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     img = types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg")
+    busy = 0
     for model in MODELS:
         try:
             response = client.models.generate_content(
@@ -41,6 +43,9 @@ def ask_ai(image_bytes):
             if e.code == 429:
                 continue
             if e.code == 503:
+                busy += 1
+                if busy < BUSY_TRIES:
+                    continue
                 break
             usage.add_usage(model,0,0,"error")
             raise
