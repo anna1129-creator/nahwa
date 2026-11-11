@@ -85,7 +85,7 @@ async def chat(body: ChatBody, uid: Uid, session: Session):
     except Exception:
         log.exception("chat")
         return error("답을 만들지 못했어요. 잠시 뒤 다시 말해 주세요.", 500)
-    return {"reply": turn.reply, "cards": turn.cards}
+    return {"reply": turn.reply, "cards": turn.cards, "links": turn.links}
 
 
 @router.post("/chat/confirm")

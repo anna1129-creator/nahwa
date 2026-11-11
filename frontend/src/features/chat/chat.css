@@ -29,3 +29,5 @@
 .ct-send:disabled { opacity: .55; }
 .ct-foot { margin-top: 10px; }
 .ct-clear { font-size: 15px; color: var(--brown); text-decoration: underline; text-underline-offset: 3px; }
+.ct-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0 48px; }
+.ct-link { padding: 10px 16px; font-size: 18px; color: var(--brown-dark); text-decoration: none; }

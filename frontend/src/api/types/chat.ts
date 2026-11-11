@@ -5,9 +5,15 @@ export interface ChatCard {
   token: string;
 }
 
+export interface ChatLink {
+  to: string;
+  label: string;
+}
+
 export interface ChatAnswer {
   reply: string;
   cards: ChatCard[];
+  links: ChatLink[];
 }
 
 export interface ChatSaid {

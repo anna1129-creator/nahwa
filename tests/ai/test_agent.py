@@ -209,3 +209,21 @@ def test_도구는_이벤트_루프_밖에서_DB를_읽음(monkeypatch):
 
     돌리기(ask, conn, 1, 오늘, [], "목록", 표_만들기([]))
     assert 도구_스레드 and 도구_스레드[0] != 루프_스레드[0]
+
+def test_정원게임하자고_하면_정원_단추():
+    conn = make_db()
+    받은 = []
+    ask = 가짜_모델([부름("open_screen", screen="garden"), 글("좋아요, 정원으로 가요!")], 받은)
+    turn = 돌리기(ask, conn, 1, 오늘, [], "정원게임할래!", 표_만들기([]))
+    assert turn.links == [{"to": "/garden", "label": "나화몬 정원"}]
+    assert turn.cards == []
+    assert 돌려준_결과(받은[1])[0]["status"] == "button shown to the user"
+
+
+def test_없는_화면은_단추없이_오류():
+    conn = make_db()
+    받은 = []
+    ask = 가짜_모델([부름("open_screen", screen="casino"), 글("그런 곳은 없어요.")], 받은)
+    turn = 돌리기(ask, conn, 1, 오늘, [], "카지노 가자", 표_만들기([]))
+    assert turn.links == []
+    assert "error" in 돌려준_결과(받은[1])[0]

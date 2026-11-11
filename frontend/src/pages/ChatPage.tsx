@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { confirmCard, reportAnswer, sendChat } from "../api/endpoints";
 import { GlassMon } from "../components/mascot/GlassMon";
 import { Page } from "../components/layout/Page";
@@ -32,7 +33,7 @@ export default function ChatPage() {
     setText("");
     setWaiting(true);
     sendChat(said, history)
-      .then((answer) => setLines((prev) => [...prev, botLine(id + 1, said, answer.reply, answer.cards)]))
+      .then((answer) => setLines((prev) => [...prev, botLine(id + 1, said, answer.reply, answer.cards, false, answer.links ?? [])]))
       .catch((e: Error) => setLines((prev) => [...prev, botLine(id + 1, said, e.message, [], true)]))
       .finally(() => setWaiting(false));
   };
@@ -83,6 +84,13 @@ export default function ChatPage() {
               <GlassMon size={40} mood={line.failed ? "sweat" : "hi"} className="ct-mon" />
               <div className={glass("card", "clear", "ct-bubble")}>{line.text}</div>
             </div>
+            {line.links.length > 0 && (
+              <div className="ct-links">
+                {line.links.map((link) => (
+                  <Link key={link.to} className={glass("pill", "custard", "ct-link")} to={link.to}>{link.label} 가기 ›</Link>
+                ))}
+              </div>
+            )}
             {line.cards.map((card) => (
               <CardBox key={card.token} card={card} onConfirm={() => confirm(line.id, card)}
                 onCancel={() => changeCard(line.id, card.token, { state: "cancel" })} />

@@ -8,6 +8,18 @@ REASONS = ["used_up", "expired", "not_suitable", "mistake"]
 
 READ_TOOLS = {"my_cosmetic_list", "my_deleted_summary"}
 WRITE_TOOLS = {"insert_cos", "delete_cos"}
+NAV_TOOLS = {"open_screen"}
+
+SCREENS = {
+    "garden": ("/garden", "나화몬 정원"),
+    "list": ("/list", "내 화장대"),
+    "photo": ("/photo", "사진으로 등록"),
+    "alarm": ("/alarm", "알림"),
+    "fortune": ("/fortune", "포춘쿠키"),
+    "room": ("/room", "나화몬 방"),
+    "story": ("/story", "나화 이야기"),
+    "quiz": ("/quiz", "심리테스트"),
+}
 
 S = types.Schema
 
@@ -60,6 +72,19 @@ DECLARATIONS = [
                 "reason": S(type="STRING", enum=REASONS),
             },
             required=["cos_id", "reason"],
+        ),
+    ),
+    types.FunctionDeclaration(
+        name="open_screen",
+        description=(
+            "Show the user a button that opens another screen of the app. Use it when the user wants to play or go somewhere: "
+            "garden (나화몬 정원, the flower garden and village game), list (my vanity), photo (register by photo), alarm (notifications), "
+            "fortune (fortune cookie), room (나화몬's room), story (comics), quiz (personality tests)."
+        ),
+        parameters=S(
+            type="OBJECT",
+            properties={"screen": S(type="STRING", enum=list(SCREENS))},
+            required=["screen"],
         ),
     ),
 ]

@@ -106,3 +106,10 @@ def test_신고하면_남음(app):
     rows = conn.execute("SELECT question, answer FROM chat_reports").fetchall()
     conn.close()
     assert [tuple(row) for row in rows] == [("토너 언제까지야?", "이상한 답")]
+
+
+def test_정원_단추가_답에_실려_옴(app, monkeypatch):
+    가짜_나화몬(monkeypatch, [부름("open_screen", screen="garden"), 글("정원으로 가요!")])
+    response = login(app).post("/api/chat", json={"message": "정원게임할래!"})
+    assert response.status_code == 200
+    assert response.json()["links"] == [{"to": "/garden", "label": "나화몬 정원"}]
