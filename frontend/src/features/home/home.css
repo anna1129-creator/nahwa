@@ -48,3 +48,4 @@
 .hm-garden-b b { font-family: var(--brand); font-weight: 700; font-size: 26px; line-height: .7; color: var(--brown); }
 .hm-garden-b i { margin-left: 4px; font-style: normal; font-size: 20px; color: var(--brown); }
 @keyframes g-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.hm-talk { padding: 10px 16px; font-size: 19px; }

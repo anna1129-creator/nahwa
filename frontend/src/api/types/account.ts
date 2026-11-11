@@ -23,6 +23,14 @@ export interface AdminNumbers {
   month_tokens: number;
   kinds: AdminBar[];
   reasons: AdminBar[];
+  chat_reports: ChatReport[];
+}
+
+export interface ChatReport {
+  question: string;
+  answer: string;
+  reason: string;
+  created_at: string;
 }
 
 export interface PrivacyInfo {

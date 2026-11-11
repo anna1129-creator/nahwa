@@ -79,6 +79,13 @@ def test_사진인식이없으면():
     conn = make_db()
     assert stats.photo_counts(conn) == (0, 0)
 
+def test_나화몬_대화는_사진_횟수에_안_셈():
+    conn = make_db()
+    add_usage(conn, "success")
+    add_usage(conn, "chat")
+    add_usage(conn, "chat_busy")
+    assert stats.photo_counts(conn) == (1, 1)
+
 def test_성공률():
     assert stats.success_rate(4, 3) == 75
     assert stats.success_rate(3, 1) == 33

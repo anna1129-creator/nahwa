@@ -3,6 +3,7 @@ from datetime import date
 
 from fastapi import APIRouter
 
+from ai.agent import reports
 from db import stats, storage
 from server import settings
 from server.deps import Uid, error
@@ -37,6 +38,7 @@ def admin(uid: Uid):
         "month_tokens": month_in + month_out,
         "kinds": _bars(stats.cosmetics_by_category(conn)),
         "reasons": _bars(stats.deleted_by_reason(conn), REASON_NAME),
+        "chat_reports": reports.recent(conn),
     }
     conn.close()
     return numbers

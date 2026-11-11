@@ -24,7 +24,7 @@ def deleted_by_reason(conn):
 def photo_counts(conn):
     row = conn.execute(
         "SELECT COUNT(*), COALESCE(SUM(CASE WHEN result = 'success' THEN 1 ELSE 0 END), 0) "
-        "FROM usage").fetchone()
+        "FROM usage WHERE result NOT LIKE 'chat%'").fetchone()
     return (row[0], row[1])
 
 def success_rate(total, success):

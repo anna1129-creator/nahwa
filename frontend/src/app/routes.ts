@@ -2,6 +2,7 @@ import AccountDeletePage from "../pages/AccountDeletePage";
 import AddPage from "../pages/AddPage";
 import AdminPage from "../pages/AdminPage";
 import AlarmPage from "../pages/AlarmPage";
+import ChatPage from "../pages/ChatPage";
 import DeletePage from "../pages/DeletePage";
 import EditPage from "../pages/EditPage";
 import FortunePage from "../pages/FortunePage";
@@ -35,6 +36,7 @@ export const ROUTES = [
   ["/edit/:id", EditPage],
   ["/delete/:id", DeletePage],
   ["/photo", PhotoPage],
+  ["/chat", ChatPage],
   ["/alarm", AlarmPage],
   ["/fortune", FortunePage],
   ["/welcome", WelcomePage],

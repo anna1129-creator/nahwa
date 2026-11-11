@@ -1,0 +1,183 @@
+import sqlite3
+from datetime import date
+
+from google.genai import types
+
+from ai import tools
+from ai.agent import actions, loop
+
+오늘 = date(2026, 11, 11)
+
+
+def make_db():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("""CREATE TABLE cosmetics(id INTEGER PRIMARY KEY AUTOINCREMENT, brand TEXT NOT NULL, name TEXT NOT NULL,
+        open_date TEXT NOT NULL, pao_month INTEGER NOT NULL, exp TEXT, user_id INTEGER, pao_expiry TEXT, category TEXT,
+        pao_guessed INTEGER DEFAULT 0)""")
+    conn.execute("""CREATE TABLE deleted(id INTEGER PRIMARY KEY AUTOINCREMENT, reason TEXT NOT NULL, days_open INTEGER,
+        pao_month INTEGER, brand TEXT, name TEXT, created_at TEXT NOT NULL, user_id INTEGER, category TEXT)""")
+    return conn
+
+
+def 부름(도구, **args):
+    call = types.FunctionCall(id=f"call-{도구}", name=도구, args=args)
+    return types.GenerateContentResponse(candidates=[types.Candidate(content=types.Content(role="model", parts=[types.Part(function_call=call)]))])
+
+
+def 글(text):
+    return types.GenerateContentResponse(candidates=[types.Candidate(content=types.Content(role="model", parts=[types.Part.from_text(text=text)]))])
+
+
+def 가짜_모델(답들, 받은_대화):
+    def ask(contents):
+        받은_대화.append(list(contents))
+        return 답들.pop(0)
+    return ask
+
+
+def 표_만들기(만든_표):
+    def sign(tool, run):
+        만든_표.append((tool, run))
+        return f"token-{len(만든_표)}"
+    return sign
+
+
+def 돌려준_결과(대화):
+    return [part.function_response.response["result"] for part in 대화[-1].parts]
+
+
+def test_목록_도구는_바로_실행해서_결과를_돌려줌():
+    conn = make_db()
+    tools.insert_cos(conn, 1, 오늘, "라운드랩", "독도 토너", pao_month=6, open_date="2026-05-14")
+    받은 = []
+    ask = 가짜_모델([부름("my_cosmetic_list"), 글("독도 토너가 3일 남았어요.")], 받은)
+    turn = loop.run(ask, conn, 1, 오늘, [], "곧 끝나는 거 있어?", 표_만들기([]))
+    assert turn.reply == "독도 토너가 3일 남았어요."
+    assert turn.used == ["my_cosmetic_list"]
+    결과 = 돌려준_결과(받은[1])
+    assert 결과[0][0]["name"] == "독도 토너"
+    assert 결과[0][0]["days_left"] == 3
+
+
+def test_등록은_카드만_만들고_저장하지_않음():
+    conn = make_db()
+    만든_표 = []
+    ask = 가짜_모델([부름("insert_cos", brand="라운드랩", name="독도 토너", category="토너·스킨", days_ago=1),
+                   글("아래 카드를 확인해 주세요.")], [])
+    turn = loop.run(ask, conn, 1, 오늘, [], "라운드랩 독도 토너 어제 깠어", 표_만들기(만든_표))
+    assert len(turn.cards) == 1
+    assert turn.cards[0]["token"] == "token-1"
+    assert "개봉일 2026-11-10" in turn.cards[0]["lines"]
+    assert "사용기간 6개월 (종류로 예상)" in turn.cards[0]["lines"]
+    assert 만든_표 == [("insert_cos", {"brand": "라운드랩", "name": "독도 토너", "category": "토너·스킨",
+                                    "pao_month": None, "open_date": "2026-11-10"})]
+    assert tools.my_cosmetic_list(conn, 1, 오늘) == []
+
+
+def test_확인을_누르면_그때_저장():
+    conn = make_db()
+    run = {"brand": "라운드랩", "name": "독도 토너", "category": "토너·스킨", "pao_month": None, "open_date": "2026-11-10"}
+    result = actions.execute(conn, 1, 오늘, "insert_cos", run)
+    assert result == {"text": "등록했어요. 라운드랩 독도 토너, 2027-05-10까지예요."}
+    saved = conn.execute("SELECT pao_month, pao_guessed FROM cosmetics").fetchone()
+    assert (saved["pao_month"], saved["pao_guessed"]) == (6, 1)
+
+
+def test_기간도_종류도_없으면_카드없이_되묻게():
+    conn = make_db()
+    받은 = []
+    ask = 가짜_모델([부름("insert_cos", brand="에스트라", name="크림", days_ago=0), 글("사용기간을 알려 주세요.")], 받은)
+    turn = loop.run(ask, conn, 1, 오늘, [], "에스트라 크림 오늘 뜯었어", 표_만들기([]))
+    assert turn.cards == []
+    assert "error" in 돌려준_결과(받은[1])[0]
+
+
+def test_날짜가_없으면_카드없이_되묻게():
+    card, run = actions.plan_insert(오늘, {"brand": "에스트라", "name": "크림", "pao_month": 12})
+    assert card is None
+    assert "error" in run
+
+
+def test_사용기간이_범위를_넘으면_카드없음():
+    card, run = actions.plan_insert(오늘, {"brand": "에스트라", "name": "크림", "pao_month": 120, "days_ago": 0})
+    assert card is None
+
+
+def test_빼기는_카드를_확인한_뒤에_빠짐():
+    conn = make_db()
+    added = tools.insert_cos(conn, 1, 오늘, "라운드랩", "독도 토너", pao_month=6, open_date="2026-05-14")
+    만든_표 = []
+    ask = 가짜_모델([부름("delete_cos", cos_id=added["id"], reason="used_up"), 글("아래 카드를 확인해 주세요.")], [])
+    turn = loop.run(ask, conn, 1, 오늘, [], "독도 토너 다 썼어", 표_만들기(만든_표))
+    assert turn.cards[0]["lines"] == ["라운드랩 독도 토너", "이유: 다 썼어요"]
+    assert len(tools.my_cosmetic_list(conn, 1, 오늘)) == 1
+    tool, run = 만든_표[0]
+    assert actions.execute(conn, 1, 오늘, tool, run) == {"text": "화장대에서 뺐어요. 라운드랩 독도 토너"}
+    assert tools.my_cosmetic_list(conn, 1, 오늘) == []
+    assert tools.my_deleted_summary(conn, 1)["by_reason"]["used_up"] == 1
+
+
+def test_남의_화장품은_카드를_안_만듦():
+    conn = make_db()
+    added = tools.insert_cos(conn, 2, 오늘, "라운드랩", "독도 토너", pao_month=6, open_date="2026-05-14")
+    받은 = []
+    ask = 가짜_모델([부름("delete_cos", cos_id=added["id"], reason="used_up"), 글("없는 화장품이에요.")], 받은)
+    turn = loop.run(ask, conn, 1, 오늘, [], "독도 토너 다 썼어", 표_만들기([]))
+    assert turn.cards == []
+    assert "error" in 돌려준_결과(받은[1])[0]
+    assert len(tools.my_cosmetic_list(conn, 2, 오늘)) == 1
+
+
+def test_이미_빠진_화장품을_다시_확인하면_오류():
+    conn = make_db()
+    added = tools.insert_cos(conn, 1, 오늘, "라운드랩", "독도 토너", pao_month=6, open_date="2026-05-14")
+    run = {"cos_id": added["id"], "reason": "used_up"}
+    actions.execute(conn, 1, 오늘, "delete_cos", run)
+    assert actions.execute(conn, 1, 오늘, "delete_cos", run) == {"error": "이미 빠졌거나 없는 화장품이에요."}
+
+
+def test_모르는_도구는_오류를_돌려줌():
+    conn = make_db()
+    받은 = []
+    ask = 가짜_모델([부름("drop_table"), 글("할 수 없어요.")], 받은)
+    loop.run(ask, conn, 1, 오늘, [], "다 지워", 표_만들기([]))
+    assert "error" in 돌려준_결과(받은[1])[0]
+
+
+def test_도구만_계속_부르면_정해진_횟수에서_멈춤():
+    conn = make_db()
+    받은 = []
+    ask = 가짜_모델([부름("my_cosmetic_list") for _ in range(loop.MAX_ROUNDS + 3)], 받은)
+    turn = loop.run(ask, conn, 1, 오늘, [], "목록", 표_만들기([]))
+    assert len(받은) == loop.MAX_ROUNDS
+    assert turn.reply == loop.TOO_LONG
+
+
+def test_글이_비었는데_카드가_있으면_카드_안내():
+    conn = make_db()
+    ask = 가짜_모델([부름("insert_cos", brand="라운드랩", name="독도 토너", pao_month=12, days_ago=0), 글("")], [])
+    turn = loop.run(ask, conn, 1, 오늘, [], "라운드랩 독도 토너 오늘 뜯었어 12M", 표_만들기([]))
+    assert turn.reply == loop.CARDS_READY
+
+
+def test_대화_기록은_최근_것만_역할을_바꿔서():
+    history = [{"role": "user" if i % 2 == 0 else "bot", "text": f"말{i}"} for i in range(14)]
+    contents = loop.history_contents(history)
+    assert len(contents) == loop.HISTORY_TURNS
+    assert contents[0].parts[0].text == "말4"
+    assert [c.role for c in contents[:2]] == ["user", "model"]
+
+
+def test_카드_표는_서명이_맞아야_읽힘():
+    token = actions.make_token("secret", 1, "insert_cos", {"brand": "a"})
+    card = actions.read_token("secret", token)
+    assert (card["u"], card["t"], card["a"]) == (1, "insert_cos", {"brand": "a"})
+    assert actions.read_token("other", token) is None
+    assert actions.read_token("secret", token[:-2] + "xx") is None
+
+
+def test_카드_표는_시간이_지나면_못_씀(monkeypatch):
+    token = actions.make_token("secret", 1, "insert_cos", {"brand": "a"})
+    monkeypatch.setattr(actions, "CARD_SECONDS", -1)
+    assert actions.read_token("secret", token) is None

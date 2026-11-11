@@ -1,0 +1,119 @@
+"""등록 · 빼기 확인 카드: 모델이 부른 값을 검사해 카드로 만들고, 사용자가 확인하면 그때 ai/tools.py 를 부른다"""
+import secrets
+from datetime import date
+
+from itsdangerous import BadSignature, URLSafeTimedSerializer
+
+from ai import tools
+from ai.agent.spec import REASONS, SMALL_CATEGORIES
+from cosmetics import date_utils
+from cosmetics.category import guess_pao
+
+CARD_SECONDS = 30 * 60
+REASON_NAME = {"used_up": "다 썼어요", "expired": "기한이 지났어요", "not_suitable": "안 맞았어요", "mistake": "잘못 등록했어요"}
+
+
+def _signer(secret):
+    return URLSafeTimedSerializer(secret, salt="nahwa-chat-card")
+
+
+def make_token(secret, user_id, tool, args):
+    return _signer(secret).dumps({"u": user_id, "t": tool, "a": args, "n": secrets.token_hex(8)})
+
+
+def read_token(secret, token):
+    try:
+        data = _signer(secret).loads(token, max_age=CARD_SECONDS)
+    except (BadSignature, ValueError):
+        return None
+    if not isinstance(data, dict) or not {"u", "t", "a", "n"} <= set(data):
+        return None
+    return data
+
+
+def _text(value, limit=60):
+    if not isinstance(value, str):
+        return ""
+    return " ".join(value.split())[:limit]
+
+
+def _whole(value):
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, int):
+        return value
+    return None
+
+
+def plan_insert(today, args):
+    """(카드, 실행할 값) 또는 (None, 모델에게 돌려줄 오류)"""
+    brand, name = _text(args.get("brand")), _text(args.get("name"))
+    if not brand or not name:
+        return None, {"error": "Ask the user for both the brand and the product name."}
+    category = args.get("category") if args.get("category") in SMALL_CATEGORIES else None
+    pao = _whole(args.get("pao_month"))
+    if args.get("pao_month") is not None and (pao is None or not 1 <= pao <= 60):
+        return None, {"error": "pao_month must be a whole number of months from 1 to 60."}
+    guessed = pao is None
+    month = guess_pao(category) if guessed else pao
+    if month is None:
+        return None, {"error": "Ask the user for the period after opening (like 12M on the box) or the kind of product."}
+    days_ago = _whole(args.get("days_ago"))
+    if args.get("days_ago") is not None:
+        if days_ago is None or not 0 <= days_ago <= 3650:
+            return None, {"error": "days_ago must be a whole number of days from 0."}
+        opened = date_utils.day_ago(days_ago, today)
+    else:
+        try:
+            opened = date_utils.to_date(args.get("open_date"))
+        except (AttributeError, IndexError, TypeError, ValueError):
+            return None, {"error": "Ask the user when they opened it, then send open_date as YYYY-MM-DD or days_ago."}
+    expiry = date_utils.add_month(opened, month)
+    run = {"brand": brand, "name": name, "category": category, "pao_month": None if guessed else month, "open_date": str(opened)}
+    lines = [
+        f"{brand} {name}",
+        f"종류 {category or '고르지 않음'}",
+        f"개봉일 {opened}",
+        f"사용기간 {month}개월" + (" (종류로 예상)" if guessed else ""),
+        f"{expiry}까지 쓸 수 있어요",
+    ]
+    return {"kind": "insert", "title": "이대로 등록할까요?", "lines": lines}, run
+
+
+def plan_delete(conn, user_id, args):
+    cos_id = _whole(args.get("cos_id"))
+    reason = args.get("reason")
+    if reason not in REASONS:
+        return None, {"error": "reason must be one of: " + ", ".join(REASONS)}
+    row = None
+    if cos_id is not None:
+        row = conn.execute("SELECT brand, name FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, cos_id)).fetchone()
+    if row is None:
+        return None, {"error": "This cos_id is not on the user's shelf. Call my_cosmetic_list to find the id."}
+    lines = [f"{row['brand']} {row['name']}", f"이유: {REASON_NAME[reason]}"]
+    return {"kind": "delete", "title": "화장대에서 뺄까요?", "lines": lines}, {"cos_id": cos_id, "reason": reason}
+
+
+def plan(conn, user_id, today, tool, args):
+    if tool == "insert_cos":
+        return plan_insert(today, args)
+    return plan_delete(conn, user_id, args)
+
+
+def execute(conn, user_id, today: date, tool, run):
+    """확인을 누른 뒤. 사용자에게 보여 줄 {"text"} 또는 {"error"}"""
+    if tool == "insert_cos":
+        result = tools.insert_cos(conn, user_id, today, run["brand"], run["name"], pao_month=run["pao_month"],
+                                  open_date=run["open_date"], category=run["category"])
+        if "error" in result:
+            return {"error": "등록하지 못했어요. 다시 말해 주세요."}
+        return {"text": f"등록했어요. {run['brand']} {run['name']}, {result['pao_expiry']}까지예요."}
+    if tool == "delete_cos":
+        row = conn.execute("SELECT brand, name FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, run["cos_id"])).fetchone()
+        result = tools.delete_cos(conn, user_id, today, run["cos_id"], run["reason"])
+        if row is None or "error" in result:
+            return {"error": "이미 빠졌거나 없는 화장품이에요."}
+        return {"text": f"화장대에서 뺐어요. {row['brand']} {row['name']}"}
+    return {"error": "할 수 없는 일이에요."}

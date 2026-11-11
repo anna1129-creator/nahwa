@@ -32,6 +32,17 @@ export default function AdminPage() {
           <Bars rows={data.kinds} />
           <h2 className="sec">삭제한 이유</h2>
           <Bars rows={data.reasons} />
+          <h2 className="sec">나화몬 답변 신고</h2>
+          <div className={glass("card", "clear", "ad-card")}>
+            {data.chat_reports.length === 0 && <div className="ad-row"><span>아직 없어요</span></div>}
+            {data.chat_reports.map((row, i) => (
+              <div key={i} className="ad-report">
+                <div className="ad-cap">{row.created_at}{row.reason && ` · ${row.reason}`}</div>
+                <div>물음: {row.question || "(없음)"}</div>
+                <div>답: {row.answer}</div>
+              </div>
+            ))}
+          </div>
         </>
       )}
     </Page>

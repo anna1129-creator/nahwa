@@ -1,0 +1,105 @@
+from datetime import date
+
+from google.genai import types
+
+from ai.agent import gemini
+from db import storage
+from server import session
+from tests.server.helpers import guest, login
+
+
+def 부름(도구, **args):
+    call = types.FunctionCall(id="call-1", name=도구, args=args)
+    return types.GenerateContentResponse(candidates=[types.Candidate(content=types.Content(role="model", parts=[types.Part(function_call=call)]))])
+
+
+def 글(text):
+    return types.GenerateContentResponse(candidates=[types.Candidate(content=types.Content(role="model", parts=[types.Part.from_text(text=text)]))])
+
+
+def 가짜_나화몬(monkeypatch, 답들):
+    def asker(today):
+        def ask(contents):
+            return 답들.pop(0)
+        return ask
+    monkeypatch.setattr(gemini, "asker", asker)
+
+
+def 등록_카드_받기(client, monkeypatch):
+    가짜_나화몬(monkeypatch, [부름("insert_cos", brand="라운드랩", name="독도 토너", pao_month=12, days_ago=0), 글("아래 카드를 확인해 주세요.")])
+    response = client.post("/api/chat", json={"message": "라운드랩 독도 토너 오늘 뜯었어 12M", "history": []})
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_말하면_답과_카드가_옴(app, monkeypatch):
+    client = login(app)
+    data = 등록_카드_받기(client, monkeypatch)
+    assert data["reply"] == "아래 카드를 확인해 주세요."
+    assert data["cards"][0]["kind"] == "insert"
+    assert client.get("/api/cosmetics").json()["items"] == []
+
+
+def test_카드를_확인하면_등록되고_두_번은_안_됨(app, monkeypatch):
+    client = login(app)
+    token = 등록_카드_받기(client, monkeypatch)["cards"][0]["token"]
+    response = client.post("/api/chat/confirm", json={"token": token})
+    assert response.status_code == 200
+    assert response.json()["done"].startswith("등록했어요. 라운드랩 독도 토너")
+    assert len(client.get("/api/cosmetics").json()["items"]) == 1
+    assert client.post("/api/chat/confirm", json={"token": token}).status_code == 409
+    assert len(client.get("/api/cosmetics").json()["items"]) == 1
+
+
+def test_다른_사람의_카드는_못_씀(app, monkeypatch):
+    token = 등록_카드_받기(login(app, "a"), monkeypatch)["cards"][0]["token"]
+    other = login(app, "b")
+    assert other.post("/api/chat/confirm", json={"token": token}).status_code == 400
+    assert other.get("/api/cosmetics").json()["items"] == []
+
+
+def test_고친_카드는_못_씀(app, monkeypatch):
+    client = login(app)
+    token = 등록_카드_받기(client, monkeypatch)["cards"][0]["token"]
+    assert client.post("/api/chat/confirm", json={"token": token[:-3] + "abc"}).status_code == 400
+
+
+def test_붐비면_503(app, monkeypatch):
+    def asker(today):
+        def ask(contents):
+            raise gemini.Busy()
+        return ask
+    monkeypatch.setattr(gemini, "asker", asker)
+    response = login(app).post("/api/chat", json={"message": "안녕"})
+    assert response.status_code == 503
+    assert "붐벼요" in response.json()["error"]
+
+
+def test_빈_말은_안_받음(app):
+    client = login(app)
+    assert client.post("/api/chat", json={"message": "   "}).status_code == 400
+    assert client.post("/api/chat", json={"message": ""}).status_code == 400
+
+
+def test_로그인해야_말할_수_있음(app):
+    assert guest(app).post("/api/chat", json={"message": "안녕"}).status_code == 401
+
+
+def test_둘러보기는_정해진_횟수까지(app, monkeypatch):
+    가짜_나화몬(monkeypatch, [글("안녕하세요.") for _ in range(10)])
+    client = guest(app)
+    uid = storage.get_or_create_user("guest-1")
+    client.cookies.set("session", session.encode({"user_id": uid, "guest": True, "seen_day": str(date.today())}),
+                       domain="testserver.local")
+    codes = [client.post("/api/chat", json={"message": "안녕"}).status_code for _ in range(6)]
+    assert codes == [200, 200, 200, 200, 200, 403]
+
+
+def test_신고하면_남음(app):
+    client = login(app)
+    response = client.post("/api/chat/report", json={"question": "토너 언제까지야?", "answer": "이상한 답", "reason": ""})
+    assert response.status_code == 200
+    conn = storage.connect()
+    rows = conn.execute("SELECT question, answer FROM chat_reports").fetchall()
+    conn.close()
+    assert [tuple(row) for row in rows] == [("토너 언제까지야?", "이상한 답")]

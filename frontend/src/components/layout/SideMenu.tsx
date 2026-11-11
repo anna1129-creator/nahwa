@@ -10,6 +10,7 @@ interface SideMenuProps {
 
 const LINKS = [
   ["/list", "내 화장대"],
+  ["/chat", "나화몬에게 말하기"],
   ["/photo", "사진으로 등록"],
   ["/add", "직접 입력"],
   ["/story", "나화 이야기"],

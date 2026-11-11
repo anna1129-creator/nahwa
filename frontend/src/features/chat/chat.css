@@ -1,0 +1,31 @@
+/* ── 나화몬에게 말하기: 말풍선 · 확인 카드 · 입력 줄 ── */
+.ct-list { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 14px; }
+.ct-row { display: flex; align-items: flex-end; gap: 8px; }
+.ct-row.me { justify-content: flex-end; }
+.ct-mon { flex: none; }
+.ct-bubble { max-width: 80%; padding: 11px 15px; font-size: 19px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ct-row.me .ct-bubble { border-radius: 22px 22px 8px 22px; }
+.ct-row:not(.me) .ct-bubble { border-radius: 22px 22px 22px 8px; }
+.ct-wait .ct-bubble { color: var(--gray); }
+
+.ct-card { margin: 8px 0 0 48px; padding: 14px 16px; }
+.ct-title { margin-bottom: 4px; font-size: 20px; color: var(--brown); }
+.ct-card ul { margin: 0 0 12px; padding-left: 20px; font-size: 17px; line-height: 1.5; }
+.ct-btns { display: flex; gap: 8px; }
+.ct-btns button { flex: 1; padding: 10px; font-size: 19px; }
+.ct-btns button:disabled { opacity: .6; }
+.ct-note { font-size: 17px; color: var(--brown); }
+.ct-note.off { color: var(--gray); }
+
+.ct-report { margin: 4px 0 0 48px; font-size: 14px; color: var(--gray); text-decoration: underline; text-underline-offset: 3px; }
+.ct-report:disabled { text-decoration: none; cursor: default; }
+
+.ct-hints { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.ct-hint { padding: 8px 14px; font-size: 16px; }
+
+.ct-form { display: flex; align-items: center; gap: 8px; }
+.ct-form .in { flex: 1; min-width: 0; }
+.ct-send { flex: none; padding: 13px 18px; font-size: 19px; }
+.ct-send:disabled { opacity: .55; }
+.ct-foot { margin-top: 10px; }
+.ct-clear { font-size: 15px; color: var(--brown); text-decoration: underline; text-underline-offset: 3px; }

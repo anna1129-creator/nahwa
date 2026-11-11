@@ -14,7 +14,7 @@ from server.deps import error
 
 router = APIRouter()
 
-SCREENS = ["/", "/list", "/add", "/edit/{cid}", "/delete/{cid}", "/photo", "/alarm",
+SCREENS = ["/", "/list", "/add", "/edit/{cid}", "/delete/{cid}", "/photo", "/chat", "/alarm",
            "/fortune", "/welcome", "/room", "/garden", "/story", "/story/{key}",
            "/quiz", "/quiz/{key}", "/quiz/{key}/result", "/account/delete", "/privacy"]
 

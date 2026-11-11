@@ -11,3 +11,5 @@
 .ad-bar b { text-align: right; }
 .ad-track { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .45); box-shadow: inset 0 0 0 1px rgba(139, 94, 52, .12); overflow: hidden; }
 .ad-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--custard), var(--apricot)); }
+.ad-report { padding: 10px 0; border-bottom: 1px solid rgba(139, 94, 52, .12); font-size: 16px; line-height: 1.45; }
+.ad-report:last-child { border-bottom: 0; }
