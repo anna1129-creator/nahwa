@@ -1,0 +1,10 @@
+/* ── 아이폰 설치 안내 카드 (아이폰에서 홈 화면에 추가하기 전에만 보인다) ── */
+.ios { display: block; margin: 12px 0; padding: 14px 16px; text-align: left; font-size: 17px; line-height: 1.5; }
+.ios-head { display: flex; align-items: center; gap: 10px; font-size: 20px; color: var(--brown); }
+.ios p { margin: 8px 0 0; }
+.ios ol { margin: 8px 0 0; padding-left: 22px; }
+.ios li + li { margin-top: 4px; }
+.ios b { color: var(--brown-dark); font-weight: 400; }
+.ios-go { display: block; width: 100%; margin-top: 10px; padding: 11px; font-size: 19px; text-align: center; }
+.ios-note { font-size: 15px; color: var(--gray); }
+.ios-later { display: block; margin: 8px auto 0; font-size: 15px; color: var(--gray); text-decoration: underline; text-underline-offset: 3px; }
