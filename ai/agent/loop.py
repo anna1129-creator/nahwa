@@ -55,12 +55,13 @@ def call_tool(conn, user_id, today, call, cards, sign):
     return {"error": "Unknown tool. Use only " + ", ".join(sorted(READ_TOOLS | WRITE_TOOLS))}
 
 
-def run(ask, conn, user_id, today, history, message, sign):
-    """ask(contents) 는 모델 응답을 돌려주는 함수, sign(tool, run) 은 카드 표를 만드는 함수 (테스트에서 가짜로 바꾼다)"""
+async def run(ask, conn, user_id, today, history, message, sign):
+    """await ask(contents) 는 모델 응답을 돌려주는 비동기 함수, sign(tool, run) 은 카드 표를 만드는 함수 (테스트에서 가짜로 바꾼다).
+    도구(SQLite)는 한 사람의 짧은 읽기 · 쓰기라 그대로 부른다 (연결은 만든 스레드에서만 쓸 수 있다)"""
     contents = history_contents(history) + [_said("user", message)]
     cards, used = [], []
     for _ in range(MAX_ROUNDS):
-        response = ask(contents)
+        response = await ask(contents)
         calls = response.function_calls or []
         if not calls:
             text = (response.text or "").strip()

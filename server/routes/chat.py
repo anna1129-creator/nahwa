@@ -1,4 +1,5 @@
 """나화몬에게 말하기: 말하기 · 카드 확인 · 답변 신고"""
+import asyncio
 import logging
 from datetime import date
 from typing import Literal
@@ -58,11 +59,11 @@ def _count(session):
 
 
 @router.post("/chat")
-def chat(body: ChatBody, uid: Uid, session: Session):
+async def chat(body: ChatBody, uid: Uid, session: Session):
     message = body.message.strip()
     if message == "":
         return error("할 말을 적어 주세요.")
-    if usage.over_budget():
+    if await asyncio.to_thread(usage.over_budget):
         return error("이번 달 예산을 다 써서 나화몬이 쉬고 있어요.", 503)
     limited = _count(session)
     if limited is not None:
@@ -71,8 +72,9 @@ def chat(body: ChatBody, uid: Uid, session: Session):
     history = [said.model_dump() for said in body.history]
     conn = storage.connect()
     try:
-        turn = loop.run(gemini.asker(today), conn, uid, today, history, message,
-                        lambda tool, run: actions.make_token(settings.SECRET_KEY, uid, tool, run))
+        async with gemini.asker(today) as ask:
+            turn = await loop.run(ask, conn, uid, today, history, message,
+                                  lambda tool, run: actions.make_token(settings.SECRET_KEY, uid, tool, run))
     except gemini.Busy:
         return error("지금 나화몬이 붐벼요. 잠시 뒤 다시 말해 주세요.", 503)
     except Exception:

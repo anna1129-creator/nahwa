@@ -1,3 +1,4 @@
+import asyncio
 import os
 import json
 from dotenv import load_dotenv
@@ -28,43 +29,47 @@ class Busy(Exception):
 JSON 으로 보내줘. 형식은 다음과 같아.
 {"brand": "...", "name": "...", "pao_month": 12}
 """
-def ask_ai(image_bytes):
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+async def record(model, input_tokens, output_tokens, result):
+    await asyncio.to_thread(usage.add_usage, model, input_tokens, output_tokens, result)
+
+async def ask_ai(image_bytes):
     img = types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg")
     busy = 0
-    for model in MODELS:
-        try:
-            response = client.models.generate_content(
-                model = model,
-                contents=[img, 프롬프트],
-                config=types.GenerateContentConfig(response_mime_type="application/json"),
-            )
-        except errors.APIError as e:
-            if e.code == 429:
-                continue
-            if e.code == 503:
-                busy += 1
-                if busy < BUSY_TRIES:
+    async with genai.Client(api_key=os.getenv("GEMINI_API_KEY")).aio as client:
+        for model in MODELS:
+            try:
+                response = await client.models.generate_content(
+                    model = model,
+                    contents=[img, 프롬프트],
+                    config=types.GenerateContentConfig(response_mime_type="application/json"),
+                )
+            except errors.APIError as e:
+                if e.code == 429:
                     continue
-                break
-            usage.add_usage(model,0,0,"error")
-            raise
-        except Exception:
-            usage.add_usage(model,0,0,"error")
-            raise
-        ai_read = clean_result(response.text)
-        if ai_read.get("pao_month") is None:
-            result="unreadable"
-        else:
-            result="success"
-        usage.add_usage(model,response.usage_metadata.prompt_token_count,
-                        response.usage_metadata.candidates_token_count,result)
-        return ai_read
-    usage.add_usage(MODEL,0,0,"busy")
+                if e.code == 503:
+                    busy += 1
+                    if busy < BUSY_TRIES:
+                        continue
+                    break
+                await record(model,0,0,"error")
+                raise
+            except Exception:
+                await record(model,0,0,"error")
+                raise
+            ai_read = clean_result(response.text)
+            if ai_read.get("pao_month") is None:
+                result="unreadable"
+            else:
+                result="success"
+            await record(model,response.usage_metadata.prompt_token_count,
+                         response.usage_metadata.candidates_token_count,result)
+            return ai_read
+    await record(MODEL,0,0,"busy")
     raise Busy()
 
-def read_photo(image_bytes):
-    return ask_ai(shrink(image_bytes))
+async def read_photo(image_bytes):
+    small = await asyncio.to_thread(shrink, image_bytes)
+    return await ask_ai(small)
 
 def clean_result(text):
     try:
@@ -122,7 +127,7 @@ if __name__ == "__main__":
     print(a)
 
     with open("samples/test1.jpg", "rb")as f:
-        결과 = read_photo(f.read())
+        결과 = asyncio.run(read_photo(f.read()))
     기록 = usage.load_usage()
     print("기록 건수:", len(기록))
     print("마지막 기록:", 기록[-1])

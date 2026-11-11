@@ -6,11 +6,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BeforeValidator
 
 
-def _user_id(request: Request) -> int:
+async def _user_id(request: Request) -> int:
     return request.session["user_id"]
 
 
-def _session(request: Request) -> dict:
+async def _session(request: Request) -> dict:
     return request.session
 
 

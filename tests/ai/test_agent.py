@@ -1,3 +1,4 @@
+import asyncio
 import sqlite3
 from datetime import date
 
@@ -30,10 +31,14 @@ def 글(text):
 
 
 def 가짜_모델(답들, 받은_대화):
-    def ask(contents):
+    async def ask(contents):
         받은_대화.append(list(contents))
         return 답들.pop(0)
     return ask
+
+
+def 돌리기(*args):
+    return asyncio.run(loop.run(*args))
 
 
 def 표_만들기(만든_표):
@@ -52,7 +57,7 @@ def test_목록_도구는_바로_실행해서_결과를_돌려줌():
     tools.insert_cos(conn, 1, 오늘, "라운드랩", "독도 토너", pao_month=6, open_date="2026-05-14")
     받은 = []
     ask = 가짜_모델([부름("my_cosmetic_list"), 글("독도 토너가 3일 남았어요.")], 받은)
-    turn = loop.run(ask, conn, 1, 오늘, [], "곧 끝나는 거 있어?", 표_만들기([]))
+    turn = 돌리기(ask, conn, 1, 오늘, [], "곧 끝나는 거 있어?", 표_만들기([]))
     assert turn.reply == "독도 토너가 3일 남았어요."
     assert turn.used == ["my_cosmetic_list"]
     결과 = 돌려준_결과(받은[1])
@@ -65,7 +70,7 @@ def test_등록은_카드만_만들고_저장하지_않음():
     만든_표 = []
     ask = 가짜_모델([부름("insert_cos", brand="라운드랩", name="독도 토너", category="토너·스킨", days_ago=1),
                    글("아래 카드를 확인해 주세요.")], [])
-    turn = loop.run(ask, conn, 1, 오늘, [], "라운드랩 독도 토너 어제 깠어", 표_만들기(만든_표))
+    turn = 돌리기(ask, conn, 1, 오늘, [], "라운드랩 독도 토너 어제 깠어", 표_만들기(만든_표))
     assert len(turn.cards) == 1
     assert turn.cards[0]["token"] == "token-1"
     assert "개봉일 2026-11-10" in turn.cards[0]["lines"]
@@ -88,7 +93,7 @@ def test_기간도_종류도_없으면_카드없이_되묻게():
     conn = make_db()
     받은 = []
     ask = 가짜_모델([부름("insert_cos", brand="에스트라", name="크림", days_ago=0), 글("사용기간을 알려 주세요.")], 받은)
-    turn = loop.run(ask, conn, 1, 오늘, [], "에스트라 크림 오늘 뜯었어", 표_만들기([]))
+    turn = 돌리기(ask, conn, 1, 오늘, [], "에스트라 크림 오늘 뜯었어", 표_만들기([]))
     assert turn.cards == []
     assert "error" in 돌려준_결과(받은[1])[0]
 
@@ -109,7 +114,7 @@ def test_빼기는_카드를_확인한_뒤에_빠짐():
     added = tools.insert_cos(conn, 1, 오늘, "라운드랩", "독도 토너", pao_month=6, open_date="2026-05-14")
     만든_표 = []
     ask = 가짜_모델([부름("delete_cos", cos_id=added["id"], reason="used_up"), 글("아래 카드를 확인해 주세요.")], [])
-    turn = loop.run(ask, conn, 1, 오늘, [], "독도 토너 다 썼어", 표_만들기(만든_표))
+    turn = 돌리기(ask, conn, 1, 오늘, [], "독도 토너 다 썼어", 표_만들기(만든_표))
     assert turn.cards[0]["lines"] == ["라운드랩 독도 토너", "이유: 다 썼어요"]
     assert len(tools.my_cosmetic_list(conn, 1, 오늘)) == 1
     tool, run = 만든_표[0]
@@ -123,7 +128,7 @@ def test_남의_화장품은_카드를_안_만듦():
     added = tools.insert_cos(conn, 2, 오늘, "라운드랩", "독도 토너", pao_month=6, open_date="2026-05-14")
     받은 = []
     ask = 가짜_모델([부름("delete_cos", cos_id=added["id"], reason="used_up"), 글("없는 화장품이에요.")], 받은)
-    turn = loop.run(ask, conn, 1, 오늘, [], "독도 토너 다 썼어", 표_만들기([]))
+    turn = 돌리기(ask, conn, 1, 오늘, [], "독도 토너 다 썼어", 표_만들기([]))
     assert turn.cards == []
     assert "error" in 돌려준_결과(받은[1])[0]
     assert len(tools.my_cosmetic_list(conn, 2, 오늘)) == 1
@@ -141,7 +146,7 @@ def test_모르는_도구는_오류를_돌려줌():
     conn = make_db()
     받은 = []
     ask = 가짜_모델([부름("drop_table"), 글("할 수 없어요.")], 받은)
-    loop.run(ask, conn, 1, 오늘, [], "다 지워", 표_만들기([]))
+    돌리기(ask, conn, 1, 오늘, [], "다 지워", 표_만들기([]))
     assert "error" in 돌려준_결과(받은[1])[0]
 
 
@@ -149,7 +154,7 @@ def test_도구만_계속_부르면_정해진_횟수에서_멈춤():
     conn = make_db()
     받은 = []
     ask = 가짜_모델([부름("my_cosmetic_list") for _ in range(loop.MAX_ROUNDS + 3)], 받은)
-    turn = loop.run(ask, conn, 1, 오늘, [], "목록", 표_만들기([]))
+    turn = 돌리기(ask, conn, 1, 오늘, [], "목록", 표_만들기([]))
     assert len(받은) == loop.MAX_ROUNDS
     assert turn.reply == loop.TOO_LONG
 
@@ -157,7 +162,7 @@ def test_도구만_계속_부르면_정해진_횟수에서_멈춤():
 def test_글이_비었는데_카드가_있으면_카드_안내():
     conn = make_db()
     ask = 가짜_모델([부름("insert_cos", brand="라운드랩", name="독도 토너", pao_month=12, days_ago=0), 글("")], [])
-    turn = loop.run(ask, conn, 1, 오늘, [], "라운드랩 독도 토너 오늘 뜯었어 12M", 표_만들기([]))
+    turn = 돌리기(ask, conn, 1, 오늘, [], "라운드랩 독도 토너 오늘 뜯었어 12M", 표_만들기([]))
     assert turn.reply == loop.CARDS_READY
 
 

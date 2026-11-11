@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from datetime import date
 
 from google.genai import types
@@ -18,10 +19,11 @@ def 글(text):
 
 
 def 가짜_나화몬(monkeypatch, 답들):
-    def asker(today):
-        def ask(contents):
+    @asynccontextmanager
+    async def asker(today):
+        async def ask(contents):
             return 답들.pop(0)
-        return ask
+        yield ask
     monkeypatch.setattr(gemini, "asker", asker)
 
 
@@ -65,10 +67,11 @@ def test_고친_카드는_못_씀(app, monkeypatch):
 
 
 def test_붐비면_503(app, monkeypatch):
-    def asker(today):
-        def ask(contents):
+    @asynccontextmanager
+    async def asker(today):
+        async def ask(contents):
             raise gemini.Busy()
-        return ask
+        yield ask
     monkeypatch.setattr(gemini, "asker", asker)
     response = login(app).post("/api/chat", json={"message": "안녕"})
     assert response.status_code == 503
