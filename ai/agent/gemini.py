@@ -15,15 +15,16 @@ class Busy(Exception):
 
 
 @asynccontextmanager
-async def asker(today):
-    """async with asker(today) as ask: 한 번 말하는 동안 연결 하나를 쓰고, 끝나면 닫는다"""
+async def asker(today, models=None):
+    """async with asker(today) as ask: 한 번 말하는 동안 연결 하나를 쓰고, 끝나면 닫는다.
+    models 를 주면 그 모델만 쓴다 (채점표에서 모델끼리 견줄 때)"""
     config = types.GenerateContentConfig(
         system_instruction=prompt.system_text(today),
         tools=[spec.TOOL],
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         temperature=0.2,
     )
-    order = list(vision.MODELS)
+    order = list(models or vision.MODELS)
     async with genai.Client(api_key=os.getenv("GEMINI_API_KEY")).aio as client:
 
         async def ask(contents):
