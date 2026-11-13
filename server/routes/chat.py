@@ -124,6 +124,26 @@ def confirm(body: CardBody, uid: Uid, session: Session):
     if "error" in result:
         return error(result["error"])
     session["chat_done"] = (done + [card["n"]])[-KEEP_DONE:]
+    kind, args = result["undo"]
+    return {"done": result["text"], "undo": actions.make_undo_token(settings.SECRET_KEY, uid, kind, args)}
+
+
+@router.post("/chat/undo")
+def undo(body: CardBody, uid: Uid, session: Session):
+    ticket = actions.read_undo_token(settings.SECRET_KEY, body.token)
+    if ticket is None or ticket["u"] != uid:
+        return error("되돌릴 수 있는 시간(10분)이 지났어요.")
+    undone = session.get("chat_undone", [])
+    if ticket["n"] in undone:
+        return error("이미 되돌렸어요.", 409)
+    conn = storage.connect()
+    try:
+        result = actions.undo(conn, uid, ticket["k"], ticket["a"])
+    finally:
+        conn.close()
+    if "error" in result:
+        return error(result["error"])
+    session["chat_undone"] = (undone + [ticket["n"]])[-KEEP_DONE:]
     return {"done": result["text"]}
 
 

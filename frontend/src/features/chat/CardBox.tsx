@@ -5,9 +5,10 @@ interface CardBoxProps {
   card: CardLine;
   onConfirm: () => void;
   onCancel: () => void;
+  onUndo: () => void;
 }
 
-export function CardBox({ card, onConfirm, onCancel }: CardBoxProps) {
+export function CardBox({ card, onConfirm, onCancel, onUndo }: CardBoxProps) {
   const tint = card.kind === "delete" ? "apricot" : "butter";
   return (
     <div className={glass("card", tint, "ct-card")}>
@@ -23,7 +24,17 @@ export function CardBox({ card, onConfirm, onCancel }: CardBoxProps) {
           </button>
         </div>
       )}
-      {card.state === "done" && <div className="ct-note">{card.note}</div>}
+      {(card.state === "done" || card.state === "undoing") && (
+        <div className="ct-done">
+          <div className="ct-note">{card.note}</div>
+          {card.undo && (
+            <button type="button" className="ct-undo" onClick={onUndo} disabled={card.state === "undoing"}>
+              {card.state === "undoing" ? "되돌리는 중..." : "되돌리기"}
+            </button>
+          )}
+        </div>
+      )}
+      {card.state === "undone" && <div className="ct-note off">{card.note}</div>}
       {card.state === "cancel" && <div className="ct-note off">취소했어요.</div>}
       {card.state === "fail" && <div className="ct-note off">{card.note}</div>}
     </div>

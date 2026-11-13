@@ -135,3 +135,21 @@ def test_붐빈_것도_기록에_남음(app, monkeypatch):
     monkeypatch.setattr(gemini, "asker", asker)
     login(app).post("/api/chat", json={"message": "안녕"})
     assert 기록들() == [("busy", 1, "[]", 0)]
+
+def test_확인한_등록을_되돌리고_두_번은_안_됨(app, monkeypatch):
+    client = login(app)
+    token = 등록_카드_받기(client, monkeypatch)["cards"][0]["token"]
+    undo = client.post("/api/chat/confirm", json={"token": token}).json()["undo"]
+    response = client.post("/api/chat/undo", json={"token": undo})
+    assert response.status_code == 200
+    assert response.json()["done"].startswith("등록을 되돌렸어요")
+    assert client.get("/api/cosmetics").json()["items"] == []
+    assert client.post("/api/chat/undo", json={"token": undo}).status_code == 409
+
+
+def test_남의_되돌리기_표는_못_씀(app, monkeypatch):
+    client = login(app, "a")
+    token = 등록_카드_받기(client, monkeypatch)["cards"][0]["token"]
+    undo = client.post("/api/chat/confirm", json={"token": token}).json()["undo"]
+    assert login(app, "b").post("/api/chat/undo", json={"token": undo}).status_code == 400
+    assert len(client.get("/api/cosmetics").json()["items"]) == 1

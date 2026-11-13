@@ -86,7 +86,7 @@ def test_확인을_누르면_그때_저장():
     conn = make_db()
     run = {"brand": "라운드랩", "name": "독도 토너", "category": "토너·스킨", "pao_month": None, "open_date": "2026-11-10"}
     result = actions.execute(conn, 1, 오늘, "insert_cos", run)
-    assert result == {"text": "등록했어요. 라운드랩 독도 토너, 2027-05-10까지예요."}
+    assert result["text"] == "등록했어요. 라운드랩 독도 토너, 2027-05-10까지예요."
     saved = conn.execute("SELECT pao_month, pao_guessed FROM cosmetics").fetchone()
     assert (saved["pao_month"], saved["pao_guessed"]) == (6, 1)
 
@@ -120,7 +120,7 @@ def test_빼기는_카드를_확인한_뒤에_빠짐():
     assert turn.cards[0]["lines"] == ["라운드랩 독도 토너", "이유: 다 썼어요"]
     assert len(tools.my_cosmetic_list(conn, 1, 오늘)) == 1
     tool, run = 만든_표[0]
-    assert actions.execute(conn, 1, 오늘, tool, run) == {"text": "화장대에서 뺐어요. 라운드랩 독도 토너"}
+    assert actions.execute(conn, 1, 오늘, tool, run)["text"] == "화장대에서 뺐어요. 라운드랩 독도 토너"
     assert tools.my_cosmetic_list(conn, 1, 오늘) == []
     assert tools.my_deleted_summary(conn, 1)["by_reason"]["used_up"] == 1
 
@@ -250,3 +250,37 @@ def test_끝까지_돌면_멈췄다고_표시():
     ask = 가짜_모델([부름("my_cosmetic_list") for _ in range(loop.MAX_ROUNDS)], [])
     turn = 돌리기(ask, conn, 1, 오늘, [], "목록", 표_만들기([]))
     assert turn.stopped and turn.rounds == loop.MAX_ROUNDS
+
+def test_등록을_되돌리면_흔적없이_빠짐():
+    conn = make_db()
+    run = {"brand": "라운드랩", "name": "독도 토너", "category": "토너·스킨", "pao_month": None, "open_date": "2026-11-10"}
+    kind, args = actions.execute(conn, 1, 오늘, "insert_cos", run)["undo"]
+    assert actions.undo(conn, 1, kind, args) == {"text": "등록을 되돌렸어요. 라운드랩 독도 토너"}
+    assert tools.my_cosmetic_list(conn, 1, 오늘) == []
+    assert tools.my_deleted_summary(conn, 1)["mistakes"] == 0
+
+
+def test_빼기를_되돌리면_다시_화장대로():
+    conn = make_db()
+    added = tools.insert_cos(conn, 1, 오늘, "라운드랩", "독도 토너", pao_month=6, open_date="2026-05-14", category="토너·스킨")
+    kind, args = actions.execute(conn, 1, 오늘, "delete_cos", {"cos_id": added["id"], "reason": "used_up"})["undo"]
+    assert actions.undo(conn, 1, kind, args) == {"text": "화장대에 다시 넣었어요. 라운드랩 독도 토너"}
+    back = tools.my_cosmetic_list(conn, 1, 오늘)
+    assert [(item["name"], item["pao_expiry"], item["category"]) for item in back] == [("독도 토너", "2026-11-14", "토너·스킨")]
+    assert tools.my_deleted_summary(conn, 1)["total"] == 0
+
+
+def test_남의_등록은_되돌릴_수_없음():
+    conn = make_db()
+    added = tools.insert_cos(conn, 2, 오늘, "라운드랩", "독도 토너", pao_month=6, open_date="2026-05-14")
+    assert "error" in actions.undo(conn, 1, "undo_insert", {"cos_id": added["id"], "label": "x"})
+    assert len(tools.my_cosmetic_list(conn, 2, 오늘)) == 1
+
+
+def test_되돌리기_표는_서명과_시간을_확인(monkeypatch):
+    token = actions.make_undo_token("secret", 1, "undo_insert", {"cos_id": 3, "label": "x"})
+    assert actions.read_undo_token("secret", token)["k"] == "undo_insert"
+    assert actions.read_undo_token("other", token) is None
+    assert actions.read_token("secret", token) is None
+    monkeypatch.setattr(actions, "UNDO_SECONDS", -1)
+    assert actions.read_undo_token("secret", token) is None

@@ -102,18 +102,64 @@ def plan(conn, user_id, today, tool, args):
     return plan_delete(conn, user_id, args)
 
 
+KEEP = ("brand", "name", "open_date", "pao_month", "pao_expiry", "category", "pao_guessed")
+
+
 def execute(conn, user_id, today: date, tool, run):
-    """확인을 누른 뒤. 사용자에게 보여 줄 {"text"} 또는 {"error"}"""
+    """확인을 누른 뒤. 사용자에게 보여 줄 {"text", "undo": (되돌리는 일, 값)} 또는 {"error"}"""
     if tool == "insert_cos":
         result = tools.insert_cos(conn, user_id, today, run["brand"], run["name"], pao_month=run["pao_month"],
                                   open_date=run["open_date"], category=run["category"])
         if "error" in result:
             return {"error": "등록하지 못했어요. 다시 말해 주세요."}
-        return {"text": f"등록했어요. {run['brand']} {run['name']}, {result['pao_expiry']}까지예요."}
+        return {"text": f"등록했어요. {run['brand']} {run['name']}, {result['pao_expiry']}까지예요.",
+                "undo": ("undo_insert", {"cos_id": result["id"], "label": f"{run['brand']} {run['name']}"})}
     if tool == "delete_cos":
-        row = conn.execute("SELECT brand, name FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, run["cos_id"])).fetchone()
+        row = conn.execute("SELECT * FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, run["cos_id"])).fetchone()
         result = tools.delete_cos(conn, user_id, today, run["cos_id"], run["reason"])
         if row is None or "error" in result:
             return {"error": "이미 빠졌거나 없는 화장품이에요."}
-        return {"text": f"화장대에서 뺐어요. {row['brand']} {row['name']}"}
+        deleted_id = conn.execute("SELECT MAX(id) FROM deleted WHERE user_id = ?", (user_id,)).fetchone()[0]
+        saved = {key: row[key] for key in KEEP}
+        return {"text": f"화장대에서 뺐어요. {row['brand']} {row['name']}",
+                "undo": ("undo_delete", {"row": saved, "deleted_id": deleted_id})}
     return {"error": "할 수 없는 일이에요."}
+
+
+def undo(conn, user_id, kind, args):
+    """되돌리기. 등록은 흔적 없이 지우고, 빼기는 화장대에 다시 넣고 뺀 기록도 지운다"""
+    if kind == "undo_insert":
+        gone = conn.execute("DELETE FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, args["cos_id"])).rowcount
+        conn.commit()
+        if gone == 0:
+            return {"error": "이미 빠졌거나 없는 화장품이에요."}
+        return {"text": f"등록을 되돌렸어요. {args['label']}"}
+    if kind == "undo_delete":
+        row = args["row"]
+        conn.execute(f"INSERT INTO cosmetics ({', '.join(KEEP)}, user_id) VALUES ({', '.join('?' * (len(KEEP) + 1))})",
+                     tuple(row[key] for key in KEEP) + (user_id,))
+        conn.execute("DELETE FROM deleted WHERE user_id = ? AND id = ?", (user_id, args["deleted_id"]))
+        conn.commit()
+        return {"text": f"화장대에 다시 넣었어요. {row['brand']} {row['name']}"}
+    return {"error": "할 수 없는 일이에요."}
+
+
+UNDO_SECONDS = 10 * 60
+
+
+def _undo_signer(secret):
+    return URLSafeTimedSerializer(secret, salt="nahwa-chat-undo")
+
+
+def make_undo_token(secret, user_id, kind, args):
+    return _undo_signer(secret).dumps({"u": user_id, "k": kind, "a": args, "n": secrets.token_hex(8)})
+
+
+def read_undo_token(secret, token):
+    try:
+        data = _undo_signer(secret).loads(token, max_age=UNDO_SECONDS)
+    except (BadSignature, ValueError):
+        return None
+    if not isinstance(data, dict) or not {"u", "k", "a", "n"} <= set(data):
+        return None
+    return data

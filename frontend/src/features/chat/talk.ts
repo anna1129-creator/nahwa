@@ -1,11 +1,12 @@
 import type { ChatCard, ChatLink, ChatSaid } from "../../api/types";
 import { readSession, writeSession } from "../../lib/safeStorage";
 
-export type CardState = "ask" | "sending" | "done" | "cancel" | "fail";
+export type CardState = "ask" | "sending" | "done" | "cancel" | "fail" | "undoing" | "undone";
 
 export interface CardLine extends ChatCard {
   state: CardState;
   note: string;
+  undo?: string;
 }
 
 export interface TalkLine {
@@ -46,7 +47,12 @@ export function loadTalk(): TalkLine[] {
     return (saved as TalkLine[]).map((line) => ({
       ...line,
       links: line.links ?? [],
-      cards: line.cards.map((card) => (card.state === "sending" ? { ...card, state: "ask" } : card)),
+      cards: line.cards.map((card) => {
+        if (card.state === "sending") {
+          return { ...card, state: "ask" };
+        }
+        return card.state === "undoing" ? { ...card, state: "done" } : card;
+      }),
     }));
   } catch {
     return [INTRO];

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { confirmCard, reportAnswer, sendChat } from "../api/endpoints";
+import { confirmCard, reportAnswer, sendChat, undoCard } from "../api/endpoints";
 import { GlassMon } from "../components/mascot/GlassMon";
 import { Page } from "../components/layout/Page";
 import { CardBox } from "../features/chat/CardBox";
@@ -52,8 +52,18 @@ export default function ChatPage() {
   const confirm = (lineId: number, card: CardLine) => {
     changeCard(lineId, card.token, { state: "sending" });
     confirmCard(card.token)
-      .then((answer) => changeCard(lineId, card.token, { state: "done", note: answer.done }))
+      .then((answer) => changeCard(lineId, card.token, { state: "done", note: answer.done, undo: answer.undo }))
       .catch((e: Error) => changeCard(lineId, card.token, { state: "fail", note: e.message }));
+  };
+
+  const undo = (lineId: number, card: CardLine) => {
+    if (!card.undo) {
+      return;
+    }
+    changeCard(lineId, card.token, { state: "undoing" });
+    undoCard(card.undo)
+      .then((answer) => changeCard(lineId, card.token, { state: "undone", note: answer.done, undo: undefined }))
+      .catch((e: Error) => changeCard(lineId, card.token, { state: "done", note: e.message, undo: undefined }));
   };
 
   const report = (line: TalkLine) => {
@@ -93,7 +103,7 @@ export default function ChatPage() {
             )}
             {line.cards.map((card) => (
               <CardBox key={card.token} card={card} onConfirm={() => confirm(line.id, card)}
-                onCancel={() => changeCard(line.id, card.token, { state: "cancel" })} />
+                onCancel={() => changeCard(line.id, card.token, { state: "cancel" })} onUndo={() => undo(line.id, card)} />
             ))}
             {!line.intro && !line.failed && (
               <button type="button" className="ct-report" onClick={() => report(line)} disabled={line.reported}>
