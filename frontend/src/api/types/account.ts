@@ -24,6 +24,24 @@ export interface AdminNumbers {
   kinds: AdminBar[];
   reasons: AdminBar[];
   chat_reports: ChatReport[];
+  agent: AgentRuns;
+}
+
+export interface AgentFailure {
+  status: string;
+  rounds: number;
+  tools: string[];
+  ms: number;
+  error: string;
+  created_at: string;
+}
+
+export interface AgentRuns {
+  total: number;
+  failed: number;
+  avg_ms: number;
+  tools: AdminBar[];
+  failures: AgentFailure[];
 }
 
 export interface ChatReport {

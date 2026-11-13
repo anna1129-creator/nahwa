@@ -25,6 +25,8 @@ class Turn:
     cards: list = field(default_factory=list)
     used: list = field(default_factory=list)
     links: list = field(default_factory=list)
+    rounds: int = 0
+    stopped: bool = False
 
 
 def _said(role, text):
@@ -78,19 +80,23 @@ async def call_tool(db, user_id, today, call, cards, sign, links):
     return result
 
 
-async def run(ask, db, user_id, today, history, message, sign):
+async def run(ask, db, user_id, today, history, message, sign, trace=None):
     """await ask(contents) 는 모델 응답을 돌려주는 비동기 함수, db() 는 `with db() as conn` 으로 쓰는 SQLite 연결,
     sign(tool, run) 은 카드 표를 만드는 함수 (테스트에서 가짜로 바꾼다).
+    trace 에 사전을 넘기면 도는 동안 바퀴 수와 부른 도구를 적어 둔다 (중간에 실패해도 어디까지 갔는지 남기려고).
     모델을 기다리는 동안도, 도구가 DB 를 읽는 동안도 이벤트 루프를 붙잡지 않는다"""
+    trace = trace if trace is not None else {}
     contents = history_contents(history) + [_said("user", message)]
     cards, used, links = [], [], []
-    for _ in range(MAX_ROUNDS):
+    trace["used"] = used
+    for rounds in range(1, MAX_ROUNDS + 1):
+        trace["rounds"] = rounds
         response = await ask(contents)
         calls = response.function_calls or []
         if not calls:
             text = (response.text or "").strip()
             fallback = CARDS_READY if cards else (LINK_READY if links else NO_TEXT)
-            return Turn(reply=text or fallback, cards=cards, used=used, links=links)
+            return Turn(reply=text or fallback, cards=cards, used=used, links=links, rounds=rounds)
         contents.append(response.candidates[0].content)
         parts = []
         for call in calls:
@@ -99,4 +105,4 @@ async def run(ask, db, user_id, today, history, message, sign):
             reply = types.FunctionResponse(id=call.id, name=call.name, response={"result": result})
             parts.append(types.Part(function_response=reply))
         contents.append(types.Content(role="user", parts=parts))
-    return Turn(reply=CARDS_READY if cards else TOO_LONG, cards=cards, used=used, links=links)
+    return Turn(reply=CARDS_READY if cards else TOO_LONG, cards=cards, used=used, links=links, rounds=MAX_ROUNDS, stopped=True)

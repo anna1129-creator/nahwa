@@ -3,7 +3,7 @@ from datetime import date
 
 from fastapi import APIRouter
 
-from ai.agent import reports
+from ai.agent import reports, runs
 from db import stats, storage
 from server import settings
 from server.deps import Uid, error
@@ -39,6 +39,14 @@ def admin(uid: Uid):
         "kinds": _bars(stats.cosmetics_by_category(conn)),
         "reasons": _bars(stats.deleted_by_reason(conn), REASON_NAME),
         "chat_reports": reports.recent(conn),
+    }
+    run_day = runs.summary(conn, today)
+    numbers["agent"] = {
+        "total": run_day["total"],
+        "failed": run_day["failed"],
+        "avg_ms": run_day["avg_ms"],
+        "tools": _bars(run_day["tools"]),
+        "failures": runs.failures(conn),
     }
     conn.close()
     return numbers

@@ -227,3 +227,26 @@ def test_없는_화면은_단추없이_오류():
     turn = 돌리기(ask, conn, 1, 오늘, [], "카지노 가자", 표_만들기([]))
     assert turn.links == []
     assert "error" in 돌려준_결과(받은[1])[0]
+
+def test_중간에_실패해도_어디까지_갔는지_남음():
+    conn = make_db()
+    trace = {}
+
+    async def ask(contents):
+        if len(contents) > 1:
+            raise RuntimeError("model down")
+        return 부름("my_cosmetic_list")
+
+    try:
+        asyncio.run(loop.run(ask, lambda: nullcontext(conn), 1, 오늘, [], "목록", 표_만들기([]), trace))
+    except RuntimeError:
+        pass
+    assert trace["rounds"] == 2
+    assert trace["used"] == ["my_cosmetic_list"]
+
+
+def test_끝까지_돌면_멈췄다고_표시():
+    conn = make_db()
+    ask = 가짜_모델([부름("my_cosmetic_list") for _ in range(loop.MAX_ROUNDS)], [])
+    turn = 돌리기(ask, conn, 1, 오늘, [], "목록", 표_만들기([]))
+    assert turn.stopped and turn.rounds == loop.MAX_ROUNDS

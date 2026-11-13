@@ -2,7 +2,7 @@ import sqlite3
 import os
 from db import storage
 from ai import usage
-from ai.agent import reports
+from ai.agent import reports, runs
 from cosmetics import report
 
 DB_PATH = os.path.join(storage.base_dir, "data", "nahwa.db")
@@ -215,8 +215,9 @@ conn.execute("""
 CREATE TABLE IF NOT EXISTS visits (user_id INTEGER NOT NULL, day TEXT NOT NULL, UNIQUE(user_id, day))
 """)
 
-# 나화몬 답변 신고 (ai/agent/reports.py 도 처음 쓸 때 같은 표를 만든다)
+# 나화몬 답변 신고 · 실행 기록 (ai/agent/reports.py · runs.py 도 처음 쓸 때 같은 표를 만든다)
 conn.execute(reports.TABLE)
+conn.execute(runs.TABLE)
 
 # Play 에서 받은 앱으로 연 날 (visits 는 브라우저로 들어온 날도 세므로 따로 둔다)
 conn.execute("""

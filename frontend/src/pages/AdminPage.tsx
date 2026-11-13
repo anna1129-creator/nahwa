@@ -32,6 +32,24 @@ export default function AdminPage() {
           <Bars rows={data.kinds} />
           <h2 className="sec">삭제한 이유</h2>
           <Bars rows={data.reasons} />
+          <h2 className="sec">나화몬 실행 기록</h2>
+          <div className="ad-tiles">
+            <Tile cap="오늘 대화" value={`${data.agent.total}번`} sub={`실패 ${data.agent.failed}번`} />
+            <Tile cap="평균 걸린 시간" value={`${(data.agent.avg_ms / 1000).toFixed(1)}초`} sub="한 번 말할 때" />
+          </div>
+          <h2 className="sec">오늘 부른 도구</h2>
+          <Bars rows={data.agent.tools} />
+          <h2 className="sec">실패한 대화</h2>
+          <div className={glass("card", "clear", "ad-card")}>
+            {data.agent.failures.length === 0 && <div className="ad-row"><span>아직 없어요</span></div>}
+            {data.agent.failures.map((row, i) => (
+              <div key={i} className="ad-report">
+                <div className="ad-cap">{row.created_at} · {(row.ms / 1000).toFixed(1)}초 · {row.rounds}바퀴</div>
+                <div>{row.status}{row.error && ` (${row.error})`}</div>
+                <div className="ad-cap">{row.tools.length > 0 ? row.tools.join(" → ") : "도구 없음"}</div>
+              </div>
+            ))}
+          </div>
           <h2 className="sec">나화몬 답변 신고</h2>
           <div className={glass("card", "clear", "ad-card")}>
             {data.chat_reports.length === 0 && <div className="ad-row"><span>아직 없어요</span></div>}

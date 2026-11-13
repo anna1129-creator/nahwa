@@ -113,3 +113,25 @@ def test_정원_단추가_답에_실려_옴(app, monkeypatch):
     response = login(app).post("/api/chat", json={"message": "정원게임할래!"})
     assert response.status_code == 200
     assert response.json()["links"] == [{"to": "/garden", "label": "나화몬 정원"}]
+
+def 기록들():
+    conn = storage.connect()
+    rows = conn.execute("SELECT status, rounds, tools, cards FROM agent_runs ORDER BY id").fetchall()
+    conn.close()
+    return [tuple(row) for row in rows]
+
+
+def test_말할_때마다_실행_기록이_남음(app, monkeypatch):
+    등록_카드_받기(login(app), monkeypatch)
+    assert 기록들() == [("ok", 2, '["insert_cos"]', 1)]
+
+
+def test_붐빈_것도_기록에_남음(app, monkeypatch):
+    @asynccontextmanager
+    async def asker(today):
+        async def ask(contents):
+            raise gemini.Busy()
+        yield ask
+    monkeypatch.setattr(gemini, "asker", asker)
+    login(app).post("/api/chat", json={"message": "안녕"})
+    assert 기록들() == [("busy", 1, "[]", 0)]

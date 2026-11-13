@@ -1,6 +1,7 @@
 """나화몬에게 말하기: 말하기 · 카드 확인 · 답변 신고"""
 import asyncio
 import logging
+import time
 from contextlib import closing
 from datetime import date
 from typing import Literal
@@ -9,7 +10,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from ai import usage
-from ai.agent import actions, gemini, loop, reports
+from ai.agent import actions, gemini, loop, reports, runs
 from db import storage
 from server import settings
 from server.deps import Session, Uid, error
@@ -76,16 +77,35 @@ async def chat(body: ChatBody, uid: Uid, session: Session):
         return limited
     today = date.today()
     history = [said.model_dump() for said in body.history]
+    trace = {}
+    started = time.perf_counter()
     try:
         async with gemini.asker(today) as ask:
             turn = await loop.run(ask, _db, uid, today, history, message,
-                                  lambda tool, run: actions.make_token(settings.SECRET_KEY, uid, tool, run))
+                                  lambda tool, run: actions.make_token(settings.SECRET_KEY, uid, tool, run), trace)
     except gemini.Busy:
+        await _log_run(uid, "busy", trace, started)
         return error("지금 나화몬이 붐벼요. 잠시 뒤 다시 말해 주세요.", 503)
-    except Exception:
+    except Exception as e:
         log.exception("chat")
+        await _log_run(uid, "error", trace, started, type(e).__name__)
         return error("답을 만들지 못했어요. 잠시 뒤 다시 말해 주세요.", 500)
+    await _log_run(uid, "too_long" if turn.stopped else "ok", trace, started, cards=len(turn.cards), links=len(turn.links))
     return {"reply": turn.reply, "cards": turn.cards, "links": turn.links}
+
+
+async def _log_run(uid, status, trace, started, error_name="", cards=0, links=0):
+    """실행 기록을 다른 스레드에서 쓴다. 기록이 실패해도 답은 그대로 보낸다"""
+    ms = round((time.perf_counter() - started) * 1000)
+
+    def write():
+        with _db() as conn:
+            runs.add(conn, uid, status, trace.get("rounds", 0), trace.get("used", []), cards, links, ms, error_name)
+
+    try:
+        await asyncio.to_thread(write)
+    except Exception:
+        log.exception("agent run log")
 
 
 @router.post("/chat/confirm")
