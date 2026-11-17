@@ -122,14 +122,9 @@ def delete_subscription(user_id, endpoint):
 
 def delete_user(user_id):
     conn = connect()
-    conn.execute("DELETE FROM cosmetics WHERE user_id=?",(user_id,))
-    conn.execute("DELETE FROM deleted WHERE user_id=?",(user_id,))
-    conn.execute("DELETE FROM push_subscriptions WHERE user_id=?",(user_id,))
-    # 정원과 심리테스트 표는 한 번이라도 열어야 생기므로, 있을 때만 지운다
-    tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
-    for t in ("garden_plots", "garden_stats", "garden_picks", "garden_rpg", "village", "village_buildings", "village_items",
-              "village_orders", "village_decor", "quiz_state", "quiz_results", "visits", "app_opens", "chat_reports", "agent_runs"):
-        if t in tables:
+    tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+    for t in tables:
+        if t != "users" and "user_id" in schema.columns(conn, t):
             conn.execute(f"DELETE FROM {t} WHERE user_id=?", (user_id,))
     conn.execute("DELETE FROM users WHERE id=?",(user_id, ))
     conn.commit()
