@@ -20,6 +20,7 @@ def make_db():
         pao_guessed INTEGER DEFAULT 0)""")
     conn.execute("""CREATE TABLE deleted(id INTEGER PRIMARY KEY AUTOINCREMENT, reason TEXT NOT NULL, days_open INTEGER,
         pao_month INTEGER, brand TEXT, name TEXT, created_at TEXT NOT NULL, user_id INTEGER, category TEXT, cosmetic_id INTEGER)""")
+    conn.execute("CREATE TABLE cosmetic_ingredients(user_id INTEGER, cosmetic_id INTEGER, ingredient_id INTEGER, position INTEGER)")
     return conn
 
 

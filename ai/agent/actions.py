@@ -213,6 +213,7 @@ def undo(conn, user_id, kind, args):
     """되돌리기. 등록은 흔적 없이 지우고, 빼기는 같은 번호로 화장대에 다시 넣고 뺀 기록도 지우고, 고치기는 고치기 전 값으로 돌린다"""
     if kind == "undo_insert":
         gone = conn.execute("DELETE FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, args["cos_id"])).rowcount
+        conn.execute("DELETE FROM cosmetic_ingredients WHERE user_id = ? AND cosmetic_id = ?", (user_id, args["cos_id"]))
         conn.commit()
         if gone == 0:
             return {"error": "이미 빠졌거나 없는 화장품이에요."}

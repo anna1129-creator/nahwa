@@ -252,7 +252,23 @@ def _deleted_link(conn):
     conn.execute("CREATE INDEX IF NOT EXISTS idx_deleted_cosmetic ON deleted(cosmetic_id)")
 
 
-STEPS = [_base, _indexes, _chat_cards, _chat_quota, _run_tokens, _deleted_link]
+def _ingredients(conn):
+    conn.execute("""CREATE TABLE IF NOT EXISTS ingredients(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS cosmetic_ingredients(
+        user_id INTEGER NOT NULL,
+        cosmetic_id INTEGER NOT NULL,
+        ingredient_id INTEGER NOT NULL,
+        position INTEGER NOT NULL,
+        PRIMARY KEY(cosmetic_id, ingredient_id)
+    )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_ci_ingredient ON cosmetic_ingredients(ingredient_id)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_ci_user ON cosmetic_ingredients(user_id, cosmetic_id)")
+
+
+STEPS = [_base, _indexes, _chat_cards, _chat_quota, _run_tokens, _deleted_link, _ingredients]
 LATEST = len(STEPS)
 
 
