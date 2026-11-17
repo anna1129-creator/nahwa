@@ -232,7 +232,16 @@ def _chat_cards(conn):
     conn.execute("CREATE INDEX IF NOT EXISTS idx_chat_cards_created ON chat_cards(created_at)")
 
 
-STEPS = [_base, _indexes, _chat_cards]
+def _chat_quota(conn):
+    conn.execute("""CREATE TABLE IF NOT EXISTS chat_quota(
+        user_id INTEGER NOT NULL,
+        day TEXT NOT NULL,
+        count INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY(user_id, day)
+    )""")
+
+
+STEPS = [_base, _indexes, _chat_cards, _chat_quota]
 LATEST = len(STEPS)
 
 

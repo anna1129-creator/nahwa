@@ -174,3 +174,25 @@ def test_되돌리기도_확인_전_쿠키로_두_번은_안_됨(app, monkeypatc
     same_tap = guest(app)
     same_tap.cookies.set("session", before, domain="testserver.local")
     assert same_tap.post("/api/chat/undo", json={"token": undo}).status_code == 409
+
+
+def test_하루_횟수는_다시_로그인해도_이어서_셈(app, monkeypatch):
+    from server.routes import chat as chat_route
+    monkeypatch.setattr(chat_route, "DAILY_CHATS", 3)
+    가짜_나화몬(monkeypatch, [글("안녕하세요.") for _ in range(10)])
+    first = login(app, "same-person")
+    assert [first.post("/api/chat", json={"message": "안녕"}).status_code for _ in range(2)] == [200, 200]
+    again = login(app, "same-person")
+    assert [again.post("/api/chat", json={"message": "안녕"}).status_code for _ in range(2)] == [200, 429]
+
+
+def test_둘러보기_횟수는_쿠키를_처음_것으로_바꿔도_이어서_셈(app, monkeypatch):
+    가짜_나화몬(monkeypatch, [글("안녕하세요.") for _ in range(10)])
+    uid = storage.get_or_create_user("guest-2")
+    fresh = session.encode({"user_id": uid, "guest": True, "seen_day": str(date.today())})
+    codes = []
+    for _ in range(6):
+        client = guest(app)
+        client.cookies.set("session", fresh, domain="testserver.local")
+        codes.append(client.post("/api/chat", json={"message": "안녕"}).status_code)
+    assert codes == [200, 200, 200, 200, 200, 403]

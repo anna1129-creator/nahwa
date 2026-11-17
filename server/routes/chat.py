@@ -10,7 +10,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from ai import usage
-from ai.agent import actions, claims, gemini, loop, reports, runs
+from ai.agent import actions, claims, gemini, loop, quota, reports, runs
 from db import storage
 from server import settings
 from server.deps import Session, Uid, error
@@ -47,20 +47,15 @@ def _db():
     return closing(storage.connect())
 
 
-def _count(session):
-    """하루 · 둘러보기 횟수를 넘었으면 돌려줄 오류, 아니면 None (센다)"""
-    if session.get("guest"):
-        if session.get("chat_total", 0) >= GUEST_CHATS:
-            return error(f"둘러보기에서는 나화몬과 {GUEST_CHATS}번까지 이야기할 수 있어요.", 403)
-        session["chat_total"] = session.get("chat_total", 0) + 1
-        return None
-    today = str(date.today())
-    if session.get("chat_day") != today:
-        session["chat_day"] = today
-        session["chat_count"] = 0
-    if session["chat_count"] >= DAILY_CHATS:
-        return error("오늘은 나화몬이 많이 이야기해서 쉬고 있어요. 내일 다시 와 주세요.", 429)
-    session["chat_count"] += 1
+def _count(uid, is_guest):
+    """하루 · 둘러보기 횟수를 넘었으면 돌려줄 오류, 아니면 None (서버 DB 에 센다)"""
+    with _db() as conn:
+        if is_guest:
+            if not quota.take(conn, uid, quota.EVER, GUEST_CHATS):
+                return error(f"둘러보기에서는 나화몬과 {GUEST_CHATS}번까지 이야기할 수 있어요.", 403)
+            return None
+        if not quota.take(conn, uid, str(date.today()), DAILY_CHATS):
+            return error("오늘은 나화몬이 많이 이야기해서 쉬고 있어요. 내일 다시 와 주세요.", 429)
     return None
 
 
@@ -71,7 +66,7 @@ async def chat(body: ChatBody, uid: Uid, session: Session):
         return error("할 말을 적어 주세요.")
     if await asyncio.to_thread(usage.over_budget):
         return error("이번 달 예산을 다 써서 나화몬이 쉬고 있어요.", 503)
-    limited = _count(session)
+    limited = await asyncio.to_thread(_count, uid, bool(session.get("guest")))
     if limited is not None:
         return limited
     today = date.today()
