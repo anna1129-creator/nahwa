@@ -2,6 +2,7 @@
 export interface IngredientList {
   names: string[];
   suspects: string[];
+  roles: Record<string, string>;
 }
 
 export interface IngredientRead {
@@ -13,6 +14,7 @@ export interface SuspectItem {
   bad: number;
   good: number;
   gap: number;
+  role: string | null;
 }
 
 export interface Suspects {

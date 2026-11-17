@@ -7,6 +7,17 @@ import "./ingredients.css";
 
 type Mode = "view" | "edit";
 
+const PLAIN = new Set(["기타", "용제·베이스"]);
+
+export function roleSummary(names: string[], roles: Record<string, string>): string {
+  const counts = new Map<string, number>();
+  for (const name of names) {
+    const role = roles[name];
+    if (role && !PLAIN.has(role)) counts.set(role, (counts.get(role) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]).map(([role, n]) => `${role} ${n}`).join(" · ");
+}
+
 function messageOf(e: unknown) {
   return e instanceof ApiError ? e.message : "잠시 뒤에 다시 해 주세요.";
 }
@@ -20,6 +31,8 @@ export function IngredientsPanel({ id }: { id: number }) {
   const camera = useRef<HTMLInputElement>(null);
   const names = data?.names ?? [];
   const flagged = data?.suspects ?? [];
+  const roles = data?.roles ?? {};
+  const summary = roleSummary(names, roles);
 
   const startEdit = (text: string) => {
     setDraft(text);
@@ -63,8 +76,16 @@ export function IngredientsPanel({ id }: { id: number }) {
 
       {mode === "view" && names.length > 0 && (
         <ul className="ing-chips">
-          {names.map((name) => <li key={name} className={flagged.includes(name) ? "ing-chip ing-warn" : "ing-chip"}>{name}</li>)}
+          {names.map((name) => (
+            <li key={name} className={flagged.includes(name) ? "ing-chip ing-warn" : "ing-chip"}>
+              <span>{name}</span>
+              {roles[name] && !PLAIN.has(roles[name]) && <small className="ing-role">{roles[name]}</small>}
+            </li>
+          ))}
         </ul>
+      )}
+      {mode === "view" && summary && (
+        <p className="ing-summary">{summary}<small> · AI 가 나눈 참고 분류예요</small></p>
       )}
       {mode === "view" && flagged.length > 0 && (
         <p className="ing-flag">예전에 안 맞았던 제품에 자주 있던 성분: {flagged.join(" · ")}<br /><small>진단이 아니라 내 기록에서 겹친 거예요.</small></p>

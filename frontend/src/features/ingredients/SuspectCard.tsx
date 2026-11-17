@@ -15,7 +15,7 @@ export function SuspectCard() {
       <ul className="sus-list">
         {data.items.map((item) => (
           <li key={item.name} className="sus-row">
-            <b>{item.name}</b>
+            <b>{item.name}{item.role && item.role !== "기타" && <small className="ing-role">{item.role}</small>}</b>
             <span>안 맞음 {item.bad}/{data.bad_total} · 다 씀 {item.good}/{data.good_total}</span>
           </li>
         ))}
