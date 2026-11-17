@@ -186,22 +186,7 @@ def tickets(gift, made, used):
 
 
 def _connect():
-    conn = storage.connect()
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS quiz_state(
-        user_id INTEGER PRIMARY KEY,
-        gift INTEGER NOT NULL DEFAULT 0,
-        used INTEGER NOT NULL DEFAULT 0
-    )""")
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS quiz_results(
-        user_id INTEGER NOT NULL,
-        quiz TEXT NOT NULL,
-        result TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        UNIQUE(user_id, quiz)
-    )""")
-    return conn
+    return storage.connect()
 
 
 def enter(user_id):

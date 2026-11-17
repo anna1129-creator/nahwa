@@ -6,6 +6,7 @@ import sqlite3
 import os
 from datetime import datetime, timedelta
 from cosmetics import date_utils
+from db import schema
 import secrets
 
 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +21,7 @@ DB_PATH = os.path.join(base_dir, "data", "nahwa.db")
 def connect():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
+    schema.migrate(conn)
     return conn
 
 def load_all(user_id):

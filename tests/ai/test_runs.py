@@ -1,11 +1,13 @@
 import sqlite3
 
 from ai.agent import runs
+from db import schema
 
 
 def make_db():
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
+    schema.migrate(conn)
     return conn
 
 

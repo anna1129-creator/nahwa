@@ -57,23 +57,7 @@ def pick_exp(points):
 
 
 def _connect():
-    conn = storage.connect()
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS garden_rpg(
-        user_id INTEGER PRIMARY KEY,
-        exp INTEGER NOT NULL DEFAULT 0,
-        tonics INTEGER NOT NULL DEFAULT 0,
-        quest_day TEXT,
-        q_water INTEGER NOT NULL DEFAULT 0,
-        q_plant INTEGER NOT NULL DEFAULT 0,
-        q_pick INTEGER NOT NULL DEFAULT 0,
-        q_deliver INTEGER NOT NULL DEFAULT 0,
-        q_claimed TEXT NOT NULL DEFAULT ''
-    )""")
-    # 마을 부탁 퀘스트가 생기기 전에 만들어진 표에도 칸을 붙인다
-    if "q_deliver" not in [c[1] for c in conn.execute("PRAGMA table_info(garden_rpg)")]:
-        conn.execute("ALTER TABLE garden_rpg ADD COLUMN q_deliver INTEGER NOT NULL DEFAULT 0")
-    return conn
+    return storage.connect()
 
 
 def _row(conn, user_id, now):

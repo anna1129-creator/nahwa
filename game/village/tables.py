@@ -1,4 +1,4 @@
-"""마을 표 만들기와 여러 파일이 같이 쓰는 읽기 · 쓰기: 시간 글자 · 꿀 · 건물 줄 · 창고"""
+"""마을 여러 파일이 같이 쓰는 읽기 · 쓰기: 시간 글자 · 꿀 · 건물 줄 · 창고 (표 모양은 db/schema.py)"""
 from datetime import datetime
 import math
 
@@ -23,56 +23,7 @@ def seconds_left(end, now):
 
 
 def connect():
-    conn = storage.connect()
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS village(
-        user_id INTEGER PRIMARY KEY,
-        honey INTEGER NOT NULL DEFAULT 0,
-        seed_day TEXT,
-        seed_bought INTEGER NOT NULL DEFAULT 0
-    )""")
-    # 건물 하나에 한 줄. work_end 는 짓기 · 레벨 올리기가 끝나는 때 (없으면 쉬는 중), opened 는 처음 다 지은 뒤 열어 봤는지
-    # made_at 은 꿀벌집이 꿀을 모으기 시작한 때, job · job_end 는 공방에서 만드는 것과 끝나는 때
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS village_buildings(
-        user_id INTEGER NOT NULL,
-        kind TEXT NOT NULL,
-        level INTEGER NOT NULL DEFAULT 1,
-        opened INTEGER NOT NULL DEFAULT 0,
-        work_end TEXT,
-        made_at TEXT,
-        job TEXT,
-        job_end TEXT,
-        PRIMARY KEY(user_id, kind)
-    )""")
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS village_items(
-        user_id INTEGER NOT NULL,
-        item TEXT NOT NULL,
-        count INTEGER NOT NULL DEFAULT 0,
-        PRIMARY KEY(user_id, item)
-    )""")
-    # 부탁 칸 하나에 한 줄. wants 가 비어 있으면 ready_at 에 새 부탁이 온다
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS village_orders(
-        user_id INTEGER NOT NULL,
-        slot INTEGER NOT NULL,
-        who TEXT NOT NULL DEFAULT '',
-        wants TEXT NOT NULL DEFAULT '',
-        honey INTEGER NOT NULL DEFAULT 0,
-        exp INTEGER NOT NULL DEFAULT 0,
-        gift TEXT NOT NULL DEFAULT '',
-        ready_at TEXT NOT NULL,
-        PRIMARY KEY(user_id, slot)
-    )""")
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS village_decor(
-        user_id INTEGER NOT NULL,
-        spot INTEGER NOT NULL,
-        kind TEXT NOT NULL,
-        PRIMARY KEY(user_id, spot)
-    )""")
-    return conn
+    return storage.connect()
 
 
 def ensure(conn, user_id, now):
