@@ -203,7 +203,25 @@ def _base(conn):
             conn.execute("UPDATE garden_stats SET coupons_made = coupons_used")
 
 
-STEPS = [_base]
+INDEXES = [
+    "CREATE INDEX IF NOT EXISTS idx_cosmetics_user ON cosmetics(user_id, pao_expiry)",
+    "CREATE INDEX IF NOT EXISTS idx_deleted_user ON deleted(user_id, reason)",
+    "CREATE INDEX IF NOT EXISTS idx_push_user ON push_subscriptions(user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_users_created ON users(created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_usage_created ON usage(created_at, input_tokens, output_tokens)",
+    "CREATE INDEX IF NOT EXISTS idx_runs_created ON agent_runs(created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_picks_user ON garden_picks(user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_visits_day ON visits(day, user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_app_opens_day ON app_opens(day, user_id)",
+]
+
+
+def _indexes(conn):
+    for sql in INDEXES:
+        conn.execute(sql)
+
+
+STEPS = [_base, _indexes]
 LATEST = len(STEPS)
 
 

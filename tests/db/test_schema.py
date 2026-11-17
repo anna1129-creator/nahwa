@@ -35,6 +35,29 @@ def test_예전_모양의_DB에는_없는_칸만_붙이고_쿠폰_수를_옮김(
     assert conn.execute("SELECT coupons_made FROM garden_stats WHERE user_id = 1").fetchone()[0] == 2
 
 
+def 실행_계획(conn, sql, args):
+    return " ".join(row[3] for row in conn.execute("EXPLAIN QUERY PLAN " + sql, args))
+
+
+def test_자주_읽는_곳은_표_전체를_훑지_않고_인덱스로_찾음():
+    conn = 빈_db()
+    schema.migrate(conn)
+    assert "USING INDEX idx_cosmetics_user" in 실행_계획(conn, "SELECT * FROM cosmetics WHERE user_id = ? ORDER BY pao_expiry", (1,))
+    assert "idx_runs_created" in 실행_계획(conn, "SELECT * FROM agent_runs WHERE created_at >= ? AND created_at < ?", ("2026-11-18", "2026-11-18~"))
+    assert "COVERING INDEX idx_usage_created" in 실행_계획(
+        conn, "SELECT SUM(input_tokens), SUM(output_tokens) FROM usage WHERE created_at >= ? AND created_at < ?", ("2026-11", "2026-11~"))
+
+
+def test_날짜_앞부분으로_찾으면_그날_그달만_셈():
+    conn = 빈_db()
+    schema.migrate(conn)
+    conn.executemany("INSERT INTO visits (user_id, day) VALUES (?, ?)",
+                     [(1, "2026-10-31"), (1, "2026-11-01"), (2, "2026-11-30"), (3, "2026-12-01")])
+    from db import stats
+    assert stats.count_visitors(conn, "2026-11") == 2
+    assert stats.count_visitors(conn, "2026-11-01") == 1
+
+
 def test_이미_최신이면_아무것도_하지_않음():
     conn = 빈_db()
     schema.migrate(conn)

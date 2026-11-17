@@ -44,7 +44,7 @@ def is_admin(google_sub, admin_sub):
 def token_usage(conn, start):
     row = conn.execute(
         "SELECT COALESCE(SUM(input_tokens), 0), COALESCE(SUM(output_tokens), 0) FROM usage "
-        "WHERE created_at LIKE ?", (start + "%",)).fetchone()
+        "WHERE created_at >= ? AND created_at < ?", (start, start + "~")).fetchone()
     return (row[0], row[1])
 
 def record_visit(conn, user_id, day):
@@ -57,7 +57,7 @@ def record_app_open(conn, user_id, day):
 
 def count_visitors(conn, start):
     row = conn.execute(
-        "SELECT COUNT(DISTINCT user_id) FROM visits WHERE day LIKE ?", (start + "%",)).fetchone()
+        "SELECT COUNT(DISTINCT user_id) FROM visits WHERE day >= ? AND day < ?", (start, start + "~")).fetchone()
     return row[0]
 
 def with_percent(rows):

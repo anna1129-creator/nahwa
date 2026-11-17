@@ -16,7 +16,8 @@ def add(conn, user_id, status, rounds=0, tools=(), cards=0, links=0, ms=0, error
 
 def summary(conn, day):
     """그날의 횟수 · 결과별 횟수 · 평균 시간(밀리초) · 도구별 횟수"""
-    rows = conn.execute("SELECT status, tools, ms FROM agent_runs WHERE created_at LIKE ?", (day + "%",)).fetchall()
+    rows = conn.execute("SELECT status, tools, ms FROM agent_runs WHERE created_at >= ? AND created_at < ?",
+                        (day, day + "~")).fetchall()
     by_status, tools = {}, {}
     for row in rows:
         by_status[row["status"]] = by_status.get(row["status"], 0) + 1
