@@ -1,6 +1,6 @@
 import asyncio
 
-from ai import ingredient_reader
+from ai import gemini_json, ingredient_reader
 
 
 def test_모델이_보낸_목록을_정리함():
@@ -36,7 +36,7 @@ def test_읽은_결과는_ing_로_따로_적음(monkeypatch):
     async def 적기(model, i, o, result):
         적은.append(result)
 
-    monkeypatch.setattr(ingredient_reader.genai, "Client", lambda api_key=None: type("손님", (), {"aio": 비동기()})())
+    monkeypatch.setattr(gemini_json.genai, "Client", lambda api_key=None: type("손님", (), {"aio": 비동기()})())
     monkeypatch.setattr(ingredient_reader.vision, "record", 적기)
     monkeypatch.setattr(ingredient_reader.vision, "shrink", lambda data, side: data)
     assert asyncio.run(ingredient_reader.read(b"jpeg")) == ["정제수", "판테놀"]
