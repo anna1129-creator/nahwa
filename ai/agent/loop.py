@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from google.genai import types
 
 from ai import tools
-from ai.agent import actions
+from ai.agent import actions, queries
 from ai.agent.spec import NAV_TOOLS, READ_TOOLS, SCREENS, WRITE_TOOLS
 
 MAX_ROUNDS = 5
@@ -49,6 +49,8 @@ def tool_in_thread(db, user_id, today, name, args, sign):
             return tools.my_cosmetic_list(conn, user_id, today), None
         if name == "my_deleted_summary":
             return tools.my_deleted_summary(conn, user_id), None
+        if name == "search_cos":
+            return queries.search(conn, user_id, today, args), None
         card, run = actions.plan(conn, user_id, today, name, args)
         if card is None:
             return run, None

@@ -215,3 +215,16 @@ def test_실행_기록에_모델과_토큰이_같이_남음(app, monkeypatch):
     row = conn.execute("SELECT model, tokens_in, tokens_out FROM agent_runs").fetchone()
     conn.close()
     assert tuple(row) == ("gemini-3.5-flash-lite", 900, 40)
+
+
+def test_조건으로_찾고_고치기_카드를_확인하면_바뀜(app, monkeypatch):
+    client = login(app)
+    client.post("/api/cosmetics", json={"brand": "라운드랩", "name": "독도 토너", "open_date": "2026-11-01", "pao_month": 6})
+    items = client.get("/api/cosmetics").json()["items"]
+    cos_id = items[0]["id"]
+    가짜_나화몬(monkeypatch, [부름("search_cos", brand="라운드"), 부름("update_cos", cos_id=cos_id, field="pao_month", value="12"),
+                         글("아래 카드를 확인해 주세요.")])
+    data = client.post("/api/chat", json={"message": "라운드랩 토너 사용기간 12개월로 고쳐 줘", "history": []}).json()
+    assert data["cards"][0]["kind"] == "update"
+    assert client.post("/api/chat/confirm", json={"token": data["cards"][0]["token"]}).status_code == 200
+    assert client.get("/api/cosmetics").json()["items"][0]["pao_month"] == 12

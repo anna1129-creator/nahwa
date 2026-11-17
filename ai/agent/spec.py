@@ -5,9 +5,10 @@ from cosmetics.category import CATEGORIES
 
 SMALL_CATEGORIES = [small for smalls in CATEGORIES.values() for small in smalls]
 REASONS = ["used_up", "expired", "not_suitable", "mistake"]
+FIELDS = ["brand", "name", "open_date", "pao_month", "category"]
 
-READ_TOOLS = {"my_cosmetic_list", "my_deleted_summary"}
-WRITE_TOOLS = {"insert_cos", "delete_cos"}
+READ_TOOLS = {"my_cosmetic_list", "my_deleted_summary", "search_cos"}
+WRITE_TOOLS = {"insert_cos", "delete_cos", "update_cos"}
 NAV_TOOLS = {"open_screen"}
 
 SCREENS = {
@@ -36,6 +37,23 @@ DECLARATIONS = [
         description=(
             "Summary of cosmetics the user removed: total (mistakes excluded), mistakes, "
             "by_reason counts for used_up / expired / not_suitable, and by_category counts."
+        ),
+    ),
+    types.FunctionDeclaration(
+        name="search_cos",
+        description=(
+            "Find the user's cosmetics by conditions, most urgent first. Use it instead of my_cosmetic_list when the user "
+            "asks about a brand, part of a product name, a kind of product, or what ends within some days. "
+            "Every condition is optional; send only what the user said. Returns count and items like my_cosmetic_list."
+        ),
+        parameters=S(
+            type="OBJECT",
+            properties={
+                "brand": S(type="STRING", description="Part of the brand name"),
+                "name": S(type="STRING", description="Part of the product name"),
+                "category": S(type="STRING", enum=SMALL_CATEGORIES, description="Kind of product"),
+                "max_days_left": S(type="INTEGER", description="Only items whose days_left is this or less (already past ones included)"),
+            },
         ),
     ),
     types.FunctionDeclaration(
@@ -72,6 +90,23 @@ DECLARATIONS = [
                 "reason": S(type="STRING", enum=REASONS),
             },
             required=["cos_id", "reason"],
+        ),
+    ),
+    types.FunctionDeclaration(
+        name="update_cos",
+        description=(
+            "Fix one field of one cosmetic on the user's shelf. Get cos_id from my_cosmetic_list or search_cos first. "
+            "field: brand, name, open_date (send YYYY-MM-DD), pao_month (months, like 12), category (one of the app's kinds). "
+            "The last usable day is recalculated. This only shows a confirm card to the user; nothing changes until the user presses confirm."
+        ),
+        parameters=S(
+            type="OBJECT",
+            properties={
+                "cos_id": S(type="INTEGER", description="id from my_cosmetic_list or search_cos"),
+                "field": S(type="STRING", enum=FIELDS),
+                "value": S(type="STRING", description="New value as text, like '2026-11-01' or '12'"),
+            },
+            required=["cos_id", "field", "value"],
         ),
     ),
     types.FunctionDeclaration(

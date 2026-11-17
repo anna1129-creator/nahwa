@@ -306,3 +306,55 @@ def test_빼기와_같은_때_다른_빼기가_끼어들어도_내_기록을_되
     left = [row["name"] for row in conn.execute("SELECT name FROM deleted")]
     assert left == ["아토베리어 크림"]
     assert [row["name"] for row in conn.execute("SELECT name FROM cosmetics")] == ["독도 토너"]
+
+
+def 화장대_하나(conn):
+    conn.execute("INSERT INTO cosmetics (brand, name, open_date, pao_month, pao_expiry, category, pao_guessed, user_id) "
+                 "VALUES ('라운드랩', '독도 토너', '2026-05-14', 6, '2026-11-14', '토너·스킨', 1, 1)")
+    conn.commit()
+    return conn.execute("SELECT id FROM cosmetics").fetchone()[0]
+
+
+def test_고치기는_카드만_만들고_기한을_다시_계산해_보여줌():
+    conn = make_db()
+    cos_id = 화장대_하나(conn)
+    card, run = actions.plan(conn, 1, date(2026, 11, 18), "update_cos", {"cos_id": cos_id, "field": "pao_month", "value": "12"})
+    assert card["kind"] == "update"
+    assert card["lines"] == ["라운드랩 독도 토너", "사용기간: 6개월 → 12개월", "2027-05-14까지 쓸 수 있어요"]
+    assert run == {"cos_id": cos_id, "field": "pao_month", "value": 12}
+    assert conn.execute("SELECT pao_month FROM cosmetics").fetchone()[0] == 6
+
+
+def test_고치기_값이_이상하면_카드없이_모델에게_되돌려줌():
+    conn = make_db()
+    cos_id = 화장대_하나(conn)
+    today = date(2026, 11, 18)
+    for args in ({"cos_id": cos_id, "field": "pao_month", "value": "100"},
+                 {"cos_id": cos_id, "field": "open_date", "value": "2027-01-01"},
+                 {"cos_id": cos_id, "field": "user_id", "value": "2"},
+                 {"cos_id": 999, "field": "name", "value": "어성초 토너"},
+                 {"cos_id": cos_id, "field": "name", "value": "독도 토너"}):
+        card, problem = actions.plan(conn, 1, today, "update_cos", args)
+        assert card is None and "error" in problem
+
+
+def test_고치기를_확인하면_바뀌고_되돌리면_원래대로():
+    conn = make_db()
+    cos_id = 화장대_하나(conn)
+    today = date(2026, 11, 18)
+    _, run = actions.plan(conn, 1, today, "update_cos", {"cos_id": cos_id, "field": "open_date", "value": "2026-06-01"})
+    done = actions.execute(conn, 1, today, "update_cos", run)
+    assert done["text"] == "고쳤어요. 라운드랩 독도 토너, 개봉일 2026-06-01"
+    row = conn.execute("SELECT open_date, pao_expiry, pao_guessed FROM cosmetics").fetchone()
+    assert tuple(row) == ("2026-06-01", "2026-12-01", 1)
+    assert actions.undo(conn, 1, *done["undo"])["text"] == "고친 것을 되돌렸어요. 라운드랩 독도 토너"
+    assert tuple(conn.execute("SELECT open_date, pao_expiry, pao_guessed FROM cosmetics").fetchone()) == ("2026-05-14", "2026-11-14", 1)
+
+
+def test_사용기간을_사람이_고치면_종류로_예상한_표시를_지움():
+    conn = make_db()
+    cos_id = 화장대_하나(conn)
+    today = date(2026, 11, 18)
+    _, run = actions.plan(conn, 1, today, "update_cos", {"cos_id": cos_id, "field": "pao_month", "value": "12"})
+    actions.execute(conn, 1, today, "update_cos", run)
+    assert conn.execute("SELECT pao_guessed FROM cosmetics").fetchone()[0] == 0

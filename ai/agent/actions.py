@@ -1,4 +1,4 @@
-"""등록 · 빼기 확인 카드: 모델이 부른 값을 검사해 카드로 만들고, 사용자가 확인하면 그때 ai/tools.py 를 부른다"""
+"""등록 · 빼기 · 고치기 확인 카드: 모델이 부른 값을 검사해 카드로 만들고, 사용자가 확인하면 그때 실행한다 (등록 · 빼기는 ai/tools.py)"""
 import secrets
 from datetime import date
 
@@ -96,9 +96,74 @@ def plan_delete(conn, user_id, args):
     return {"kind": "delete", "title": "화장대에서 뺄까요?", "lines": lines}, {"cos_id": cos_id, "reason": reason}
 
 
+FIELDS = {"brand": "브랜드", "name": "이름", "open_date": "개봉일", "pao_month": "사용기간", "category": "종류"}
+
+
+def _shown(field, value):
+    if field == "pao_month":
+        return f"{value}개월"
+    if field == "category" and not value:
+        return "고르지 않음"
+    return str(value)
+
+
+def _new_value(field, value, today):
+    """(바꿀 값, None) 또는 (None, 모델에게 돌려줄 오류)"""
+    if field in ("brand", "name"):
+        text = _text(value)
+        return (text, None) if text else (None, {"error": f"Send the new {field} as text."})
+    if field == "category":
+        if value in SMALL_CATEGORIES:
+            return value, None
+        return None, {"error": "category must be one of: " + ", ".join(SMALL_CATEGORIES)}
+    if field == "pao_month":
+        try:
+            month = int(str(value).strip())
+        except ValueError:
+            month = 0
+        if not 1 <= month <= 60:
+            return None, {"error": "pao_month must be a whole number of months from 1 to 60."}
+        return month, None
+    try:
+        opened = date_utils.to_date(str(value).strip())
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return None, {"error": "Send open_date as YYYY-MM-DD."}
+    if opened > today:
+        return None, {"error": "open_date cannot be in the future."}
+    return str(opened), None
+
+
+def _expiry(row, field, value):
+    open_date = value if field == "open_date" else row["open_date"]
+    pao = value if field == "pao_month" else row["pao_month"]
+    return str(date_utils.add_month(date_utils.to_date(open_date), pao))
+
+
+def plan_update(conn, user_id, today, args):
+    cos_id = _whole(args.get("cos_id"))
+    field = args.get("field")
+    if field not in FIELDS:
+        return None, {"error": "field must be one of: " + ", ".join(FIELDS)}
+    row = None
+    if cos_id is not None:
+        row = conn.execute("SELECT * FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, cos_id)).fetchone()
+    if row is None:
+        return None, {"error": "This cos_id is not on the user's shelf. Call my_cosmetic_list or search_cos to find the id."}
+    value, problem = _new_value(field, args.get("value"), today)
+    if problem is not None:
+        return None, problem
+    if str(row[field]) == str(value):
+        return None, {"error": "That is already the current value. Ask the user what they want to change."}
+    lines = [f"{row['brand']} {row['name']}", f"{FIELDS[field]}: {_shown(field, row[field])} → {_shown(field, value)}",
+             f"{_expiry(row, field, value)}까지 쓸 수 있어요"]
+    return {"kind": "update", "title": "이렇게 고칠까요?", "lines": lines}, {"cos_id": cos_id, "field": field, "value": value}
+
+
 def plan(conn, user_id, today, tool, args):
     if tool == "insert_cos":
         return plan_insert(today, args)
+    if tool == "update_cos":
+        return plan_update(conn, user_id, today, args)
     return plan_delete(conn, user_id, args)
 
 
@@ -126,11 +191,24 @@ def execute(conn, user_id, today: date, tool, run):
         saved = {key: row[key] for key in KEEP}
         return {"text": f"화장대에서 뺐어요. {row['brand']} {row['name']}",
                 "undo": ("undo_delete", {"row": saved, "deleted_id": deleted_id})}
+    if tool == "update_cos" and run.get("field") in FIELDS:
+        row = conn.execute("SELECT * FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, run["cos_id"])).fetchone()
+        if row is None:
+            return {"error": "이미 빠졌거나 없는 화장품이에요."}
+        field, value = run["field"], run["value"]
+        guessed = 0 if field == "pao_month" else row["pao_guessed"]
+        conn.execute(f"UPDATE cosmetics SET {field} = ?, pao_expiry = ?, pao_guessed = ? WHERE user_id = ? AND id = ?",
+                     (value, _expiry(row, field, value), guessed, user_id, run["cos_id"]))
+        conn.commit()
+        label = f"{value if field == 'brand' else row['brand']} {value if field == 'name' else row['name']}"
+        before = {"field": field, "value": row[field], "pao_expiry": row["pao_expiry"], "pao_guessed": row["pao_guessed"]}
+        return {"text": f"고쳤어요. {label}, {FIELDS[field]} {_shown(field, value)}",
+                "undo": ("undo_update", {"cos_id": run["cos_id"], "before": before, "label": label})}
     return {"error": "할 수 없는 일이에요."}
 
 
 def undo(conn, user_id, kind, args):
-    """되돌리기. 등록은 흔적 없이 지우고, 빼기는 화장대에 다시 넣고 뺀 기록도 지운다"""
+    """되돌리기. 등록은 흔적 없이 지우고, 빼기는 화장대에 다시 넣고 뺀 기록도 지우고, 고치기는 고치기 전 값으로 돌린다"""
     if kind == "undo_insert":
         gone = conn.execute("DELETE FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, args["cos_id"])).rowcount
         conn.commit()
@@ -144,6 +222,14 @@ def undo(conn, user_id, kind, args):
         conn.execute("DELETE FROM deleted WHERE user_id = ? AND id = ?", (user_id, args["deleted_id"]))
         conn.commit()
         return {"text": f"화장대에 다시 넣었어요. {row['brand']} {row['name']}"}
+    if kind == "undo_update" and args["before"]["field"] in FIELDS:
+        before = args["before"]
+        gone = conn.execute(f"UPDATE cosmetics SET {before['field']} = ?, pao_expiry = ?, pao_guessed = ? WHERE user_id = ? AND id = ?",
+                            (before["value"], before["pao_expiry"], before["pao_guessed"], user_id, args["cos_id"])).rowcount
+        conn.commit()
+        if gone == 0:
+            return {"error": "이미 빠졌거나 없는 화장품이에요."}
+        return {"text": f"고친 것을 되돌렸어요. {args['label']}"}
     return {"error": "할 수 없는 일이에요."}
 
 
