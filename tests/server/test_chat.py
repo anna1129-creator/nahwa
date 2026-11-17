@@ -252,3 +252,25 @@ def test_화장대에서_뺀_기록도_원래_화장품을_가리킴(app):
     conn = storage.connect()
     assert conn.execute("SELECT cosmetic_id FROM deleted").fetchone()[0] == cos_id
     conn.close()
+
+
+def test_나화몬이_성분으로_찾아서_답함(app, monkeypatch):
+    client = login(app)
+    client.post("/api/cosmetics", json={"brand": "라운드랩", "name": "독도 토너", "open_date": "2026-11-01", "pao_month": 6})
+    cid = client.get("/api/cosmetics").json()["items"][0]["id"]
+    client.put(f"/api/cosmetics/{cid}/ingredients", json={"text": "정제수, 향료"})
+    받은 = []
+
+    @asynccontextmanager
+    async def asker(today):
+        answers = [부름("find_by_ingredient", ingredient="향료"), 글("독도 토너에 향료가 들어 있어요.")]
+
+        async def ask(contents):
+            받은.append(contents)
+            return answers.pop(0)
+        yield ask
+    monkeypatch.setattr(gemini, "asker", asker)
+    data = client.post("/api/chat", json={"message": "향료 들어간 거 있어?", "history": []}).json()
+    assert data["reply"] == "독도 토너에 향료가 들어 있어요."
+    tool_result = 받은[1][-1].parts[0].function_response.response["result"]
+    assert tool_result["items"][0]["name"] == "독도 토너" and tool_result["without_ingredient_list"] == 0

@@ -7,7 +7,7 @@ SMALL_CATEGORIES = [small for smalls in CATEGORIES.values() for small in smalls]
 REASONS = ["used_up", "expired", "not_suitable", "mistake"]
 FIELDS = ["brand", "name", "open_date", "pao_month", "category"]
 
-READ_TOOLS = {"my_cosmetic_list", "my_deleted_summary", "search_cos"}
+READ_TOOLS = {"my_cosmetic_list", "my_deleted_summary", "search_cos", "cosmetic_ingredients", "find_by_ingredient", "my_suspect_ingredients"}
 WRITE_TOOLS = {"insert_cos", "delete_cos", "update_cos"}
 NAV_TOOLS = {"open_screen"}
 
@@ -54,6 +54,33 @@ DECLARATIONS = [
                 "category": S(type="STRING", enum=SMALL_CATEGORIES, description="Kind of product"),
                 "max_days_left": S(type="INTEGER", description="Only items whose days_left is this or less (already past ones included)"),
             },
+        ),
+    ),
+    types.FunctionDeclaration(
+        name="cosmetic_ingredients",
+        description=(
+            "The saved full ingredient list (전성분) of one cosmetic on the user's shelf, in label order. "
+            "saved is false when the user has not saved it yet. Get cos_id from my_cosmetic_list or search_cos first."
+        ),
+        parameters=S(type="OBJECT", properties={"cos_id": S(type="INTEGER", description="id from my_cosmetic_list or search_cos")},
+                     required=["cos_id"]),
+    ),
+    types.FunctionDeclaration(
+        name="find_by_ingredient",
+        description=(
+            "Find the user's current cosmetics whose saved ingredient list contains this ingredient (part of the name is fine, "
+            "e.g. '향료', '알코올', '나이아신'). Also returns without_ingredient_list: how many cosmetics have no saved list, "
+            "so the answer may be incomplete."
+        ),
+        parameters=S(type="OBJECT", properties={"ingredient": S(type="STRING", description="Ingredient name or part of it, as the user said")},
+                     required=["ingredient"]),
+    ),
+    types.FunctionDeclaration(
+        name="my_suspect_ingredients",
+        description=(
+            "Ingredients that appeared more often in products the user removed as not_suitable than in products they used up. "
+            "Only products with a saved ingredient list count, and only ingredients found in 2 or more not_suitable products. "
+            "This is an overlap in the user's records, not a diagnosis or a cause."
         ),
     ),
     types.FunctionDeclaration(

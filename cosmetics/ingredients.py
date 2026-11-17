@@ -91,3 +91,37 @@ def suspects(conn, user_id, min_bad=MIN_BAD, limit=10):
     rows = conn.execute(SUSPECTS, {"uid": user_id, "min_bad": min_bad, "limit": limit}).fetchall()
     items = [{"name": row[0], "bad": row[1], "good": row[2], "gap": round(row[3], 2)} for row in rows]
     return {"bad_total": bad_n, "good_total": good_n, "min_bad": min_bad, "items": items}
+
+
+def of_cosmetic(conn, user_id, cosmetic_id):
+    """나화몬 도구: 화장대에 있는 화장품 한 개의 전성분"""
+    if isinstance(cosmetic_id, float) and cosmetic_id.is_integer():
+        cosmetic_id = int(cosmetic_id)
+    row = None
+    if isinstance(cosmetic_id, int) and not isinstance(cosmetic_id, bool):
+        row = conn.execute("SELECT brand, name FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, cosmetic_id)).fetchone()
+    if row is None:
+        return {"error": "This cos_id is not on the user's shelf. Call my_cosmetic_list or search_cos to find the id."}
+    names = load(conn, user_id, cosmetic_id)
+    return {"brand": row[0], "name": row[1], "saved": bool(names), "ingredients": names}
+
+
+def find(conn, user_id, text):
+    """나화몬 도구: 화장대에 있는 화장품 중 이 성분(이름 일부)이 들어 있는 것. 전성분을 저장하지 않은 화장품 수도 같이 알려 준다"""
+    text = clean(text) if isinstance(text, str) else ""
+    if not text:
+        return {"error": "Send part of an ingredient name."}
+    pattern = "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    rows = conn.execute(
+        "SELECT c.id, c.brand, c.name, c.pao_expiry, i.name FROM cosmetics c "
+        "JOIN cosmetic_ingredients ci ON ci.user_id = c.user_id AND ci.cosmetic_id = c.id "
+        "JOIN ingredients i ON i.id = ci.ingredient_id "
+        "WHERE c.user_id = ? AND i.name LIKE ? ESCAPE '\\' ORDER BY c.pao_expiry, c.id, ci.position", (user_id, pattern)).fetchall()
+    items = {}
+    for cosmetic_id, brand, name, expiry, matched in rows:
+        item = items.setdefault(cosmetic_id, {"id": cosmetic_id, "brand": brand, "name": name, "pao_expiry": expiry, "matched": []})
+        item["matched"].append(matched)
+    unsaved = conn.execute(
+        "SELECT COUNT(*) FROM cosmetics c WHERE c.user_id = ? AND NOT EXISTS "
+        "(SELECT 1 FROM cosmetic_ingredients ci WHERE ci.user_id = c.user_id AND ci.cosmetic_id = c.id)", (user_id,)).fetchone()[0]
+    return {"count": len(items), "items": list(items.values()), "without_ingredient_list": unsaved}

@@ -67,3 +67,31 @@ def test_다른_사람_기록은_섞이지_않음():
 
 def test_기록이_없으면_빈_결과():
     assert ingredients.suspects(make_db(), 1) == {"bad_total": 0, "good_total": 0, "min_bad": 2, "items": []}
+
+
+def 화장대(conn):
+    conn.execute("INSERT INTO cosmetics (id, brand, name, open_date, pao_month, pao_expiry, user_id) VALUES "
+                 "(1, '라운드랩', '독도 토너', '2026-05-01', 12, '2027-05-01', 1), "
+                 "(2, '에스트라', '아토베리어 크림', '2026-09-01', 12, '2027-09-01', 1), "
+                 "(3, '아이소이', '세럼', '2026-10-01', 6, '2027-04-01', 1)")
+    ingredients.save(conn, 1, 1, ["정제수", "향료", "알코올"])
+    ingredients.save(conn, 1, 2, ["정제수", "세라마이드엔피", "합성향료"])
+
+
+def test_전성분_보기는_내_화장대_것만():
+    conn = make_db()
+    화장대(conn)
+    assert ingredients.of_cosmetic(conn, 1, 1) == {"brand": "라운드랩", "name": "독도 토너", "saved": True, "ingredients": ["정제수", "향료", "알코올"]}
+    assert ingredients.of_cosmetic(conn, 1, 3)["saved"] is False
+    assert "error" in ingredients.of_cosmetic(conn, 2, 1)
+    assert "error" in ingredients.of_cosmetic(conn, 1, "1")
+
+
+def test_성분으로_찾으면_들어_있는_화장품과_전성분_없는_화장품_수():
+    conn = make_db()
+    화장대(conn)
+    result = ingredients.find(conn, 1, "향료")
+    assert [(item["name"], item["matched"]) for item in result["items"]] == [("독도 토너", ["향료"]), ("아토베리어 크림", ["합성향료"])]
+    assert result["without_ingredient_list"] == 1
+    assert ingredients.find(conn, 1, "%")["count"] == 0
+    assert "error" in ingredients.find(conn, 1, "  ")

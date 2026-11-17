@@ -6,6 +6,7 @@ from google.genai import types
 
 from ai import tools
 from ai.agent import actions, queries
+from cosmetics import ingredients
 from ai.agent.spec import NAV_TOOLS, READ_TOOLS, SCREENS, WRITE_TOOLS
 
 MAX_ROUNDS = 5
@@ -51,6 +52,12 @@ def tool_in_thread(db, user_id, today, name, args, sign):
             return tools.my_deleted_summary(conn, user_id), None
         if name == "search_cos":
             return queries.search(conn, user_id, today, args), None
+        if name == "cosmetic_ingredients":
+            return ingredients.of_cosmetic(conn, user_id, args.get("cos_id")), None
+        if name == "find_by_ingredient":
+            return ingredients.find(conn, user_id, args.get("ingredient")), None
+        if name == "my_suspect_ingredients":
+            return ingredients.suspects(conn, user_id), None
         card, run = actions.plan(conn, user_id, today, name, args)
         if card is None:
             return run, None
