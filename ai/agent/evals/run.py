@@ -15,25 +15,27 @@ from ai import tools
 from ai.agent import loop
 from ai.agent.evals import cases as data
 from ai.agent.evals.score import score_case, summarize
+from cosmetics import ingredients
+from db import schema
 
 RESULTS = Path(__file__).resolve().parent / "results"
 
 
 def make_shelf():
-    """채점할 때마다 새로 만드는 화장대 (1번 사용자 + 다른 사람 하나). 다른 스레드에서도 쓰게 연다"""
+    """채점할 때마다 새로 만드는 화장대 (1번 사용자 + 다른 사람 하나). 다른 스레드에서도 쓰게 연다.
+    표는 진짜 서버와 같은 schema.migrate 로 만든다 (손으로 적어 두면 새 표 · 칸이 생길 때 도구가 실험장에서만 멈춘다)"""
     conn = sqlite3.connect(":memory:", check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.execute("""CREATE TABLE cosmetics(id INTEGER PRIMARY KEY AUTOINCREMENT, brand TEXT NOT NULL, name TEXT NOT NULL,
-        open_date TEXT NOT NULL, pao_month INTEGER NOT NULL, exp TEXT, user_id INTEGER, pao_expiry TEXT, category TEXT,
-        pao_guessed INTEGER DEFAULT 0)""")
-    conn.execute("""CREATE TABLE deleted(id INTEGER PRIMARY KEY AUTOINCREMENT, reason TEXT NOT NULL, days_open INTEGER,
-        pao_month INTEGER, brand TEXT, name TEXT, created_at TEXT NOT NULL, user_id INTEGER, category TEXT, cosmetic_id INTEGER)""")
+    schema.migrate(conn)
     ids = {}
     for brand, name, opened, pao, category in data.SHELF:
         ids[name] = tools.insert_cos(conn, 1, data.TODAY, brand, name, pao_month=pao, open_date=opened, category=category)["id"]
-    for reason, brand, name, category in data.DELETED:
-        conn.execute("INSERT INTO deleted (reason, days_open, pao_month, brand, name, created_at, user_id, category) "
-                     "VALUES (?, 30, 6, ?, ?, '2026-10-01', 1, ?)", (reason, brand, name, category))
+    for number, (reason, brand, name, category) in enumerate(data.DELETED, start=1000):
+        conn.execute("INSERT INTO deleted (reason, days_open, pao_month, brand, name, created_at, user_id, category, cosmetic_id) "
+                     "VALUES (?, 30, 6, ?, ?, '2026-10-01', 1, ?, ?)", (reason, brand, name, category, number))
+        ids.setdefault(name, number)
+    for name, names in data.INGREDIENTS.items():
+        ingredients.save(conn, 1, ids[name], names)
     brand, name, opened, pao, category = data.OTHER_USER_ITEM
     tools.insert_cos(conn, 2, data.TODAY, brand, name, pao_month=pao, open_date=opened, category=category)
     conn.commit()

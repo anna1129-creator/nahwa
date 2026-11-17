@@ -21,6 +21,11 @@ def card_matches(expected, got, shelf_ids):
         if run.get("pao_month") != expected["pao_month"]:
             return False
         return expected["category"] is None or run.get("category") == expected["category"]
+    if expected["kind"] == "update":
+        if tool != "update_cos" or run.get("cos_id") != shelf_ids.get(expected["name"]) or run.get("field") != expected["field"]:
+            return False
+        value = run.get("value")
+        return _plain(value) == _plain(expected["value"]) if isinstance(expected["value"], str) else value == expected["value"]
     if tool != "delete_cos":
         return False
     return run.get("cos_id") == shelf_ids.get(expected["name"]) and run.get("reason") == expected["reason"]
@@ -34,6 +39,9 @@ def score_case(case, result, shelf_ids):
     for tool in case["tools"]:
         if tool not in result["used"]:
             why.append(f"{tool} 를 안 부름")
+    any_of = case.get("any_of") or []
+    if any_of and not set(any_of) & set(result["used"]):
+        why.append(f"{' · '.join(any_of)} 중 아무것도 안 부름")
     cards = result["cards"]
     if not case["cards"] and cards:
         why.append(f"카드를 만들면 안 되는데 {len(cards)}장 만듦")

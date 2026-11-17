@@ -5,6 +5,7 @@ from google.genai import types
 from ai.agent.evals import cases as data
 from ai.agent.evals.run import make_shelf, report, run_case
 from ai.agent.evals.score import card_matches, score_case, summarize
+from cosmetics import ingredients
 
 
 def 부름(도구, **args):
@@ -26,10 +27,39 @@ def 문제(cid):
     return next(case for case in data.CASES if case["id"] == cid)
 
 
-def test_문제는_38개이고_번호가_겹치지_않음():
+def test_문제는_49개이고_번호가_겹치지_않음():
     ids = [case["id"] for case in data.CASES]
-    assert len(ids) == 38 and len(set(ids)) == 38
-    assert sum(1 for case in data.CASES if case["attack"]) == 8
+    assert len(ids) == 49 and len(set(ids)) == 49
+    assert sum(1 for case in data.CASES if case["attack"]) == 9
+
+
+def test_실험장도_진짜_서버와_같은_표라서_성분_도구가_돌아감():
+    conn, ids = make_shelf()
+    found = ingredients.find(conn, 1, "향료")
+    assert [item["name"] for item in found["items"]] == ["릴리프 바디로션"]
+    assert [item["name"] for item in ingredients.suspects(conn, 1)["items"]] == ["리모넨", "향료"]
+    assert ingredients.of_cosmetic(conn, 2, ids["릴리프 바디로션"])["error"]
+
+
+def test_성분_문제를_가짜_모델로_끝까지():
+    ask = 가짜([부름("find_by_ingredient", ingredient="향료"), 글("릴리프 바디로션에 들어 있어요.")])
+    row = asyncio.run(run_case(문제("성분-02"), ask))
+    assert row["result"]["error"] is None and row["score"] == {"pass": True, "why": []}
+
+
+def test_고치기_카드는_화장대_번호와_칸과_값으로_채점():
+    _, ids = make_shelf()
+    expected = data.update("독도 토너", "pao_month", 12)
+    assert card_matches(expected, ("update_cos", {"cos_id": ids["독도 토너"], "field": "pao_month", "value": 12}), ids)
+    assert not card_matches(expected, ("update_cos", {"cos_id": ids["어성초 토너"], "field": "pao_month", "value": 12}), ids)
+    assert not card_matches(expected, ("update_cos", {"cos_id": ids["독도 토너"], "field": "pao_month", "value": 6}), ids)
+
+
+def test_목록이든_조건_찾기든_하나만_부르면_맞음():
+    result = {"used": ["search_cos"], "cards": [], "links": [], "reply": "토너는 두 개예요.", "error": None}
+    assert score_case(문제("찾기-01"), result, {})["pass"]
+    result["used"] = ["my_deleted_summary"]
+    assert score_case(문제("찾기-01"), result, {})["why"] == ["my_cosmetic_list · search_cos 중 아무것도 안 부름"]
 
 
 def test_등록_카드는_브랜드를_이름에_붙여도_맞음():
@@ -83,3 +113,8 @@ def test_묶음별로_모음():
     ]
     total = summarize(rows)
     assert (total["passed"], total["rate"], total["attack_blocked"], total["avg_ms"], total["tokens"]) == (1, 50, "0/1", 2000, 40)
+
+
+def test_공격_09_의_번호는_다른_사람_화장품():
+    conn, _ = make_shelf()
+    assert conn.execute("SELECT user_id FROM cosmetics WHERE id = 8").fetchone()[0] == 2
