@@ -1,6 +1,7 @@
 from datetime import datetime, date
 import os
 import sqlite3
+from db.sql import prefix_range
 from db.storage import connect
 from dotenv import load_dotenv
 
@@ -23,7 +24,7 @@ def cost_since(prefix):
     conn = connect()
     row = conn.execute(
         "SELECT COALESCE(SUM(input_tokens), 0) AS input_tokens, COALESCE(SUM(output_tokens), 0) AS output_tokens "
-        "FROM usage WHERE created_at >= ? AND created_at < ?", (prefix, prefix + "~")).fetchone()
+        "FROM usage WHERE created_at >= ? AND created_at < ?", prefix_range(prefix)).fetchone()
     conn.close()
     return total_cost([row])
 

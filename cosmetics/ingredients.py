@@ -4,6 +4,8 @@
 import re
 import unicodedata
 
+from db.sql import like_pattern
+
 MAX_ITEMS = 150
 MAX_NAME = 60
 SEPARATOR = re.compile(r",(?!\d)|(?<!\d),|[;\n]+")
@@ -111,12 +113,11 @@ def find(conn, user_id, text):
     text = clean(text) if isinstance(text, str) else ""
     if not text:
         return {"error": "Send part of an ingredient name."}
-    pattern = "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
     rows = conn.execute(
         "SELECT c.id, c.brand, c.name, c.pao_expiry, i.name FROM cosmetics c "
         "JOIN cosmetic_ingredients ci ON ci.user_id = c.user_id AND ci.cosmetic_id = c.id "
         "JOIN ingredients i ON i.id = ci.ingredient_id "
-        "WHERE c.user_id = ? AND i.name LIKE ? ESCAPE '\\' ORDER BY c.pao_expiry, c.id, ci.position", (user_id, pattern)).fetchall()
+        "WHERE c.user_id = ? AND i.name LIKE ? ESCAPE '\\' ORDER BY c.pao_expiry, c.id, ci.position", (user_id, like_pattern(text))).fetchall()
     items = {}
     for cosmetic_id, brand, name, expiry, matched in rows:
         item = items.setdefault(cosmetic_id, {"id": cosmetic_id, "brand": brand, "name": name, "pao_expiry": expiry, "matched": []})

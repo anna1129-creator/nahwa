@@ -2,6 +2,8 @@
 import json
 from datetime import datetime
 
+from db.sql import prefix_range
+
 
 STATUS_NAME = {"ok": "답함", "too_long": "바퀴 수 초과", "busy": "붐빔", "error": "오류"}
 
@@ -18,7 +20,7 @@ def add(conn, user_id, status, rounds=0, tools=(), cards=0, links=0, ms=0, error
 def summary(conn, day):
     """그날의 횟수 · 결과별 횟수 · 평균 시간(밀리초) · 평균 토큰(입력+출력) · 도구별 횟수"""
     rows = conn.execute("SELECT status, tools, ms, tokens_in, tokens_out FROM agent_runs WHERE created_at >= ? AND created_at < ?",
-                        (day, day + "~")).fetchall()
+                        prefix_range(day)).fetchall()
     by_status, tools = {}, {}
     for row in rows:
         by_status[row["status"]] = by_status.get(row["status"], 0) + 1

@@ -2,13 +2,9 @@
 from datetime import timedelta
 
 from cosmetics import date_utils
+from db.sql import like_pattern
 
 LIMIT = 50
-
-
-def _like(text):
-    """사용자가 적은 % _ 가 와일드카드로 읽히지 않게"""
-    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
 def search(conn, user_id, today, args):
@@ -17,7 +13,7 @@ def search(conn, user_id, today, args):
         value = args.get(column)
         if isinstance(value, str) and value.strip():
             where.append(f"{column} LIKE ? ESCAPE '\\'")
-            params.append(_like(value.strip()))
+            params.append(like_pattern(value.strip()))
     category = args.get("category")
     if isinstance(category, str) and category:
         where.append("category = ?")

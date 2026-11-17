@@ -1,3 +1,6 @@
+from db.sql import prefix_range
+
+
 def count_users(conn):
     row = conn.execute("SELECT COUNT(*) FROM users WHERE google_sub NOT LIKE ?",("guest:%",)).fetchone()
     return row[0]
@@ -44,7 +47,7 @@ def is_admin(google_sub, admin_sub):
 def token_usage(conn, start):
     row = conn.execute(
         "SELECT COALESCE(SUM(input_tokens), 0), COALESCE(SUM(output_tokens), 0) FROM usage "
-        "WHERE created_at >= ? AND created_at < ?", (start, start + "~")).fetchone()
+        "WHERE created_at >= ? AND created_at < ?", prefix_range(start)).fetchone()
     return (row[0], row[1])
 
 def record_visit(conn, user_id, day):
@@ -57,7 +60,7 @@ def record_app_open(conn, user_id, day):
 
 def count_visitors(conn, start):
     row = conn.execute(
-        "SELECT COUNT(DISTINCT user_id) FROM visits WHERE day >= ? AND day < ?", (start, start + "~")).fetchone()
+        "SELECT COUNT(DISTINCT user_id) FROM visits WHERE day >= ? AND day < ?", prefix_range(start)).fetchone()
     return row[0]
 
 def with_percent(rows):
