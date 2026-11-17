@@ -19,6 +19,7 @@ export function IngredientsPanel({ id }: { id: number }) {
   const [note, setNote] = useState("");
   const camera = useRef<HTMLInputElement>(null);
   const names = data?.names ?? [];
+  const flagged = data?.suspects ?? [];
 
   const startEdit = (text: string) => {
     setDraft(text);
@@ -46,7 +47,8 @@ export function IngredientsPanel({ id }: { id: number }) {
       .then((saved) => {
         setData(saved);
         setMode("view");
-        setNote(saved.names.length ? `성분 ${saved.names.length}개를 저장했어요.` : "전성분을 지웠어요.");
+        const warn = saved.suspects.length ? ` 그중 ${saved.suspects.length}개는 예전에 안 맞았던 제품에 자주 있던 성분이에요.` : "";
+        setNote(saved.names.length ? `성분 ${saved.names.length}개를 저장했어요.${warn}` : "전성분을 지웠어요.");
       })
       .catch((e: unknown) => setNote(messageOf(e)))
       .finally(() => setBusy(""));
@@ -61,8 +63,11 @@ export function IngredientsPanel({ id }: { id: number }) {
 
       {mode === "view" && names.length > 0 && (
         <ul className="ing-chips">
-          {names.map((name) => <li key={name} className="ing-chip">{name}</li>)}
+          {names.map((name) => <li key={name} className={flagged.includes(name) ? "ing-chip ing-warn" : "ing-chip"}>{name}</li>)}
         </ul>
+      )}
+      {mode === "view" && flagged.length > 0 && (
+        <p className="ing-flag">예전에 안 맞았던 제품에 자주 있던 성분: {flagged.join(" · ")}<br /><small>진단이 아니라 내 기록에서 겹친 거예요.</small></p>
       )}
       {mode === "view" && data && names.length === 0 && (
         <p className="ing-hint">뒷면의 전성분을 찍어 두면, 나화몬이 어떤 성분이 든 화장품인지 찾아 주고 안 맞았던 성분도 알려 줘요.</p>
@@ -81,7 +86,7 @@ export function IngredientsPanel({ id }: { id: number }) {
         </>
       )}
 
-      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={onPhoto} />
+      <input ref={camera} type="file" accept="image/*" hidden onChange={onPhoto} />
       <div className="ing-actions">
         <button type="button" className={glass("pill", "butter")} disabled={busy !== ""} onClick={() => camera.current?.click()}>
           {busy === "reading" ? "읽는 중…" : "사진으로 읽기"}

@@ -26,12 +26,17 @@ class IngredientBody(BaseModel):
 NOT_MINE = "없는 화장품이에요."
 
 
+def _listed(conn, uid, names):
+    """화면이 받는 모양: 성분 목록과, 그중 예전에 안 맞았던 제품에 자주 있던 성분"""
+    return {"names": names, "suspects": ingredients.flagged(conn, uid, names)}
+
+
 @router.get("/cosmetics/{cid}/ingredients")
 def get_ingredients(cid: int, uid: Uid):
     with closing(storage.connect()) as conn:
         if not ingredients.owns(conn, uid, cid):
             return error(NOT_MINE, 404)
-        return {"names": ingredients.load(conn, uid, cid)}
+        return _listed(conn, uid, ingredients.load(conn, uid, cid))
 
 
 @router.put("/cosmetics/{cid}/ingredients")
@@ -40,7 +45,7 @@ def save_ingredients(cid: int, body: IngredientBody, uid: Uid):
     with closing(storage.connect()) as conn:
         if not ingredients.owns(conn, uid, cid):
             return error(NOT_MINE, 404)
-        return {"names": ingredients.save(conn, uid, cid, names)}
+        return _listed(conn, uid, ingredients.save(conn, uid, cid, names))
 
 
 @router.post("/cosmetics/{cid}/ingredients/photo")

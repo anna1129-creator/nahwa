@@ -95,3 +95,12 @@ def test_성분으로_찾으면_들어_있는_화장품과_전성분_없는_화�
     assert result["without_ingredient_list"] == 1
     assert ingredients.find(conn, 1, "%")["count"] == 0
     assert "error" in ingredients.find(conn, 1, "  ")
+
+
+def test_새_전성분에서_예전에_안_맞았던_성분을_골라_냄():
+    conn = make_db()
+    뺀_제품(conn, 1, 1, "not_suitable", ["정제수", "향료"])
+    뺀_제품(conn, 1, 2, "not_suitable", ["향료", "리모넨"])
+    assert ingredients.flagged(conn, 1, ["정제수", "판테놀", "향료"]) == ["향료"]
+    assert ingredients.flagged(conn, 2, ["향료"]) == []
+    assert ingredients.flagged(conn, 1, []) == []

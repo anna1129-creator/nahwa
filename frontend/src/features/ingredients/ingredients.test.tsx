@@ -19,8 +19,8 @@ afterEach(() => {
 
 describe("IngredientsPanel", () => {
   it("저장된 전성분을 칩으로 보여 주고, 고쳐서 저장하면 새 목록으로", async () => {
-    api.getIngredients.mockResolvedValue({ names: ["정제수", "향료"] });
-    api.saveIngredients.mockResolvedValue({ names: ["정제수", "판테놀"] });
+    api.getIngredients.mockResolvedValue({ names: ["정제수", "향료"], suspects: [] });
+    api.saveIngredients.mockResolvedValue({ names: ["정제수", "판테놀"], suspects: [] });
     render(<IngredientsPanel id={3} />);
     expect(await screen.findByText("향료")).toBeTruthy();
     fireEvent.click(screen.getByText("고치기"));
@@ -32,10 +32,37 @@ describe("IngredientsPanel", () => {
   });
 
   it("아직 없으면 찍어 두라고 안내", async () => {
-    api.getIngredients.mockResolvedValue({ names: [] });
+    api.getIngredients.mockResolvedValue({ names: [], suspects: [] });
     render(<IngredientsPanel id={3} />);
     expect(await screen.findByText(/뒷면의 전성분을 찍어 두면/)).toBeTruthy();
     expect(screen.getByText("붙여 넣기")).toBeTruthy();
+  });
+});
+
+describe("IngredientsPanel 안 맞았던 성분", () => {
+  it("예전에 안 맞았던 성분은 칩을 다르게 칠하고 이름을 알려 줌", async () => {
+    api.getIngredients.mockResolvedValue({ names: ["정제수", "향료", "리모넨"], suspects: ["향료", "리모넨"] });
+    render(<IngredientsPanel id={3} />);
+    expect((await screen.findByText("향료")).className).toContain("ing-warn");
+    expect(screen.getByText("정제수").className).not.toContain("ing-warn");
+    expect(screen.getByText(/예전에 안 맞았던 제품에 자주 있던 성분: 향료 · 리모넨/)).toBeTruthy();
+  });
+
+  it("저장한 목록에 있으면 저장 안내에 몇 개인지 붙임", async () => {
+    api.getIngredients.mockResolvedValue({ names: [], suspects: [] });
+    api.saveIngredients.mockResolvedValue({ names: ["정제수", "향료"], suspects: ["향료"] });
+    render(<IngredientsPanel id={3} />);
+    fireEvent.click(await screen.findByText("붙여 넣기"));
+    fireEvent.change(screen.getByLabelText(/쉼표나 줄바꿈/), { target: { value: "정제수, 향료" } });
+    fireEvent.click(screen.getByText("저장"));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("성분 2개를 저장했어요. 그중 1개는 예전에 안 맞았던 제품에 자주 있던 성분이에요."));
+  });
+
+  it("사진은 카메라만이 아니라 앨범 · 캡처 화면에서도 고를 수 있음", async () => {
+    api.getIngredients.mockResolvedValue({ names: [], suspects: [] });
+    const { container } = render(<IngredientsPanel id={3} />);
+    await screen.findByText("붙여 넣기");
+    expect(container.querySelector('input[type="file"]')?.hasAttribute("capture")).toBe(false);
   });
 });
 

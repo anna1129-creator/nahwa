@@ -222,7 +222,7 @@ def test_전성분을_붙여_넣어_저장하고_다른_사람은_못_봄(app):
     client.post("/api/cosmetics", json={"brand": "라운드랩", "name": "독도 토너", "open_date": "2026-11-01", "pao_month": 6})
     cid = client.get("/api/cosmetics").json()["items"][0]["id"]
     saved = client.put(f"/api/cosmetics/{cid}/ingredients", json={"text": "전성분: 정제수, 부틸렌글라이콜, 1,2-헥산다이올"})
-    assert saved.json()["names"] == ["정제수", "부틸렌글라이콜", "1,2-헥산다이올"]
+    assert saved.json() == {"names": ["정제수", "부틸렌글라이콜", "1,2-헥산다이올"], "suspects": []}
     assert client.get(f"/api/cosmetics/{cid}/ingredients").json()["names"][2] == "1,2-헥산다이올"
     other = 로그인(app, "ing-other")
     assert other.get(f"/api/cosmetics/{cid}/ingredients").status_code == 404

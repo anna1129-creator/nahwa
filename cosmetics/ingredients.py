@@ -101,6 +101,14 @@ def suspects(conn, user_id, min_bad=MIN_BAD, limit=10):
     return {"bad_total": bad_n, "good_total": good_n, "min_bad": min_bad, "items": items}
 
 
+def flagged(conn, user_id, names):
+    """이 목록 중 suspects 에 오른 성분 (적힌 순서대로). 화면이 전성분을 보여 줄 때 같이 표시한다"""
+    if not names:
+        return []
+    mine = {item["name"] for item in suspects(conn, user_id, limit=MAX_ITEMS)["items"]}
+    return [name for name in names if name in mine]
+
+
 def of_cosmetic(conn, user_id, cosmetic_id):
     """나화몬 도구: 화장대에 있는 화장품 한 개의 전성분"""
     if isinstance(cosmetic_id, float) and cosmetic_id.is_integer():
