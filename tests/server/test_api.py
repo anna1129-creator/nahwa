@@ -227,3 +227,33 @@ def test_전성분을_붙여_넣어_저장하고_다른_사람은_못_봄(app):
     other = 로그인(app, "ing-other")
     assert other.get(f"/api/cosmetics/{cid}/ingredients").status_code == 404
     assert other.put(f"/api/cosmetics/{cid}/ingredients", json={"names": ["정제수"]}).status_code == 404
+
+
+def test_전성분_사진은_읽기만_하고_저장은_하지_않음(app, monkeypatch):
+    from ai import ingredient_reader
+    from tests.server.helpers import login as 로그인
+
+    async def 가짜_읽기(data):
+        return ["정제수", "판테놀"]
+
+    monkeypatch.setattr(ingredient_reader, "read", 가짜_읽기)
+    client = 로그인(app, "ing-photo")
+    client.post("/api/cosmetics", json={"brand": "라운드랩", "name": "독도 토너", "open_date": "2026-11-01", "pao_month": 6})
+    cid = client.get("/api/cosmetics").json()["items"][0]["id"]
+    response = client.post(f"/api/cosmetics/{cid}/ingredients/photo", files={"photo": ("a.jpg", b"jpeg", "image/jpeg")})
+    assert response.json() == {"names": ["정제수", "판테놀"]}
+    assert client.get(f"/api/cosmetics/{cid}/ingredients").json()["names"] == []
+
+
+def test_전성분을_못_찾으면_다시_찍으라고_함(app, monkeypatch):
+    from ai import ingredient_reader
+    from tests.server.helpers import login as 로그인
+
+    async def 빈_읽기(data):
+        return []
+
+    monkeypatch.setattr(ingredient_reader, "read", 빈_읽기)
+    client = 로그인(app, "ing-empty")
+    client.post("/api/cosmetics", json={"brand": "라운드랩", "name": "독도 토너", "open_date": "2026-11-01", "pao_month": 6})
+    cid = client.get("/api/cosmetics").json()["items"][0]["id"]
+    assert client.post(f"/api/cosmetics/{cid}/ingredients/photo", files={"photo": ("a.jpg", b"jpeg", "image/jpeg")}).status_code == 422

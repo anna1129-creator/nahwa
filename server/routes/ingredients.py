@@ -1,15 +1,20 @@
-"""전성분: 화장품 한 개의 전성분 보기 · 저장"""
+"""전성분: 화장품 한 개의 전성분 보기 · 저장 · 사진으로 읽기"""
+import asyncio
+import logging
 from contextlib import closing
 from typing import Optional
 
-from fastapi import APIRouter
+from fastapi import APIRouter, File, UploadFile
 from pydantic import BaseModel, Field
 
+from ai import ingredient_reader, usage, vision
 from cosmetics import ingredients
 from db import storage
-from server.deps import Uid, error
+from server.deps import Session, Uid, error
+from server.routes.photo import GUEST_PHOTOS
 
 router = APIRouter(prefix="/api")
+log = logging.getLogger("nahwa")
 
 
 class IngredientBody(BaseModel):
@@ -33,3 +38,29 @@ def save_ingredients(cid: int, body: IngredientBody, uid: Uid):
     names = body.names if body.names is not None else ingredients.parse(body.text or "")
     with closing(storage.connect()) as conn:
         return {"names": ingredients.save(conn, uid, cid, names)}
+
+
+@router.post("/cosmetics/{cid}/ingredients/photo")
+async def read_ingredient_photo(cid: int, uid: Uid, session: Session, photo: Optional[UploadFile] = File(None)):
+    """사진에서 읽은 목록만 돌려준다. 저장은 화면에서 확인한 뒤 PUT 으로"""
+    if photo is None:
+        return error("사진이 없어요.")
+    if await asyncio.to_thread(storage.get_item, cid, uid) is None:
+        return error("없는 화장품이에요.", 404)
+    data = await photo.read()
+    if await asyncio.to_thread(usage.over_budget):
+        return error("이번 달 예산을 다 썼어요. 전성분을 붙여 넣어 주세요.", 503)
+    if session.get("guest"):
+        if session.get("photo_count", 0) >= GUEST_PHOTOS:
+            return error(f"둘러보기에서는 사진 인식을 {GUEST_PHOTOS}번까지 써 볼 수 있어요. 전성분을 붙여 넣어 보세요.", 403)
+        session["photo_count"] = session.get("photo_count", 0) + 1
+    try:
+        names = await ingredient_reader.read(data)
+    except vision.Busy:
+        return error("지금 사진 읽기가 붐벼요. 잠시 뒤 다시 찍거나 전성분을 붙여 넣어 주세요.", 503)
+    except Exception:
+        log.exception("ingredient photo")
+        return error("사진을 못 읽었어요. 전성분을 붙여 넣어 주세요.", 500)
+    if not names:
+        return error("전성분을 찾지 못했어요. 성분 목록이 잘 보이게 가까이 찍어 주세요.", 422)
+    return {"names": names}
