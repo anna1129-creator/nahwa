@@ -2,13 +2,13 @@ from db.storage import connect
 from datetime import datetime, date, timedelta
 
 
-def add_record(reason, days_open, pao_month, brand, name, category, user_id):
+def add_record(reason, days_open, pao_month, brand, name, category, user_id, cosmetic_id=None):
     conn = connect()
     conn.execute(
-        "INSERT INTO deleted (reason, days_open, pao_month, brand, name, category, created_at, user_id)"
-         "VALUES (?,?,?,?,?,?,?,?)",
+        "INSERT INTO deleted (reason, days_open, pao_month, brand, name, category, created_at, user_id, cosmetic_id)"
+         "VALUES (?,?,?,?,?,?,?,?,?)",
         (reason, days_open, pao_month, brand, name, category,
-         datetime.now().strftime("%Y-%m-%d %H:%M:%S"),user_id))
+         datetime.now().strftime("%Y-%m-%d %H:%M:%S"),user_id, cosmetic_id))
     conn.commit()
     conn.close()
 

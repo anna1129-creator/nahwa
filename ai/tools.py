@@ -94,10 +94,10 @@ def delete_cos(conn,user_id,today,cos_id,reason):
     if row is None:
         return {"error":"cos_id not registered"}
     days_open = (today - date_utils.to_date(row["open_date"])).days
-    conn.execute("""INSERT INTO deleted (reason , days_open, pao_month, brand, name, created_at , user_id, category)
+    cur = conn.execute("""INSERT INTO deleted (reason , days_open, pao_month, brand, name, created_at , user_id, category)
             VALUES (?,?,?,?,?,?,?,?)""",(reason, days_open ,row['pao_month'],row['brand'],row['name'],str(today),user_id,row['category']))
     conn.execute("""
                     DELETE FROM cosmetics WHERE user_id = ? AND id = ?
         """,(user_id,cos_id))
     conn.commit()
-    return {"days_open":days_open}
+    return {"days_open":days_open, "deleted_id":cur.lastrowid}

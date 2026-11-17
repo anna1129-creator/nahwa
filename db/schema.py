@@ -247,7 +247,12 @@ def _run_tokens(conn):
     _add_column(conn, "agent_runs", "tokens_out", "INTEGER NOT NULL DEFAULT 0")
 
 
-STEPS = [_base, _indexes, _chat_cards, _chat_quota, _run_tokens]
+def _deleted_link(conn):
+    _add_column(conn, "deleted", "cosmetic_id", "INTEGER")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_deleted_cosmetic ON deleted(cosmetic_id)")
+
+
+STEPS = [_base, _indexes, _chat_cards, _chat_quota, _run_tokens, _deleted_link]
 LATEST = len(STEPS)
 
 

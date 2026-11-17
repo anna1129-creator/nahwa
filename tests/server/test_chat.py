@@ -228,3 +228,27 @@ def test_조건으로_찾고_고치기_카드를_확인하면_바뀜(app, monkey
     assert data["cards"][0]["kind"] == "update"
     assert client.post("/api/chat/confirm", json={"token": data["cards"][0]["token"]}).status_code == 200
     assert client.get("/api/cosmetics").json()["items"][0]["pao_month"] == 12
+
+
+def test_빼기를_되돌리면_같은_번호로_돌아오고_뺀_기록은_원래_화장품을_가리킴(app, monkeypatch):
+    client = login(app)
+    client.post("/api/cosmetics", json={"brand": "라운드랩", "name": "독도 토너", "open_date": "2026-11-01", "pao_month": 6})
+    cos_id = client.get("/api/cosmetics").json()["items"][0]["id"]
+    가짜_나화몬(monkeypatch, [부름("delete_cos", cos_id=cos_id, reason="not_suitable"), 글("아래 카드를 확인해 주세요.")])
+    token = client.post("/api/chat", json={"message": "독도 토너 안 맞았어", "history": []}).json()["cards"][0]["token"]
+    undo = client.post("/api/chat/confirm", json={"token": token}).json()["undo"]
+    conn = storage.connect()
+    assert conn.execute("SELECT cosmetic_id FROM deleted").fetchone()[0] == cos_id
+    conn.close()
+    assert client.post("/api/chat/undo", json={"token": undo}).status_code == 200
+    assert client.get("/api/cosmetics").json()["items"][0]["id"] == cos_id
+
+
+def test_화장대에서_뺀_기록도_원래_화장품을_가리킴(app):
+    client = login(app)
+    client.post("/api/cosmetics", json={"brand": "에스트라", "name": "아토베리어 크림", "open_date": "2026-11-01", "pao_month": 12})
+    cos_id = client.get("/api/cosmetics").json()["items"][0]["id"]
+    assert client.post(f"/api/cosmetics/{cos_id}/delete", json={"reason": "used_up"}).status_code == 200
+    conn = storage.connect()
+    assert conn.execute("SELECT cosmetic_id FROM deleted").fetchone()[0] == cos_id
+    conn.close()

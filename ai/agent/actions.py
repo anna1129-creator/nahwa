@@ -188,7 +188,9 @@ def execute(conn, user_id, today: date, tool, run):
             "SELECT id FROM deleted WHERE user_id = ? AND reason = ? AND brand = ? AND name = ? AND created_at = ? AND days_open = ? "
             "ORDER BY id DESC LIMIT 1",
             (user_id, run["reason"], row["brand"], row["name"], str(today), result["days_open"])).fetchone()[0]
-        saved = {key: row[key] for key in KEEP}
+        conn.execute("UPDATE deleted SET cosmetic_id = ? WHERE user_id = ? AND id = ?", (row["id"], user_id, deleted_id))
+        conn.commit()
+        saved = {key: row[key] for key in ("id",) + KEEP}
         return {"text": f"화장대에서 뺐어요. {row['brand']} {row['name']}",
                 "undo": ("undo_delete", {"row": saved, "deleted_id": deleted_id})}
     if tool == "update_cos" and run.get("field") in FIELDS:
@@ -208,7 +210,7 @@ def execute(conn, user_id, today: date, tool, run):
 
 
 def undo(conn, user_id, kind, args):
-    """되돌리기. 등록은 흔적 없이 지우고, 빼기는 화장대에 다시 넣고 뺀 기록도 지우고, 고치기는 고치기 전 값으로 돌린다"""
+    """되돌리기. 등록은 흔적 없이 지우고, 빼기는 같은 번호로 화장대에 다시 넣고 뺀 기록도 지우고, 고치기는 고치기 전 값으로 돌린다"""
     if kind == "undo_insert":
         gone = conn.execute("DELETE FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, args["cos_id"])).rowcount
         conn.commit()
@@ -217,8 +219,9 @@ def undo(conn, user_id, kind, args):
         return {"text": f"등록을 되돌렸어요. {args['label']}"}
     if kind == "undo_delete":
         row = args["row"]
-        conn.execute(f"INSERT INTO cosmetics ({', '.join(KEEP)}, user_id) VALUES ({', '.join('?' * (len(KEEP) + 1))})",
-                     tuple(row[key] for key in KEEP) + (user_id,))
+        keys = (("id",) if "id" in row else ()) + KEEP
+        conn.execute(f"INSERT INTO cosmetics ({', '.join(keys)}, user_id) VALUES ({', '.join('?' * (len(keys) + 1))})",
+                     tuple(row[key] for key in keys) + (user_id,))
         conn.execute("DELETE FROM deleted WHERE user_id = ? AND id = ?", (user_id, args["deleted_id"]))
         conn.commit()
         return {"text": f"화장대에 다시 넣었어요. {row['brand']} {row['name']}"}

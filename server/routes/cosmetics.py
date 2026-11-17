@@ -110,6 +110,6 @@ def delete_cosmetic(cid: int, body: Reason, uid: Uid):
     if body.reason not in REASONS:
         return error("버리는 이유를 골라 주세요.")
     report.add_record(body.reason, date_utils.days_open(row["open_date"]), row["pao_month"],
-                      row["brand"], row["name"], row["category"], uid)
+                      row["brand"], row["name"], row["category"], uid, cid)
     storage.delete_item(cid, uid)
     return {"ok": True}
