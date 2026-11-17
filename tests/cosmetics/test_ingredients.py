@@ -53,7 +53,7 @@ def test_안_맞은_제품에_더_자주_있던_성분만_두_번_이상():
     conn.execute("INSERT INTO deleted (reason, created_at, user_id, cosmetic_id) VALUES ('not_suitable', '2026-11-18', 1, 99)")
     result = ingredients.suspects(conn, 1)
     assert (result["bad_total"], result["good_total"]) == (3, 2)
-    assert result["items"] == [{"name": "향료", "bad": 2, "good": 1, "gap": 0.17}]
+    assert result["items"] == [{"name": "향료", "bad": 2, "good": 1, "gap": 0.17, "role": None}]
 
 
 def test_다른_사람_기록은_섞이지_않음():
@@ -81,7 +81,8 @@ def 화장대(conn):
 def test_전성분_보기는_내_화장대_것만():
     conn = make_db()
     화장대(conn)
-    assert ingredients.of_cosmetic(conn, 1, 1) == {"brand": "라운드랩", "name": "독도 토너", "saved": True, "ingredients": ["정제수", "향료", "알코올"]}
+    assert ingredients.of_cosmetic(conn, 1, 1) == {"brand": "라운드랩", "name": "독도 토너", "saved": True,
+                                                   "ingredients": ["정제수", "향료", "알코올"], "roles": {}}
     assert ingredients.of_cosmetic(conn, 1, 3)["saved"] is False
     assert "error" in ingredients.of_cosmetic(conn, 2, 1)
     assert "error" in ingredients.of_cosmetic(conn, 1, "1")
@@ -104,3 +105,38 @@ def test_새_전성분에서_예전에_안_맞았던_성분을_골라_냄():
     assert ingredients.flagged(conn, 1, ["정제수", "판테놀", "향료"]) == ["향료"]
     assert ingredients.flagged(conn, 2, ["향료"]) == []
     assert ingredients.flagged(conn, 1, []) == []
+
+
+def 분류해_둠(conn, roles):
+    conn.executemany("UPDATE ingredients SET role = ? WHERE name = ?", [(role, name) for name, role in roles.items()])
+    conn.commit()
+
+
+def test_분류한_성분과_아직_안_한_성분을_나눔():
+    conn = make_db()
+    ingredients.save(conn, 1, 7, ["정제수", "글리세린", "향료"])
+    분류해_둠(conn, {"글리세린": "보습"})
+    assert ingredients.unclassified(conn, ["향료", "정제수", "글리세린", "없는성분"]) == ["향료", "정제수"]
+    assert ingredients.roles_of(conn, ["정제수", "글리세린"]) == {"글리세린": "보습"}
+    assert ingredients.unclassified(conn, []) == [] and ingredients.roles_of(conn, []) == {}
+
+
+def test_하는_일로_찾고_아직_분류_안_된_성분_수도_알려_줌():
+    conn = make_db()
+    화장대(conn)
+    분류해_둠(conn, {"정제수": "용제·베이스", "세라마이드엔피": "보습", "향료": "향", "합성향료": "향"})
+    result = ingredients.find(conn, 1, role="보습")
+    assert [(item["name"], item["matched"]) for item in result["items"]] == [("아토베리어 크림", ["세라마이드엔피"])]
+    assert result["roles"] == {"세라마이드엔피": "보습"}
+    assert result["not_classified_yet"] == 1
+    both = ingredients.find(conn, 1, "향료", "향")
+    assert [item["name"] for item in both["items"]] == ["독도 토너", "아토베리어 크림"]
+    assert "not_classified_yet" not in ingredients.find(conn, 1, "향료")
+    assert "error" in ingredients.find(conn, 1, role="마법")
+
+
+def test_전성분_보기에_분류도_같이():
+    conn = make_db()
+    화장대(conn)
+    분류해_둠(conn, {"향료": "향"})
+    assert ingredients.of_cosmetic(conn, 1, 1)["roles"] == {"향료": "향"}

@@ -8,6 +8,8 @@ from google.genai import types
 
 from ai import tools
 from ai.agent import actions, loop
+from cosmetics import ingredients
+from db import schema
 
 오늘 = date(2026, 11, 11)
 
@@ -15,12 +17,7 @@ from ai.agent import actions, loop
 def make_db():
     conn = sqlite3.connect(":memory:", check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.execute("""CREATE TABLE cosmetics(id INTEGER PRIMARY KEY AUTOINCREMENT, brand TEXT NOT NULL, name TEXT NOT NULL,
-        open_date TEXT NOT NULL, pao_month INTEGER NOT NULL, exp TEXT, user_id INTEGER, pao_expiry TEXT, category TEXT,
-        pao_guessed INTEGER DEFAULT 0)""")
-    conn.execute("""CREATE TABLE deleted(id INTEGER PRIMARY KEY AUTOINCREMENT, reason TEXT NOT NULL, days_open INTEGER,
-        pao_month INTEGER, brand TEXT, name TEXT, created_at TEXT NOT NULL, user_id INTEGER, category TEXT, cosmetic_id INTEGER)""")
-    conn.execute("CREATE TABLE cosmetic_ingredients(user_id INTEGER, cosmetic_id INTEGER, ingredient_id INTEGER, position INTEGER)")
+    schema.migrate(conn)
     return conn
 
 
@@ -384,3 +381,14 @@ def test_예전_모양의_되돌리기_표도_받아_줌():
     conn.execute("UPDATE cosmetics SET name = '어성초 토너'")
     assert actions.undo(conn, 1, "undo_update", old_ticket)["text"] == "고친 것을 되돌렸어요. 라운드랩 독도 토너"
     assert conn.execute("SELECT name FROM cosmetics").fetchone()[0] == "독도 토너"
+
+
+def test_하는_일로_성분을_찾는_도구():
+    conn = make_db()
+    cos_id = 화장대_하나(conn)
+    ingredients.save(conn, 1, cos_id, ["정제수", "판테놀"])
+    conn.execute("UPDATE ingredients SET role = '진정' WHERE name = '판테놀'")
+    result, card = loop.tool_in_thread(lambda: nullcontext(conn), 1, 오늘, "find_by_ingredient", {"role": "진정"}, None)
+    assert card is None
+    assert [item["matched"] for item in result["items"]] == [["판테놀"]]
+    assert (result["roles"], result["not_classified_yet"]) == ({"판테놀": "진정"}, 1)

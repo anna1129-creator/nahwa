@@ -4,10 +4,10 @@ import logging
 from contextlib import closing
 from typing import Optional
 
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, UploadFile
 from pydantic import BaseModel, Field
 
-from ai import ingredient_reader, vision
+from ai import ingredient_reader, ingredient_roles, vision
 from cosmetics import ingredients
 from db import storage
 from server.deps import Session, Uid, error
@@ -26,26 +26,30 @@ class IngredientBody(BaseModel):
 NOT_MINE = "없는 화장품이에요."
 
 
-def _listed(conn, uid, names):
-    """화면이 받는 모양: 성분 목록과, 그중 예전에 안 맞았던 제품에 자주 있던 성분"""
-    return {"names": names, "suspects": ingredients.flagged(conn, uid, names)}
+def _listed(conn, uid, names, background):
+    """화면이 받는 모양: 성분 목록, 그중 예전에 안 맞았던 제품에 자주 있던 성분, 성분마다 하는 일(AI 분류).
+    아직 분류하지 않은 성분이 있으면 응답을 보낸 뒤 뒤에서 분류한다 (다음에 볼 때 보인다)"""
+    roles = ingredients.roles_of(conn, names)
+    if len(roles) < len(names):
+        background.add_task(ingredient_roles.fill, names)
+    return {"names": names, "suspects": ingredients.flagged(conn, uid, names), "roles": roles}
 
 
 @router.get("/cosmetics/{cid}/ingredients")
-def get_ingredients(cid: int, uid: Uid):
+def get_ingredients(cid: int, uid: Uid, background: BackgroundTasks):
     with closing(storage.connect()) as conn:
         if not ingredients.owns(conn, uid, cid):
             return error(NOT_MINE, 404)
-        return _listed(conn, uid, ingredients.load(conn, uid, cid))
+        return _listed(conn, uid, ingredients.load(conn, uid, cid), background)
 
 
 @router.put("/cosmetics/{cid}/ingredients")
-def save_ingredients(cid: int, body: IngredientBody, uid: Uid):
+def save_ingredients(cid: int, body: IngredientBody, uid: Uid, background: BackgroundTasks):
     names = body.names if body.names is not None else ingredients.parse(body.text or "")
     with closing(storage.connect()) as conn:
         if not ingredients.owns(conn, uid, cid):
             return error(NOT_MINE, 404)
-        return _listed(conn, uid, ingredients.save(conn, uid, cid, names))
+        return _listed(conn, uid, ingredients.save(conn, uid, cid, names), background)
 
 
 @router.post("/cosmetics/{cid}/ingredients/photo")

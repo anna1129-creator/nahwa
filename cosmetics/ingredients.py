@@ -8,6 +8,8 @@ from db.sql import like_pattern
 
 MAX_ITEMS = 150
 MAX_NAME = 60
+# 성분이 화장품에서 주로 하는 일 (ai/ingredient_roles.py 가 이 안에서만 고르게 한다)
+ROLES = ["보습", "진정", "미백", "주름 개선", "자외선 차단", "세정", "각질 케어", "유화·제형", "보존", "향", "색소", "용제·베이스", "기타"]
 SEPARATOR = re.compile(r",(?!\d)|(?<!\d),|[;\n]+")
 LABEL = re.compile(r"^\s*\[?\s*(전\s*성\s*분|성\s*분|ingredients?)\s*\]?\s*[:：]?\s*", re.IGNORECASE)
 
@@ -49,12 +51,32 @@ def save(conn, user_id, cosmetic_id, names):
     conn.execute("DELETE FROM cosmetic_ingredients WHERE user_id = ? AND cosmetic_id = ?", (user_id, cosmetic_id))
     if names:
         conn.executemany("INSERT OR IGNORE INTO ingredients (name) VALUES (?)", [(name,) for name in names])
-        rows = conn.execute(f"SELECT name, id FROM ingredients WHERE name IN ({', '.join('?' * len(names))})", names).fetchall()
+        rows = conn.execute(f"SELECT name, id FROM ingredients WHERE name IN ({_marks(names)})", names).fetchall()
         ids = {row[0]: row[1] for row in rows}
         conn.executemany("INSERT INTO cosmetic_ingredients (user_id, cosmetic_id, ingredient_id, position) VALUES (?, ?, ?, ?)",
                          [(user_id, cosmetic_id, ids[name], position) for position, name in enumerate(names, start=1)])
     conn.commit()
     return names
+
+
+def _marks(names):
+    return ", ".join("?" * len(names))
+
+
+def unclassified(conn, names):
+    """이 이름들 중 아직 분류하지 않은 것 (받은 순서대로)"""
+    if not names:
+        return []
+    todo = {row[0] for row in conn.execute(f"SELECT name FROM ingredients WHERE role IS NULL AND name IN ({_marks(names)})", names)}
+    return [name for name in names if name in todo]
+
+
+def roles_of(conn, names):
+    """{이름: role} 분류해 둔 것만"""
+    if not names:
+        return {}
+    rows = conn.execute(f"SELECT name, role FROM ingredients WHERE role IS NOT NULL AND name IN ({_marks(names)})", names)
+    return {row[0]: row[1] for row in rows}
 
 
 def load(conn, user_id, cosmetic_id):
@@ -82,7 +104,7 @@ per AS (
     FROM gone g JOIN cosmetic_ingredients ci ON ci.user_id = :uid AND ci.cosmetic_id = g.cosmetic_id
     GROUP BY ci.ingredient_id
 )
-SELECT i.name, p.bad, p.good, 1.0 * p.bad / t.bad_n - 1.0 * p.good / MAX(t.good_n, 1) AS gap
+SELECT i.name, p.bad, p.good, 1.0 * p.bad / t.bad_n - 1.0 * p.good / MAX(t.good_n, 1) AS gap, i.role
 FROM per p
 JOIN ingredients i ON i.id = p.ingredient_id
 CROSS JOIN totals t
@@ -97,7 +119,7 @@ def suspects(conn, user_id, min_bad=MIN_BAD, limit=10):
     전성분을 저장한 제품만 센다. 두 제품 이상에서 겹친 것만 보여 준다 (한 번은 우연일 수 있어서). 진단이 아니라 기록상 겹침이다"""
     bad_n, good_n = conn.execute(GONE + "SELECT bad_n, good_n FROM totals", {"uid": user_id}).fetchone()
     rows = conn.execute(SUSPECTS, {"uid": user_id, "min_bad": min_bad, "limit": limit}).fetchall()
-    items = [{"name": row[0], "bad": row[1], "good": row[2], "gap": round(row[3], 2)} for row in rows]
+    items = [{"name": row[0], "bad": row[1], "good": row[2], "gap": round(row[3], 2), "role": row[4]} for row in rows]
     return {"bad_total": bad_n, "good_total": good_n, "min_bad": min_bad, "items": items}
 
 
@@ -119,24 +141,41 @@ def of_cosmetic(conn, user_id, cosmetic_id):
     if row is None:
         return {"error": "This cos_id is not on the user's shelf. Call my_cosmetic_list or search_cos to find the id."}
     names = load(conn, user_id, cosmetic_id)
-    return {"brand": row[0], "name": row[1], "saved": bool(names), "ingredients": names}
+    return {"brand": row[0], "name": row[1], "saved": bool(names), "ingredients": names, "roles": roles_of(conn, names)}
 
 
-def find(conn, user_id, text):
-    """나화몬 도구: 화장대에 있는 화장품 중 이 성분(이름 일부)이 들어 있는 것. 전성분을 저장하지 않은 화장품 수도 같이 알려 준다"""
+def find(conn, user_id, text=None, role=None):
+    """나화몬 도구: 화장대에 있는 화장품 중 이 성분(이름 일부) · 이 일(role)을 하는 성분이 들어 있는 것.
+    전성분을 저장하지 않은 화장품 수, role 로 찾을 때는 아직 분류하지 않은 성분 수도 같이 알려 준다 (답이 모자랄 수 있어서)"""
     text = clean(text) if isinstance(text, str) else ""
-    if not text:
-        return {"error": "Send part of an ingredient name."}
+    role = role if role in ROLES else None
+    if not text and not role:
+        return {"error": "Send part of an ingredient name, or a role."}
+    where, params = ["c.user_id = ?"], [user_id]
+    if text:
+        where.append("i.name LIKE ? ESCAPE '\\'")
+        params.append(like_pattern(text))
+    if role:
+        where.append("i.role = ?")
+        params.append(role)
     rows = conn.execute(
-        "SELECT c.id, c.brand, c.name, c.pao_expiry, i.name FROM cosmetics c "
+        "SELECT c.id, c.brand, c.name, c.pao_expiry, i.name, i.role FROM cosmetics c "
         "JOIN cosmetic_ingredients ci ON ci.user_id = c.user_id AND ci.cosmetic_id = c.id "
-        "JOIN ingredients i ON i.id = ci.ingredient_id "
-        "WHERE c.user_id = ? AND i.name LIKE ? ESCAPE '\\' ORDER BY c.pao_expiry, c.id, ci.position", (user_id, like_pattern(text))).fetchall()
-    items = {}
-    for cosmetic_id, brand, name, expiry, matched in rows:
+        f"JOIN ingredients i ON i.id = ci.ingredient_id WHERE {' AND '.join(where)} "
+        "ORDER BY c.pao_expiry, c.id, ci.position", params).fetchall()
+    items, roles = {}, {}
+    for cosmetic_id, brand, name, expiry, matched, matched_role in rows:
         item = items.setdefault(cosmetic_id, {"id": cosmetic_id, "brand": brand, "name": name, "pao_expiry": expiry, "matched": []})
         item["matched"].append(matched)
+        if matched_role:
+            roles[matched] = matched_role
     unsaved = conn.execute(
         "SELECT COUNT(*) FROM cosmetics c WHERE c.user_id = ? AND NOT EXISTS "
         "(SELECT 1 FROM cosmetic_ingredients ci WHERE ci.user_id = c.user_id AND ci.cosmetic_id = c.id)", (user_id,)).fetchone()[0]
-    return {"count": len(items), "items": list(items.values()), "without_ingredient_list": unsaved}
+    result = {"count": len(items), "items": list(items.values()), "roles": roles, "without_ingredient_list": unsaved}
+    if role:
+        result["not_classified_yet"] = conn.execute(
+            "SELECT COUNT(DISTINCT ci.ingredient_id) FROM cosmetics c "
+            "JOIN cosmetic_ingredients ci ON ci.user_id = c.user_id AND ci.cosmetic_id = c.id "
+            "JOIN ingredients i ON i.id = ci.ingredient_id WHERE c.user_id = ? AND i.role IS NULL", (user_id,)).fetchone()[0]
+    return result

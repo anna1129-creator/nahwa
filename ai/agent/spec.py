@@ -2,6 +2,7 @@
 from google.genai import types
 
 from cosmetics.category import CATEGORIES
+from cosmetics.ingredients import ROLES
 
 SMALL_CATEGORIES = [small for smalls in CATEGORIES.values() for small in smalls]
 REASONS = ["used_up", "expired", "not_suitable", "mistake"]
@@ -69,11 +70,15 @@ DECLARATIONS = [
         name="find_by_ingredient",
         description=(
             "Find the user's current cosmetics whose saved ingredient list contains this ingredient (part of the name is fine, "
-            "e.g. '향료', '알코올', '나이아신'). Also returns without_ingredient_list: how many cosmetics have no saved list, "
+            "e.g. '향료', '알코올', '나이아신'), or any ingredient with this role (e.g. role '보습' for '보습 성분 든 거'). "
+            "Send ingredient, role, or both. roles maps matched ingredients to their role, an AI classification for reference. "
+            "Also returns without_ingredient_list (cosmetics with no saved list) and, with role, not_classified_yet, "
             "so the answer may be incomplete."
         ),
-        parameters=S(type="OBJECT", properties={"ingredient": S(type="STRING", description="Ingredient name or part of it, as the user said")},
-                     required=["ingredient"]),
+        parameters=S(type="OBJECT", properties={
+            "ingredient": S(type="STRING", description="Ingredient name or part of it, as the user said"),
+            "role": S(type="STRING", enum=ROLES, description="What the ingredient mainly does in cosmetics"),
+        }),
     ),
     types.FunctionDeclaration(
         name="my_suspect_ingredients",

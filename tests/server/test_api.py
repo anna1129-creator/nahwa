@@ -222,7 +222,7 @@ def test_전성분을_붙여_넣어_저장하고_다른_사람은_못_봄(app):
     client.post("/api/cosmetics", json={"brand": "라운드랩", "name": "독도 토너", "open_date": "2026-11-01", "pao_month": 6})
     cid = client.get("/api/cosmetics").json()["items"][0]["id"]
     saved = client.put(f"/api/cosmetics/{cid}/ingredients", json={"text": "전성분: 정제수, 부틸렌글라이콜, 1,2-헥산다이올"})
-    assert saved.json() == {"names": ["정제수", "부틸렌글라이콜", "1,2-헥산다이올"], "suspects": []}
+    assert saved.json() == {"names": ["정제수", "부틸렌글라이콜", "1,2-헥산다이올"], "suspects": [], "roles": {}}
     assert client.get(f"/api/cosmetics/{cid}/ingredients").json()["names"][2] == "1,2-헥산다이올"
     other = 로그인(app, "ing-other")
     assert other.get(f"/api/cosmetics/{cid}/ingredients").status_code == 404
@@ -257,3 +257,22 @@ def test_전성분을_못_찾으면_다시_찍으라고_함(app, monkeypatch):
     client.post("/api/cosmetics", json={"brand": "라운드랩", "name": "독도 토너", "open_date": "2026-11-01", "pao_month": 6})
     cid = client.get("/api/cosmetics").json()["items"][0]["id"]
     assert client.post(f"/api/cosmetics/{cid}/ingredients/photo", files={"photo": ("a.jpg", b"jpeg", "image/jpeg")}).status_code == 422
+
+
+def test_전성분을_저장하면_뒤에서_분류하고_다음에_볼_때_하는_일이_보임(app, monkeypatch):
+    from ai import ingredient_roles
+    from tests.server.helpers import login as 로그인
+    물어본 = []
+
+    async def 가짜_분류(names):
+        물어본.append(list(names))
+        return {"정제수": ("용제·베이스", "Water"), "판테놀": ("진정", "Panthenol")}, "fake-model"
+
+    monkeypatch.setattr(ingredient_roles, "classify", 가짜_분류)
+    client = 로그인(app, "ing-roles")
+    client.post("/api/cosmetics", json={"brand": "라운드랩", "name": "독도 토너", "open_date": "2026-11-01", "pao_month": 6})
+    cid = client.get("/api/cosmetics").json()["items"][0]["id"]
+    assert client.put(f"/api/cosmetics/{cid}/ingredients", json={"names": ["정제수", "판테놀"]}).json()["roles"] == {}
+    assert client.get(f"/api/cosmetics/{cid}/ingredients").json()["roles"] == {"정제수": "용제·베이스", "판테놀": "진정"}
+    client.get(f"/api/cosmetics/{cid}/ingredients")
+    assert 물어본 == [["정제수", "판테놀"]]

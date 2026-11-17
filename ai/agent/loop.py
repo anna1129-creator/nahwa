@@ -55,7 +55,7 @@ def tool_in_thread(db, user_id, today, name, args, sign):
         if name == "cosmetic_ingredients":
             return ingredients.of_cosmetic(conn, user_id, args.get("cos_id")), None
         if name == "find_by_ingredient":
-            return ingredients.find(conn, user_id, args.get("ingredient")), None
+            return ingredients.find(conn, user_id, args.get("ingredient"), args.get("role")), None
         if name == "my_suspect_ingredients":
             return ingredients.suspects(conn, user_id), None
         card, run = actions.plan(conn, user_id, today, name, args)

@@ -268,7 +268,15 @@ def _ingredients(conn):
     conn.execute("CREATE INDEX IF NOT EXISTS idx_ci_user ON cosmetic_ingredients(user_id, cosmetic_id)")
 
 
-STEPS = [_base, _indexes, _chat_cards, _chat_quota, _run_tokens, _deleted_link, _ingredients]
+def _ingredient_roles(conn):
+    """성분이 화장품에서 주로 하는 일 (AI 분류, 모든 사람이 같이 쓴다). role 이 NULL 이면 아직 분류하지 않은 것"""
+    _add_column(conn, "ingredients", "role", "TEXT")
+    _add_column(conn, "ingredients", "inci", "TEXT")
+    _add_column(conn, "ingredients", "role_by", "TEXT")
+    _add_column(conn, "ingredients", "checked_at", "TEXT")
+
+
+STEPS = [_base, _indexes, _chat_cards, _chat_quota, _run_tokens, _deleted_link, _ingredients, _ingredient_roles]
 LATEST = len(STEPS)
 
 
