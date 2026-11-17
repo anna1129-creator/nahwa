@@ -7,11 +7,11 @@ from typing import Optional
 from fastapi import APIRouter, File, UploadFile
 from pydantic import BaseModel, Field
 
-from ai import ingredient_reader, usage, vision
+from ai import ingredient_reader, vision
 from cosmetics import ingredients
 from db import storage
 from server.deps import Session, Uid, error
-from server.routes.photo import GUEST_PHOTOS
+from server.routes import photo as photo_gate
 
 router = APIRouter(prefix="/api")
 log = logging.getLogger("nahwa")
@@ -46,17 +46,11 @@ def save_ingredients(cid: int, body: IngredientBody, uid: Uid):
 @router.post("/cosmetics/{cid}/ingredients/photo")
 async def read_ingredient_photo(cid: int, uid: Uid, session: Session, photo: Optional[UploadFile] = File(None)):
     """사진에서 읽은 목록만 돌려준다. 저장은 화면에서 확인한 뒤 PUT 으로"""
-    if photo is None:
-        return error("사진이 없어요.")
-    if not await asyncio.to_thread(_owns, uid, cid):
+    if photo is not None and not await asyncio.to_thread(_owns, uid, cid):
         return error(NOT_MINE, 404)
-    data = await photo.read()
-    if await asyncio.to_thread(usage.over_budget):
-        return error("이번 달 예산을 다 썼어요. 전성분을 붙여 넣어 주세요.", 503)
-    if session.get("guest"):
-        if session.get("photo_count", 0) >= GUEST_PHOTOS:
-            return error(f"둘러보기에서는 사진 인식을 {GUEST_PHOTOS}번까지 써 볼 수 있어요. 전성분을 붙여 넣어 보세요.", 403)
-        session["photo_count"] = session.get("photo_count", 0) + 1
+    data, problem = await photo_gate.take(photo, uid, session, "전성분을 붙여 넣어")
+    if problem:
+        return problem
     try:
         names = await ingredient_reader.read(data)
     except vision.Busy:
