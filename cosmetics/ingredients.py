@@ -54,3 +54,40 @@ def load(conn, user_id, cosmetic_id):
         "SELECT i.name FROM cosmetic_ingredients ci JOIN ingredients i ON i.id = ci.ingredient_id "
         "WHERE ci.user_id = ? AND ci.cosmetic_id = ? ORDER BY ci.position", (user_id, cosmetic_id)).fetchall()
     return [row[0] for row in rows]
+
+
+MIN_BAD = 2
+GONE = """
+WITH gone AS (
+    SELECT d.cosmetic_id, d.reason
+    FROM deleted d
+    WHERE d.user_id = :uid AND d.reason IN ('not_suitable', 'used_up')
+      AND EXISTS (SELECT 1 FROM cosmetic_ingredients ci WHERE ci.user_id = :uid AND ci.cosmetic_id = d.cosmetic_id)
+),
+totals AS (
+    SELECT COALESCE(SUM(reason = 'not_suitable'), 0) AS bad_n, COALESCE(SUM(reason = 'used_up'), 0) AS good_n FROM gone
+)
+"""
+SUSPECTS = GONE + """,
+per AS (
+    SELECT ci.ingredient_id, SUM(g.reason = 'not_suitable') AS bad, SUM(g.reason = 'used_up') AS good
+    FROM gone g JOIN cosmetic_ingredients ci ON ci.user_id = :uid AND ci.cosmetic_id = g.cosmetic_id
+    GROUP BY ci.ingredient_id
+)
+SELECT i.name, p.bad, p.good, 1.0 * p.bad / t.bad_n - 1.0 * p.good / MAX(t.good_n, 1) AS gap
+FROM per p
+JOIN ingredients i ON i.id = p.ingredient_id
+CROSS JOIN totals t
+WHERE t.bad_n > 0 AND p.bad >= :min_bad AND 1.0 * p.bad / t.bad_n > 1.0 * p.good / MAX(t.good_n, 1)
+ORDER BY gap DESC, p.bad DESC, i.name
+LIMIT :limit
+"""
+
+
+def suspects(conn, user_id, min_bad=MIN_BAD, limit=10):
+    """"안 맞았어요"로 뺀 제품에 "다 썼어요" 제품보다 자주 들어 있던 성분.
+    전성분을 저장한 제품만 센다. 두 제품 이상에서 겹친 것만 보여 준다 (한 번은 우연일 수 있어서). 진단이 아니라 기록상 겹침이다"""
+    bad_n, good_n = conn.execute(GONE + "SELECT bad_n, good_n FROM totals", {"uid": user_id}).fetchone()
+    rows = conn.execute(SUSPECTS, {"uid": user_id, "min_bad": min_bad, "limit": limit}).fetchall()
+    items = [{"name": row[0], "bad": row[1], "good": row[2], "gap": round(row[3], 2)} for row in rows]
+    return {"bad_total": bad_n, "good_total": good_n, "min_bad": min_bad, "items": items}

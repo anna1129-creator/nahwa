@@ -1,4 +1,4 @@
-"""전성분: 화장품 한 개의 전성분 보기 · 저장 · 사진으로 읽기"""
+"""전성분: 화장품 한 개의 전성분 보기 · 저장 · 사진으로 읽기, 나에게 안 맞았던 성분"""
 import asyncio
 import logging
 from contextlib import closing
@@ -64,3 +64,9 @@ async def read_ingredient_photo(cid: int, uid: Uid, session: Session, photo: Opt
     if not names:
         return error("전성분을 찾지 못했어요. 성분 목록이 잘 보이게 가까이 찍어 주세요.", 422)
     return {"names": names}
+
+
+@router.get("/ingredients/suspects")
+def get_suspects(uid: Uid):
+    with closing(storage.connect()) as conn:
+        return ingredients.suspects(conn, uid)

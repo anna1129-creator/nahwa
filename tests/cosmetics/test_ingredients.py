@@ -33,3 +33,37 @@ def test_같은_성분은_이름_표에_한_번만():
     ingredients.save(conn, 1, 7, ["정제수", "글리세린"])
     ingredients.save(conn, 1, 8, ["글리세린", "정제수"])
     assert conn.execute("SELECT COUNT(*) FROM ingredients").fetchone()[0] == 2
+
+
+def 뺀_제품(conn, user_id, cosmetic_id, reason, names):
+    ingredients.save(conn, user_id, cosmetic_id, names)
+    conn.execute("INSERT INTO deleted (reason, created_at, user_id, cosmetic_id) VALUES (?, '2026-11-18', ?, ?)",
+                 (reason, user_id, cosmetic_id))
+    conn.commit()
+
+
+def test_안_맞은_제품에_더_자주_있던_성분만_두_번_이상():
+    conn = make_db()
+    뺀_제품(conn, 1, 1, "not_suitable", ["정제수", "향료", "리모넨"])
+    뺀_제품(conn, 1, 2, "not_suitable", ["정제수", "향료"])
+    뺀_제품(conn, 1, 3, "not_suitable", ["정제수", "알코올"])
+    뺀_제품(conn, 1, 4, "used_up", ["정제수", "글리세린"])
+    뺀_제품(conn, 1, 5, "used_up", ["정제수", "글리세린", "향료"])
+    뺀_제품(conn, 1, 6, "mistake", ["향료"])
+    conn.execute("INSERT INTO deleted (reason, created_at, user_id, cosmetic_id) VALUES ('not_suitable', '2026-11-18', 1, 99)")
+    result = ingredients.suspects(conn, 1)
+    assert (result["bad_total"], result["good_total"]) == (3, 2)
+    assert result["items"] == [{"name": "향료", "bad": 2, "good": 1, "gap": 0.17}]
+
+
+def test_다른_사람_기록은_섞이지_않음():
+    conn = make_db()
+    뺀_제품(conn, 1, 1, "not_suitable", ["향료"])
+    뺀_제품(conn, 2, 2, "not_suitable", ["향료"])
+    뺀_제품(conn, 2, 3, "not_suitable", ["향료"])
+    assert ingredients.suspects(conn, 1)["items"] == []
+    assert ingredients.suspects(conn, 2)["items"][0]["name"] == "향료"
+
+
+def test_기록이_없으면_빈_결과():
+    assert ingredients.suspects(make_db(), 1) == {"bad_total": 0, "good_total": 0, "min_bad": 2, "items": []}
