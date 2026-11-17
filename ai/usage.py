@@ -19,23 +19,20 @@ def total_cost(records):
     cost_o = cost_o / 1000000 * PRICE_OUT
     return cost_i+cost_o
 
+def cost_since(prefix):
+    conn = connect()
+    row = conn.execute(
+        "SELECT COALESCE(SUM(input_tokens), 0) AS input_tokens, COALESCE(SUM(output_tokens), 0) AS output_tokens "
+        "FROM usage WHERE created_at >= ? AND created_at < ?", (prefix, prefix + "~")).fetchone()
+    conn.close()
+    return total_cost([row])
+
 def today_cost():
-    today = str(date.today())
-    picked = []
-    for r in load_usage():
-        if r["created_at"].startswith(today):
-            picked.append(r)
-    return total_cost(picked)
+    return cost_since(str(date.today()))
 
 
 def month_cost():
-    today = str(date.today())
-    month = today[:7]
-    picked = []
-    for r in load_usage():
-        if r["created_at"].startswith(month):
-            picked.append(r)
-    return total_cost(picked)
+    return cost_since(str(date.today())[:7])
 
 def over_budget(budget=BUDGET):
     if budget <= 0:
