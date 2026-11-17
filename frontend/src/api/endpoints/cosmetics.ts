@@ -1,3 +1,4 @@
+import { smallerPhoto } from "../../lib/image";
 import { request } from "../client";
 import type { AlarmRow, CategoryGroup, Cosmetic, CosmeticInput, Home, PhotoRead } from "../types";
 
@@ -12,9 +13,9 @@ export const editCosmetic = (id: number, input: CosmeticInput) =>
 export const deleteCosmetic = (id: number, reason: string) =>
   request<{ ok: true }>(`/cosmetics/${id}/delete`, { body: { reason } });
 
-export function readPhoto(file: File) {
+export async function readPhoto(file: File) {
   const form = new FormData();
-  form.append("photo", file);
+  form.append("photo", await smallerPhoto(file));
   return request<{ read: PhotoRead }>("/photo", { form });
 }
 
