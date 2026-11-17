@@ -86,6 +86,13 @@ def test_나화몬_대화는_사진_횟수에_안_셈():
     add_usage(conn, "chat_busy")
     assert stats.photo_counts(conn) == (1, 1)
 
+def test_전성분_사진과_성분_분류도_상자_사진_횟수에_안_셈():
+    conn = make_db()
+    add_usage(conn, "busy")
+    for result in ("ing_ok", "ing_busy", "role_ok", "role_empty", "role_error"):
+        add_usage(conn, result)
+    assert stats.photo_counts(conn) == (1, 0)
+
 def test_성공률():
     assert stats.success_rate(4, 3) == 75
     assert stats.success_rate(3, 1) == 33
