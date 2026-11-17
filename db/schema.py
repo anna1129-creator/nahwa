@@ -221,7 +221,18 @@ def _indexes(conn):
         conn.execute(sql)
 
 
-STEPS = [_base, _indexes]
+def _chat_cards(conn):
+    conn.execute("""CREATE TABLE IF NOT EXISTS chat_cards(
+        kind TEXT NOT NULL,
+        nonce TEXT NOT NULL,
+        user_id INTEGER NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY(kind, nonce)
+    )""")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_chat_cards_created ON chat_cards(created_at)")
+
+
+STEPS = [_base, _indexes, _chat_cards]
 LATEST = len(STEPS)
 
 

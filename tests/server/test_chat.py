@@ -153,3 +153,24 @@ def test_남의_되돌리기_표는_못_씀(app, monkeypatch):
     undo = client.post("/api/chat/confirm", json={"token": token}).json()["undo"]
     assert login(app, "b").post("/api/chat/undo", json={"token": undo}).status_code == 400
     assert len(client.get("/api/cosmetics").json()["items"]) == 1
+
+def test_확인_전_쿠키로_한_번_더_보내도_한_번만_등록됨(app, monkeypatch):
+    client = login(app)
+    token = 등록_카드_받기(client, monkeypatch)["cards"][0]["token"]
+    before = client.cookies.get("session")
+    assert client.post("/api/chat/confirm", json={"token": token}).status_code == 200
+    same_tap = guest(app)
+    same_tap.cookies.set("session", before, domain="testserver.local")
+    assert same_tap.post("/api/chat/confirm", json={"token": token}).status_code == 409
+    assert len(client.get("/api/cosmetics").json()["items"]) == 1
+
+
+def test_되돌리기도_확인_전_쿠키로_두_번은_안_됨(app, monkeypatch):
+    client = login(app)
+    token = 등록_카드_받기(client, monkeypatch)["cards"][0]["token"]
+    undo = client.post("/api/chat/confirm", json={"token": token}).json()["undo"]
+    before = client.cookies.get("session")
+    assert client.post("/api/chat/undo", json={"token": undo}).status_code == 200
+    same_tap = guest(app)
+    same_tap.cookies.set("session", before, domain="testserver.local")
+    assert same_tap.post("/api/chat/undo", json={"token": undo}).status_code == 409

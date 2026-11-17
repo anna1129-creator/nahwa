@@ -10,7 +10,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from ai import usage
-from ai.agent import actions, gemini, loop, reports, runs
+from ai.agent import actions, claims, gemini, loop, reports, runs
 from db import storage
 from server import settings
 from server.deps import Session, Uid, error
@@ -20,7 +20,6 @@ log = logging.getLogger("nahwa")
 
 GUEST_CHATS = 5
 DAILY_CHATS = 40
-KEEP_DONE = 20
 
 
 class Said(BaseModel):
@@ -109,41 +108,41 @@ async def _log_run(uid, status, trace, started, error_name="", cards=0, links=0)
 
 
 @router.post("/chat/confirm")
-def confirm(body: CardBody, uid: Uid, session: Session):
+def confirm(body: CardBody, uid: Uid):
     card = actions.read_token(settings.SECRET_KEY, body.token)
     if card is None or card["u"] != uid:
         return error("확인할 시간이 지났어요. 다시 말해 주세요.")
-    done = session.get("chat_done", [])
-    if card["n"] in done:
-        return error("이미 처리한 카드예요.", 409)
     conn = storage.connect()
     try:
+        if not claims.claim(conn, "card", card["n"], uid):
+            return error("이미 처리한 카드예요.", 409)
         result = actions.execute(conn, uid, date.today(), card["t"], card["a"])
+        if "error" in result:
+            claims.release(conn, "card", card["n"])
     finally:
         conn.close()
     if "error" in result:
         return error(result["error"])
-    session["chat_done"] = (done + [card["n"]])[-KEEP_DONE:]
     kind, args = result["undo"]
     return {"done": result["text"], "undo": actions.make_undo_token(settings.SECRET_KEY, uid, kind, args)}
 
 
 @router.post("/chat/undo")
-def undo(body: CardBody, uid: Uid, session: Session):
+def undo(body: CardBody, uid: Uid):
     ticket = actions.read_undo_token(settings.SECRET_KEY, body.token)
     if ticket is None or ticket["u"] != uid:
         return error("되돌릴 수 있는 시간(10분)이 지났어요.")
-    undone = session.get("chat_undone", [])
-    if ticket["n"] in undone:
-        return error("이미 되돌렸어요.", 409)
     conn = storage.connect()
     try:
+        if not claims.claim(conn, "undo", ticket["n"], uid):
+            return error("이미 되돌렸어요.", 409)
         result = actions.undo(conn, uid, ticket["k"], ticket["a"])
+        if "error" in result:
+            claims.release(conn, "undo", ticket["n"])
     finally:
         conn.close()
     if "error" in result:
         return error(result["error"])
-    session["chat_undone"] = (undone + [ticket["n"]])[-KEEP_DONE:]
     return {"done": result["text"]}
 
 
