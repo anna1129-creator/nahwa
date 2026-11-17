@@ -23,7 +23,8 @@ async def asker(today, models=None):
     """async with asker(today) as ask: 한 번 말하는 동안 연결 하나를 쓰고, 끝나면 닫는다.
     models 를 주면 그 모델만 쓴다 (채점표에서 모델끼리 견줄 때).
     11/13 실측: 3.6-flash 가 한 번 부르는 데 30~160초 걸려서 빠른 3.5-flash-lite 를 먼저 쓰고,
-    한 번에 CALL_SECONDS 를 넘기면 붐빈 것으로 보고 다음 모델로 넘긴다"""
+    한 번에 CALL_SECONDS 를 넘기면 붐빈 것으로 보고 다음 모델로 넘긴다.
+    ask.spent 에 이번 대화에서 마지막으로 답한 모델과 쓴 토큰을 더해 둔다 (실행 기록에 같이 남기려고)"""
     config = types.GenerateContentConfig(
         system_instruction=prompt.system_text(today),
         tools=[spec.TOOL],
@@ -32,6 +33,7 @@ async def asker(today, models=None):
         thinking_config=types.ThinkingConfig(thinking_level="MINIMAL"),
     )
     order = list(models or CHAT_MODELS)
+    spent = {"model": "", "tokens_in": 0, "tokens_out": 0}
     async with genai.Client(api_key=os.getenv("GEMINI_API_KEY")).aio as client:
 
         async def ask(contents):
@@ -60,12 +62,17 @@ async def asker(today, models=None):
                     await vision.record(model, 0, 0, "chat_error")
                     raise
                 meta = response.usage_metadata
-                await vision.record(model, getattr(meta, "prompt_token_count", 0) or 0,
-                                    getattr(meta, "candidates_token_count", 0) or 0, "chat")
+                tokens_in = getattr(meta, "prompt_token_count", 0) or 0
+                tokens_out = getattr(meta, "candidates_token_count", 0) or 0
+                await vision.record(model, tokens_in, tokens_out, "chat")
+                spent["model"] = model
+                spent["tokens_in"] += tokens_in
+                spent["tokens_out"] += tokens_out
                 order.remove(model)
                 order.insert(0, model)
                 return response
             await vision.record(vision.MODEL, 0, 0, "chat_busy")
             raise Busy()
 
+        ask.spent = spent
         yield ask

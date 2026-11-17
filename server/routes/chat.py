@@ -75,6 +75,7 @@ async def chat(body: ChatBody, uid: Uid, session: Session):
     started = time.perf_counter()
     try:
         async with gemini.asker(today) as ask:
+            trace["spent"] = getattr(ask, "spent", {})
             turn = await loop.run(ask, _db, uid, today, history, message,
                                   lambda tool, run: actions.make_token(settings.SECRET_KEY, uid, tool, run), trace)
     except gemini.Busy:
@@ -92,9 +93,12 @@ async def _log_run(uid, status, trace, started, error_name="", cards=0, links=0)
     """실행 기록을 다른 스레드에서 쓴다. 기록이 실패해도 답은 그대로 보낸다"""
     ms = round((time.perf_counter() - started) * 1000)
 
+    spent = trace.get("spent", {})
+
     def write():
         with _db() as conn:
-            runs.add(conn, uid, status, trace.get("rounds", 0), trace.get("used", []), cards, links, ms, error_name)
+            runs.add(conn, uid, status, trace.get("rounds", 0), trace.get("used", []), cards, links, ms, error_name,
+                     spent.get("model", ""), spent.get("tokens_in", 0), spent.get("tokens_out", 0))
 
     try:
         await asyncio.to_thread(write)

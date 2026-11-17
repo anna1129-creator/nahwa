@@ -40,6 +40,7 @@ export interface AgentRuns {
   total: number;
   failed: number;
   avg_ms: number;
+  avg_tokens: number;
   tools: AdminBar[];
   failures: AgentFailure[];
 }

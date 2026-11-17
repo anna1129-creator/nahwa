@@ -68,3 +68,36 @@ def test_두_번_느리면_붐빈다고_멈춤(monkeypatch):
         asyncio.run(한_번())
     assert 부른_모델 == gemini.CHAT_MODELS[:2]
     assert [result for _, result in 기록] == ["chat_slow", "chat_slow", "chat_busy"]
+
+
+def test_한_번_말하는_동안_쓴_토큰을_모아_둠(monkeypatch):
+    class 쓴_양:
+        prompt_token_count = 1200
+        candidates_token_count = 80
+
+    class 모델들:
+        async def generate_content(self, model, contents, config):
+            return type("답", (), {"usage_metadata": 쓴_양()})()
+
+    class 비동기:
+        models = 모델들()
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+    async def 적기(model, i, o, result):
+        return None
+
+    monkeypatch.setattr(gemini.genai, "Client", lambda api_key=None: type("손님", (), {"aio": 비동기()})())
+    monkeypatch.setattr(gemini.vision, "record", 적기)
+
+    async def 두_번():
+        async with gemini.asker(date(2026, 11, 13)) as ask:
+            await ask([])
+            await ask([])
+            return ask.spent
+
+    assert asyncio.run(두_번()) == {"model": "gemini-3.5-flash-lite", "tokens_in": 2400, "tokens_out": 160}

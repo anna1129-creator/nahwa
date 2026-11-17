@@ -241,7 +241,13 @@ def _chat_quota(conn):
     )""")
 
 
-STEPS = [_base, _indexes, _chat_cards, _chat_quota]
+def _run_tokens(conn):
+    _add_column(conn, "agent_runs", "model", "TEXT NOT NULL DEFAULT ''")
+    _add_column(conn, "agent_runs", "tokens_in", "INTEGER NOT NULL DEFAULT 0")
+    _add_column(conn, "agent_runs", "tokens_out", "INTEGER NOT NULL DEFAULT 0")
+
+
+STEPS = [_base, _indexes, _chat_cards, _chat_quota, _run_tokens]
 LATEST = len(STEPS)
 
 

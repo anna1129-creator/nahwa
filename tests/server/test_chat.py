@@ -196,3 +196,22 @@ def test_둘러보기_횟수는_쿠키를_처음_것으로_바꿔도_이어서_�
         client.cookies.set("session", fresh, domain="testserver.local")
         codes.append(client.post("/api/chat", json={"message": "안녕"}).status_code)
     assert codes == [200, 200, 200, 200, 200, 403]
+
+
+def test_실행_기록에_모델과_토큰이_같이_남음(app, monkeypatch):
+    @asynccontextmanager
+    async def asker(today):
+        async def ask(contents):
+            ask.spent["model"] = "gemini-3.5-flash-lite"
+            ask.spent["tokens_in"] += 900
+            ask.spent["tokens_out"] += 40
+            return 글("안녕하세요.")
+        ask.spent = {"model": "", "tokens_in": 0, "tokens_out": 0}
+        yield ask
+    monkeypatch.setattr(gemini, "asker", asker)
+    client = login(app)
+    assert client.post("/api/chat", json={"message": "안녕"}).status_code == 200
+    conn = storage.connect()
+    row = conn.execute("SELECT model, tokens_in, tokens_out FROM agent_runs").fetchone()
+    conn.close()
+    assert tuple(row) == ("gemini-3.5-flash-lite", 900, 40)

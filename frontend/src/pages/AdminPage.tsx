@@ -36,6 +36,7 @@ export default function AdminPage() {
           <div className="ad-tiles">
             <Tile cap="오늘 대화" value={`${data.agent.total}번`} sub={`실패 ${data.agent.failed}번`} />
             <Tile cap="평균 걸린 시간" value={`${(data.agent.avg_ms / 1000).toFixed(1)}초`} sub="한 번 말할 때" />
+            <Tile cap="평균 토큰" value={`${data.agent.avg_tokens.toLocaleString()}개`} sub="한 번 말할 때 (입력 + 출력)" />
           </div>
           <h2 className="sec">오늘 부른 도구</h2>
           <Bars rows={data.agent.tools} />

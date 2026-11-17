@@ -45,6 +45,7 @@ def admin(uid: Uid):
         "total": run_day["total"],
         "failed": run_day["failed"],
         "avg_ms": run_day["avg_ms"],
+        "avg_tokens": run_day["avg_tokens"],
         "tools": _bars(run_day["tools"]),
         "failures": runs.failures(conn),
     }

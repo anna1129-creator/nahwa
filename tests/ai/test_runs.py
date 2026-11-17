@@ -34,4 +34,13 @@ def test_실패만_골라_최근_것부터():
 
 
 def test_아무_기록이_없어도_0():
-    assert runs.summary(make_db(), "2026-11-12") == {"total": 0, "failed": 0, "avg_ms": 0, "by_status": {}, "tools": []}
+    assert runs.summary(make_db(), "2026-11-12") == {"total": 0, "failed": 0, "avg_ms": 0, "avg_tokens": 0, "by_status": {}, "tools": []}
+
+
+def test_한_번_말할_때_쓴_토큰의_평균():
+    conn = make_db()
+    runs.add(conn, 1, "ok", 2, ["my_cosmetic_list"], ms=1000, model="gemini-3.5-flash-lite", tokens_in=3000, tokens_out=200)
+    runs.add(conn, 1, "ok", 1, [], ms=500, model="gemini-3.5-flash-lite", tokens_in=1000, tokens_out=0)
+    today = conn.execute("SELECT substr(created_at, 1, 10) FROM agent_runs").fetchone()[0]
+    assert runs.summary(conn, today)["avg_tokens"] == 2100
+    assert conn.execute("SELECT model FROM agent_runs").fetchone()[0] == "gemini-3.5-flash-lite"
