@@ -4,6 +4,7 @@ import { Page } from "../components/layout/Page";
 import { CosmeticCard } from "../features/cosmetics/CosmeticCard";
 import { EmptyShelf } from "../features/cosmetics/EmptyShelf";
 import { FlowerField } from "../features/cosmetics/FlowerField";
+import { SuspectCard } from "../features/ingredients/SuspectCard";
 import "../features/cosmetics/list.css";
 import { useApi } from "../hooks/useApi";
 
@@ -23,6 +24,7 @@ export default function ListPage() {
   return (
     <Page title="내 화장대" tab="none" bodyClass="list">
       {data.items.map((item) => <CosmeticCard key={item.id} item={item} />)}
+      <SuspectCard />
       <FlowerField stages={data.items.map((item) => item.flower)} />
     </Page>
   );

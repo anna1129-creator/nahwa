@@ -3,5 +3,6 @@ export * from "./account";
 export * from "./chat";
 export * from "./cosmetics";
 export * from "./garden";
+export * from "./ingredients";
 export * from "./play";
 export * from "./village";

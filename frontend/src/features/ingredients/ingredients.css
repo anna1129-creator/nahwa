@@ -1,0 +1,20 @@
+/* ── 전성분 판 (수정 화면) · 안 맞았던 성분 판 (내 화장대 아래) ── */
+.ing { margin: 12px 0; padding: 16px 14px; }
+.ing-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 10px; }
+.ing-head .lb { margin: 0; }
+.ing-count { font-size: 16px; color: var(--gray); }
+.ing-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ing-chip { padding: 4px 11px; border-radius: 999px; font-size: 16px; line-height: 1.4; color: var(--ink); background: rgba(255, 253, 245, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .85); }
+.ing-hint { display: block; margin: 0 2px 10px; font-size: 16px; line-height: 1.4; color: var(--gray); }
+.ing-text { width: 100%; min-height: 128px; resize: vertical; font: inherit; line-height: 1.5; }
+.ing-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ing-actions button { flex: 1 1 30%; padding: 10px 12px; font-size: 18px; }
+.ing-msg { margin: 10px 2px 0; font-size: 16px; line-height: 1.4; color: var(--brown); }
+
+.sus { margin: 14px 0; padding: 16px 14px; }
+.sus-list { margin: 0; padding: 0; list-style: none; }
+.sus-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 2px; font-size: 18px; border-top: 1px solid rgba(139, 94, 52, .12); }
+.sus-row:first-child { border-top: 0; }
+.sus-row b { font-weight: 400; color: var(--brown-dark); }
+.sus-row span { flex: none; font-size: 14px; color: var(--gray); font-variant-numeric: tabular-nums; }
+.sus-note { margin: 8px 2px 0; font-size: 14px; line-height: 1.4; color: var(--gray); }

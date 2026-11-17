@@ -3,6 +3,7 @@ import { editCosmetic, getCosmetic } from "../api/endpoints";
 import { Oops } from "../components/Oops";
 import { Page } from "../components/layout/Page";
 import { CosmeticForm } from "../features/cosmetics/CosmeticForm";
+import { IngredientsPanel } from "../features/ingredients/IngredientsPanel";
 import { useApi } from "../hooks/useApi";
 
 export default function EditPage() {
@@ -27,6 +28,7 @@ export default function EditPage() {
           onSubmit={(input) => editCosmetic(id, input).then(() => navigate("/list"))}
         />
       )}
+      {data && <IngredientsPanel id={id} />}
     </Page>
   );
 }

@@ -4,6 +4,7 @@ export type * from "./chat";
 export type * from "./cosmetics";
 export type * from "./fortune";
 export type * from "./garden";
+export type * from "./ingredients";
 export type * from "./play";
 export type * from "./story";
 export type * from "./village";
