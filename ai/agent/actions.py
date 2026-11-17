@@ -133,10 +133,23 @@ def _new_value(field, value, today):
     return str(opened), None
 
 
-def _expiry(row, field, value):
-    open_date = value if field == "open_date" else row["open_date"]
-    pao = value if field == "pao_month" else row["pao_month"]
-    return str(date_utils.add_month(date_utils.to_date(open_date), pao))
+UPDATABLE = set(FIELDS) | {"pao_guessed", "pao_expiry"}
+
+
+def _changes(row, field, value):
+    """고칠 칸들. 사람이 사용기간을 고치면 "종류로 예상" 표시를 지우고,
+    사용기간을 종류로 예상해 둔 화장품의 종류를 바꾸면 사용기간도 새 종류로 다시 예상한다. 마지막 날은 늘 다시 계산"""
+    changes = {field: value}
+    if field == "pao_month":
+        changes["pao_guessed"] = 0
+    if field == "category" and row["pao_guessed"]:
+        guessed = guess_pao(value)
+        if guessed and guessed != row["pao_month"]:
+            changes["pao_month"] = guessed
+    open_date = changes.get("open_date", row["open_date"])
+    pao = changes.get("pao_month", row["pao_month"])
+    changes["pao_expiry"] = str(date_utils.add_month(date_utils.to_date(open_date), pao))
+    return changes
 
 
 def plan_update(conn, user_id, today, args):
@@ -154,8 +167,11 @@ def plan_update(conn, user_id, today, args):
         return None, problem
     if str(row[field]) == str(value):
         return None, {"error": "That is already the current value. Ask the user what they want to change."}
-    lines = [f"{row['brand']} {row['name']}", f"{FIELDS[field]}: {_shown(field, row[field])} → {_shown(field, value)}",
-             f"{_expiry(row, field, value)}까지 쓸 수 있어요"]
+    changes = _changes(row, field, value)
+    lines = [f"{row['brand']} {row['name']}", f"{FIELDS[field]}: {_shown(field, row[field])} → {_shown(field, value)}"]
+    if field != "pao_month" and "pao_month" in changes:
+        lines.append(f"사용기간도 새 종류로 다시 예상: {row['pao_month']}개월 → {changes['pao_month']}개월")
+    lines.append(f"{changes['pao_expiry']}까지 쓸 수 있어요")
     return {"kind": "update", "title": "이렇게 고칠까요?", "lines": lines}, {"cos_id": cos_id, "field": field, "value": value}
 
 
@@ -198,15 +214,21 @@ def execute(conn, user_id, today: date, tool, run):
         if row is None:
             return {"error": "이미 빠졌거나 없는 화장품이에요."}
         field, value = run["field"], run["value"]
-        guessed = 0 if field == "pao_month" else row["pao_guessed"]
-        conn.execute(f"UPDATE cosmetics SET {field} = ?, pao_expiry = ?, pao_guessed = ? WHERE user_id = ? AND id = ?",
-                     (value, _expiry(row, field, value), guessed, user_id, run["cos_id"]))
+        changes = _changes(row, field, value)
+        _set(conn, user_id, run["cos_id"], changes)
         conn.commit()
         label = f"{value if field == 'brand' else row['brand']} {value if field == 'name' else row['name']}"
-        before = {"field": field, "value": row[field], "pao_expiry": row["pao_expiry"], "pao_guessed": row["pao_guessed"]}
+        before = {"columns": {column: row[column] for column in changes}}
         return {"text": f"고쳤어요. {label}, {FIELDS[field]} {_shown(field, value)}",
                 "undo": ("undo_update", {"cos_id": run["cos_id"], "before": before, "label": label})}
     return {"error": "할 수 없는 일이에요."}
+
+
+def _set(conn, user_id, cos_id, columns):
+    """칸 이름은 UPDATABLE 안에서만 오므로 SQL 에 바로 넣어도 된다. 바뀐 줄 수를 돌려준다"""
+    assignments = ", ".join(f"{column} = ?" for column in columns)
+    return conn.execute(f"UPDATE cosmetics SET {assignments} WHERE user_id = ? AND id = ?",
+                        (*columns.values(), user_id, cos_id)).rowcount
 
 
 def undo(conn, user_id, kind, args):
@@ -226,10 +248,13 @@ def undo(conn, user_id, kind, args):
         conn.execute("DELETE FROM deleted WHERE user_id = ? AND id = ?", (user_id, args["deleted_id"]))
         conn.commit()
         return {"text": f"화장대에 다시 넣었어요. {row['brand']} {row['name']}"}
-    if kind == "undo_update" and args["before"]["field"] in FIELDS:
+    if kind == "undo_update":
         before = args["before"]
-        gone = conn.execute(f"UPDATE cosmetics SET {before['field']} = ?, pao_expiry = ?, pao_guessed = ? WHERE user_id = ? AND id = ?",
-                            (before["value"], before["pao_expiry"], before["pao_guessed"], user_id, args["cos_id"])).rowcount
+        columns = before.get("columns") or {before["field"]: before["value"], "pao_expiry": before["pao_expiry"],
+                                            "pao_guessed": before["pao_guessed"]}
+        if not set(columns) <= UPDATABLE:
+            return {"error": "할 수 없는 일이에요."}
+        gone = _set(conn, user_id, args["cos_id"], columns)
         conn.commit()
         if gone == 0:
             return {"error": "이미 빠졌거나 없는 화장품이에요."}

@@ -359,3 +359,28 @@ def test_사용기간을_사람이_고치면_종류로_예상한_표시를_지�
     _, run = actions.plan(conn, 1, today, "update_cos", {"cos_id": cos_id, "field": "pao_month", "value": "12"})
     actions.execute(conn, 1, today, "update_cos", run)
     assert conn.execute("SELECT pao_guessed FROM cosmetics").fetchone()[0] == 0
+
+
+def test_종류로_예상한_사용기간은_종류를_바꾸면_다시_예상하고_되돌리면_원래대로():
+    conn = make_db()
+    conn.execute("INSERT INTO cosmetics (brand, name, open_date, pao_month, pao_expiry, category, pao_guessed, user_id) "
+                 "VALUES ('클리오', '프로 아이 팔레트', '2026-05-01', 3, '2026-08-01', '기타', 1, 1)")
+    conn.commit()
+    cos_id = conn.execute("SELECT id FROM cosmetics").fetchone()[0]
+    today = date(2026, 11, 18)
+    card, run = actions.plan(conn, 1, today, "update_cos", {"cos_id": cos_id, "field": "category", "value": "섀도우"})
+    assert card["lines"][1:] == ["종류: 기타 → 섀도우", "사용기간도 새 종류로 다시 예상: 3개월 → 12개월", "2027-05-01까지 쓸 수 있어요"]
+    done = actions.execute(conn, 1, today, "update_cos", run)
+    assert tuple(conn.execute("SELECT category, pao_month, pao_expiry, pao_guessed FROM cosmetics").fetchone()) == ("섀도우", 12, "2027-05-01", 1)
+    actions.undo(conn, 1, *done["undo"])
+    assert tuple(conn.execute("SELECT category, pao_month, pao_expiry, pao_guessed FROM cosmetics").fetchone()) == ("기타", 3, "2026-08-01", 1)
+
+
+def test_예전_모양의_되돌리기_표도_받아_줌():
+    conn = make_db()
+    cos_id = 화장대_하나(conn)
+    old_ticket = {"cos_id": cos_id, "label": "라운드랩 독도 토너",
+                  "before": {"field": "name", "value": "독도 토너", "pao_expiry": "2026-11-14", "pao_guessed": 1}}
+    conn.execute("UPDATE cosmetics SET name = '어성초 토너'")
+    assert actions.undo(conn, 1, "undo_update", old_ticket)["text"] == "고친 것을 되돌렸어요. 라운드랩 독도 토너"
+    assert conn.execute("SELECT name FROM cosmetics").fetchone()[0] == "독도 토너"
