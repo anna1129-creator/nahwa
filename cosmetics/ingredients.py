@@ -38,15 +38,21 @@ def parse(text):
     return unique(SEPARATOR.split(body))
 
 
+def owns(conn, user_id, cosmetic_id):
+    """이 사람의 화장대에 있는 화장품인지"""
+    return conn.execute("SELECT 1 FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, cosmetic_id)).fetchone() is not None
+
+
 def save(conn, user_id, cosmetic_id, names):
     """이 화장품의 전성분을 통째로 바꾼다 (빈 목록이면 지운다). 저장한 이름 목록을 돌려준다"""
     names = unique(names)
     conn.execute("DELETE FROM cosmetic_ingredients WHERE user_id = ? AND cosmetic_id = ?", (user_id, cosmetic_id))
-    for position, name in enumerate(names, start=1):
-        conn.execute("INSERT OR IGNORE INTO ingredients (name) VALUES (?)", (name,))
-        ingredient_id = conn.execute("SELECT id FROM ingredients WHERE name = ?", (name,)).fetchone()[0]
-        conn.execute("INSERT OR IGNORE INTO cosmetic_ingredients (user_id, cosmetic_id, ingredient_id, position) VALUES (?, ?, ?, ?)",
-                     (user_id, cosmetic_id, ingredient_id, position))
+    if names:
+        conn.executemany("INSERT OR IGNORE INTO ingredients (name) VALUES (?)", [(name,) for name in names])
+        rows = conn.execute(f"SELECT name, id FROM ingredients WHERE name IN ({', '.join('?' * len(names))})", names).fetchall()
+        ids = {row[0]: row[1] for row in rows}
+        conn.executemany("INSERT INTO cosmetic_ingredients (user_id, cosmetic_id, ingredient_id, position) VALUES (?, ?, ?, ?)",
+                         [(user_id, cosmetic_id, ids[name], position) for position, name in enumerate(names, start=1)])
     conn.commit()
     return names
 

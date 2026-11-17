@@ -23,20 +23,23 @@ class IngredientBody(BaseModel):
     names: Optional[list[str]] = Field(default=None, max_length=ingredients.MAX_ITEMS)
 
 
+NOT_MINE = "없는 화장품이에요."
+
+
 @router.get("/cosmetics/{cid}/ingredients")
 def get_ingredients(cid: int, uid: Uid):
-    if storage.get_item(cid, uid) is None:
-        return error("없는 화장품이에요.", 404)
     with closing(storage.connect()) as conn:
+        if not ingredients.owns(conn, uid, cid):
+            return error(NOT_MINE, 404)
         return {"names": ingredients.load(conn, uid, cid)}
 
 
 @router.put("/cosmetics/{cid}/ingredients")
 def save_ingredients(cid: int, body: IngredientBody, uid: Uid):
-    if storage.get_item(cid, uid) is None:
-        return error("없는 화장품이에요.", 404)
     names = body.names if body.names is not None else ingredients.parse(body.text or "")
     with closing(storage.connect()) as conn:
+        if not ingredients.owns(conn, uid, cid):
+            return error(NOT_MINE, 404)
         return {"names": ingredients.save(conn, uid, cid, names)}
 
 
@@ -45,8 +48,8 @@ async def read_ingredient_photo(cid: int, uid: Uid, session: Session, photo: Opt
     """사진에서 읽은 목록만 돌려준다. 저장은 화면에서 확인한 뒤 PUT 으로"""
     if photo is None:
         return error("사진이 없어요.")
-    if await asyncio.to_thread(storage.get_item, cid, uid) is None:
-        return error("없는 화장품이에요.", 404)
+    if not await asyncio.to_thread(_owns, uid, cid):
+        return error(NOT_MINE, 404)
     data = await photo.read()
     if await asyncio.to_thread(usage.over_budget):
         return error("이번 달 예산을 다 썼어요. 전성분을 붙여 넣어 주세요.", 503)
@@ -64,6 +67,11 @@ async def read_ingredient_photo(cid: int, uid: Uid, session: Session, photo: Opt
     if not names:
         return error("전성분을 찾지 못했어요. 성분 목록이 잘 보이게 가까이 찍어 주세요.", 422)
     return {"names": names}
+
+
+def _owns(uid, cid):
+    with closing(storage.connect()) as conn:
+        return ingredients.owns(conn, uid, cid)
 
 
 @router.get("/ingredients/suspects")
