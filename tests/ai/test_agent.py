@@ -284,3 +284,25 @@ def test_되돌리기_표는_서명과_시간을_확인(monkeypatch):
     assert actions.read_token("secret", token) is None
     monkeypatch.setattr(actions, "UNDO_SECONDS", -1)
     assert actions.read_undo_token("secret", token) is None
+
+def test_빼기와_같은_때_다른_빼기가_끼어들어도_내_기록을_되돌림(monkeypatch):
+    conn = make_db()
+    today = date(2026, 11, 18)
+    conn.execute("INSERT INTO cosmetics (brand, name, open_date, pao_month, pao_expiry, user_id) VALUES ('라운드랩', '독도 토너', '2026-05-14', 6, '2026-11-14', 1)")
+    conn.commit()
+    cos_id = conn.execute("SELECT id FROM cosmetics").fetchone()[0]
+    original = tools.delete_cos
+
+    def 동시에_다른_빼기(conn, user_id, today, cos_id, reason):
+        result = original(conn, user_id, today, cos_id, reason)
+        conn.execute("INSERT INTO deleted (reason, days_open, pao_month, brand, name, created_at, user_id) "
+                     "VALUES ('used_up', 3, 12, '에스트라', '아토베리어 크림', ?, 1)", (str(today),))
+        conn.commit()
+        return result
+
+    monkeypatch.setattr(actions.tools, "delete_cos", 동시에_다른_빼기)
+    done = actions.execute(conn, 1, today, "delete_cos", {"cos_id": cos_id, "reason": "expired"})
+    actions.undo(conn, 1, *done["undo"])
+    left = [row["name"] for row in conn.execute("SELECT name FROM deleted")]
+    assert left == ["아토베리어 크림"]
+    assert [row["name"] for row in conn.execute("SELECT name FROM cosmetics")] == ["독도 토너"]

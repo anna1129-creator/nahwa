@@ -119,7 +119,10 @@ def execute(conn, user_id, today: date, tool, run):
         result = tools.delete_cos(conn, user_id, today, run["cos_id"], run["reason"])
         if row is None or "error" in result:
             return {"error": "이미 빠졌거나 없는 화장품이에요."}
-        deleted_id = conn.execute("SELECT MAX(id) FROM deleted WHERE user_id = ?", (user_id,)).fetchone()[0]
+        deleted_id = result.get("deleted_id") or conn.execute(
+            "SELECT id FROM deleted WHERE user_id = ? AND reason = ? AND brand = ? AND name = ? AND created_at = ? AND days_open = ? "
+            "ORDER BY id DESC LIMIT 1",
+            (user_id, run["reason"], row["brand"], row["name"], str(today), result["days_open"])).fetchone()[0]
         saved = {key: row[key] for key in KEEP}
         return {"text": f"화장대에서 뺐어요. {row['brand']} {row['name']}",
                 "undo": ("undo_delete", {"row": saved, "deleted_id": deleted_id})}
