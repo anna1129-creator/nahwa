@@ -276,3 +276,22 @@ def test_전성분을_저장하면_뒤에서_분류하고_다음에_볼_때_하�
     assert client.get(f"/api/cosmetics/{cid}/ingredients").json()["roles"] == {"정제수": "용제·베이스", "판테놀": "진정"}
     client.get(f"/api/cosmetics/{cid}/ingredients")
     assert 물어본 == [["정제수", "판테놀"]]
+
+
+def test_둘러보기_손님은_성분_분류를_묻지_않음(app, monkeypatch):
+    from ai import ingredient_roles
+    from tests.server.helpers import guest as 손님
+    물어본 = []
+
+    async def 가짜_분류(names):
+        물어본.append(list(names))
+        return {}, "fake"
+
+    monkeypatch.setattr(ingredient_roles, "classify", 가짜_분류)
+    client = 손님(app)
+    client.get("/demo")
+    client.post("/api/cosmetics", json={"brand": "라운드랩", "name": "독도 토너", "open_date": "2026-11-01", "pao_month": 6})
+    cid = client.get("/api/cosmetics").json()["items"][0]["id"]
+    assert client.put(f"/api/cosmetics/{cid}/ingredients", json={"names": ["정제수"]}).status_code == 200
+    client.get(f"/api/cosmetics/{cid}/ingredients")
+    assert 물어본 == []

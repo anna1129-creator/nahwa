@@ -27,29 +27,30 @@ class IngredientBody(BaseModel):
 NOT_MINE = "없는 화장품이에요."
 
 
-def _listed(conn, uid, names, background):
+def _listed(conn, uid, names, background, is_guest):
     """화면이 받는 모양: 성분 목록, 그중 예전에 안 맞았던 제품에 자주 있던 성분, 성분마다 하는 일(AI 분류).
-    이 사람의 묶음으로 물을 성분이 있으면 응답을 보낸 뒤 뒤에서 분류한다 (다음에 볼 때 보인다)"""
-    if ingredients.to_ask(conn, uid, names, datetime.now().strftime(ingredient_roles.STAMP)):
+    이 사람의 묶음으로 물을 성분이 있으면 응답을 보낸 뒤 뒤에서 분류한다 (다음에 볼 때 보인다).
+    둘러보기 손님은 묻지 않는다: 누르기만 하면 생기는 계정이라, 손님 둘이면 혼자서 "두 사람 확인"을 만들 수 있어서"""
+    if not is_guest and ingredients.to_ask(conn, uid, names, datetime.now().strftime(ingredient_roles.STAMP)):
         background.add_task(ingredient_roles.fill, names, uid)
     return {"names": names, "suspects": ingredients.flagged(conn, uid, names), "roles": ingredients.roles_of(conn, uid, names)}
 
 
 @router.get("/cosmetics/{cid}/ingredients")
-def get_ingredients(cid: int, uid: Uid, background: BackgroundTasks):
+def get_ingredients(cid: int, uid: Uid, session: Session, background: BackgroundTasks):
     with closing(storage.connect()) as conn:
         if not ingredients.owns(conn, uid, cid):
             return error(NOT_MINE, 404)
-        return _listed(conn, uid, ingredients.load(conn, uid, cid), background)
+        return _listed(conn, uid, ingredients.load(conn, uid, cid), background, bool(session.get("guest")))
 
 
 @router.put("/cosmetics/{cid}/ingredients")
-def save_ingredients(cid: int, body: IngredientBody, uid: Uid, background: BackgroundTasks):
+def save_ingredients(cid: int, body: IngredientBody, uid: Uid, session: Session, background: BackgroundTasks):
     names = body.names if body.names is not None else ingredients.parse(body.text or "")
     with closing(storage.connect()) as conn:
         if not ingredients.owns(conn, uid, cid):
             return error(NOT_MINE, 404)
-        return _listed(conn, uid, ingredients.save(conn, uid, cid, names), background)
+        return _listed(conn, uid, ingredients.save(conn, uid, cid, names), background, bool(session.get("guest")))
 
 
 @router.post("/cosmetics/{cid}/ingredients/photo")
