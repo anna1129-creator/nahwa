@@ -1,7 +1,8 @@
-// 사진을 서버로 보내기 전에 폰에서 줄인다. 폰 카메라 사진(긴 쪽 4000px 쯤, 몇 MB)을 긴 쪽 2048px JPEG 로
-// 전성분처럼 작은 글자도 읽히는 크기. 줄이지 못하거나 줄인 것이 더 크면 원래 파일을 그대로 보낸다
+// 사진을 서버로 보내기 전에 폰에서 줄인다. 폰 카메라 사진(긴 쪽 4000px 쯤, 몇 MB)을 서버가 Gemini 에 보내는 크기 그대로 JPEG 로.
+// 서버는 그 크기 안의 JPEG 를 다시 압축하지 않아서 압축이 한 번만 들어간다. 줄이지 못하거나 줄인 것이 더 크면 원래 파일을 그대로 보낸다
 
-export const UPLOAD_SIDE = 2048;
+export const BOX_SIDE = 1024;          // 서버 ai/vision.py shrink() 와 같게
+export const INGREDIENT_SIDE = 1600;   // 서버 ai/ingredient_reader.py MAX_SIDE 와 같게 (작은 글자라 더 크게)
 const QUALITY = 0.9;
 
 export async function drawSmaller(file: Blob, maxSide: number): Promise<HTMLCanvasElement | null> {
@@ -19,7 +20,7 @@ export async function drawSmaller(file: Blob, maxSide: number): Promise<HTMLCanv
   }
 }
 
-export async function smallerPhoto(file: File, maxSide = UPLOAD_SIDE): Promise<File> {
+export async function smallerPhoto(file: File, maxSide: number): Promise<File> {
   const canvas = await drawSmaller(file, maxSide);
   if (!canvas) return file;
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", QUALITY));

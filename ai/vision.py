@@ -103,6 +103,8 @@ def to_month(value):
 
 def shrink(image_bytes, max_side=1024):
     img = Image.open(io.BytesIO(image_bytes))
+    if img.format == "JPEG" and max(img.size) <= max_side:
+        return image_bytes
     img.thumbnail((max_side, max_side))
     out = io.BytesIO()
     img.save(out, format="JPEG", quality=85)

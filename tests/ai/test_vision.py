@@ -131,3 +131,19 @@ def test_사용량_기록은_한_일꾼이_모아서_씀(monkeypatch):
     asyncio.run(한꺼번에())
     assert len(쓴_스레드) == 5
     assert len(set(쓴_스레드)) == 1 and 쓴_스레드[0].startswith("usage-writer")
+def _jpeg(width, height):
+    import io
+    from PIL import Image
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), (200, 180, 160)).save(out, format="JPEG", quality=90)
+    return out.getvalue()
+
+def test_이미_작은_JPEG_는_다시_압축하지_않음():
+    small = _jpeg(1000, 750)
+    assert vision.shrink(small) is small
+
+def test_큰_사진은_긴_쪽을_줄임():
+    import io
+    from PIL import Image
+    result = vision.shrink(_jpeg(3000, 2000), 1600)
+    assert Image.open(io.BytesIO(result)).size == (1600, 1067)
