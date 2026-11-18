@@ -276,7 +276,19 @@ def _ingredient_roles(conn):
     _add_column(conn, "ingredients", "checked_at", "TEXT")
 
 
-STEPS = [_base, _indexes, _chat_cards, _chat_quota, _run_tokens, _deleted_link, _ingredients, _ingredient_roles]
+def _role_guesses(conn):
+    """한 사람의 묶음에서 나온 분류는 짐작(guess)으로만 두고, 다른 사람의 묶음에서도 같은 답이 나와야 role 로 정한다.
+    retry_after 전에는 다시 묻지 않는다 (답을 못 받았거나 두 답이 달랐을 때).
+    8단계에서 한 사람의 답으로 정해 둔 role 은 주인을 모르는 짐작으로 내린다"""
+    _add_column(conn, "ingredients", "guess", "TEXT")
+    _add_column(conn, "ingredients", "guess_inci", "TEXT")
+    _add_column(conn, "ingredients", "guess_from", "INTEGER")
+    _add_column(conn, "ingredients", "retry_after", "TEXT")
+    conn.execute("UPDATE ingredients SET guess = role, guess_inci = inci, role = NULL, inci = NULL, role_by = NULL, checked_at = NULL "
+                 "WHERE role IS NOT NULL")
+
+
+STEPS = [_base, _indexes, _chat_cards, _chat_quota, _run_tokens, _deleted_link, _ingredients, _ingredient_roles, _role_guesses]
 LATEST = len(STEPS)
 
 

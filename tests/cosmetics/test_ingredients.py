@@ -112,13 +112,22 @@ def 분류해_둠(conn, roles):
     conn.commit()
 
 
-def test_분류한_성분과_아직_안_한_성분을_나눔():
+def test_정한_성분과_아직_물을_성분을_나눔():
     conn = make_db()
     ingredients.save(conn, 1, 7, ["정제수", "글리세린", "향료"])
     분류해_둠(conn, {"글리세린": "보습"})
-    assert ingredients.unclassified(conn, ["향료", "정제수", "글리세린", "없는성분"]) == ["향료", "정제수"]
-    assert ingredients.roles_of(conn, ["정제수", "글리세린"]) == {"글리세린": "보습"}
-    assert ingredients.unclassified(conn, []) == [] and ingredients.roles_of(conn, []) == {}
+    assert ingredients.to_ask(conn, 1, ["향료", "정제수", "글리세린", "없는성분"], "2026-11-18 09:00:00") == ["향료", "정제수"]
+    assert ingredients.roles_of(conn, 1, ["정제수", "글리세린"]) == {"글리세린": "보습"}
+    assert ingredients.to_ask(conn, 1, [], "2026-11-18") == [] and ingredients.roles_of(conn, 1, []) == {}
+
+
+def test_내_짐작은_내_화면_나화몬_도구에서만_보임():
+    conn = make_db()
+    화장대(conn)
+    conn.execute("UPDATE ingredients SET guess = '향', guess_from = 1 WHERE name = '향료'")
+    assert ingredients.of_cosmetic(conn, 1, 1)["roles"] == {"향료": "향"}
+    assert [item["name"] for item in ingredients.find(conn, 1, role="향")["items"]] == ["독도 토너"]
+    assert ingredients.roles_of(conn, 2, ["향료"]) == {}
 
 
 def test_하는_일로_찾고_아직_분류_안_된_성분_수도_알려_줌():

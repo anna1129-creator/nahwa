@@ -63,20 +63,27 @@ def _marks(names):
     return ", ".join("?" * len(names))
 
 
-def unclassified(conn, names):
-    """이 이름들 중 아직 분류하지 않은 것 (받은 순서대로)"""
+# 이 사람에게 보이는 분류: 두 사람의 답이 같아 정한 role, 아니면 이 사람 묶음에서 나온 짐작. 남이 혼자 낸 짐작은 안 보인다
+SHOWN = "COALESCE({t}role, CASE WHEN {t}guess_from = {uid} THEN {t}guess END)"
+
+
+def to_ask(conn, user_id, names, now):
+    """이 사람의 묶음으로 Gemini 에 물을 성분 (받은 순서대로): 아직 정하지 않았고, 이 사람이 낸 짐작이 아니고, 다시 물을 때가 된 것"""
     if not names:
         return []
-    todo = {row[0] for row in conn.execute(f"SELECT name FROM ingredients WHERE role IS NULL AND name IN ({_marks(names)})", names)}
+    rows = conn.execute(
+        "SELECT name FROM ingredients WHERE role IS NULL AND (guess IS NULL OR guess_from IS NOT ?) "
+        f"AND (retry_after IS NULL OR retry_after <= ?) AND name IN ({_marks(names)})", (user_id, now, *names))
+    todo = {row[0] for row in rows}
     return [name for name in names if name in todo]
 
 
-def roles_of(conn, names):
-    """{이름: role} 분류해 둔 것만"""
+def roles_of(conn, user_id, names):
+    """{이름: 하는 일} 이 사람에게 보이는 것만 (SHOWN)"""
     if not names:
         return {}
-    rows = conn.execute(f"SELECT name, role FROM ingredients WHERE role IS NOT NULL AND name IN ({_marks(names)})", names)
-    return {row[0]: row[1] for row in rows}
+    rows = conn.execute(f"SELECT name, {SHOWN.format(t='', uid='?')} FROM ingredients WHERE name IN ({_marks(names)})", (user_id, *names))
+    return {row[0]: row[1] for row in rows if row[1]}
 
 
 def load(conn, user_id, cosmetic_id):
@@ -104,7 +111,7 @@ per AS (
     FROM gone g JOIN cosmetic_ingredients ci ON ci.user_id = :uid AND ci.cosmetic_id = g.cosmetic_id
     GROUP BY ci.ingredient_id
 )
-SELECT i.name, p.bad, p.good, 1.0 * p.bad / t.bad_n - 1.0 * p.good / MAX(t.good_n, 1) AS gap, i.role
+SELECT i.name, p.bad, p.good, 1.0 * p.bad / t.bad_n - 1.0 * p.good / MAX(t.good_n, 1) AS gap, """ + SHOWN.format(t="i.", uid=":uid") + """
 FROM per p
 JOIN ingredients i ON i.id = p.ingredient_id
 CROSS JOIN totals t
@@ -141,7 +148,7 @@ def of_cosmetic(conn, user_id, cosmetic_id):
     if row is None:
         return {"error": "This cos_id is not on the user's shelf. Call my_cosmetic_list or search_cos to find the id."}
     names = load(conn, user_id, cosmetic_id)
-    return {"brand": row[0], "name": row[1], "saved": bool(names), "ingredients": names, "roles": roles_of(conn, names)}
+    return {"brand": row[0], "name": row[1], "saved": bool(names), "ingredients": names, "roles": roles_of(conn, user_id, names)}
 
 
 def find(conn, user_id, text=None, role=None):
@@ -151,15 +158,16 @@ def find(conn, user_id, text=None, role=None):
     role = role if role in ROLES else None
     if not text and not role:
         return {"error": "Send part of an ingredient name, or a role."}
-    where, params = ["c.user_id = ?"], [user_id]
+    shown = SHOWN.format(t="i.", uid="?")
+    where, params = ["c.user_id = ?"], [user_id, user_id]
     if text:
         where.append("i.name LIKE ? ESCAPE '\\'")
         params.append(like_pattern(text))
     if role:
-        where.append("i.role = ?")
-        params.append(role)
+        where.append(f"{shown} = ?")
+        params += [user_id, role]
     rows = conn.execute(
-        "SELECT c.id, c.brand, c.name, c.pao_expiry, i.name, i.role FROM cosmetics c "
+        f"SELECT c.id, c.brand, c.name, c.pao_expiry, i.name, {shown} FROM cosmetics c "
         "JOIN cosmetic_ingredients ci ON ci.user_id = c.user_id AND ci.cosmetic_id = c.id "
         f"JOIN ingredients i ON i.id = ci.ingredient_id WHERE {' AND '.join(where)} "
         "ORDER BY c.pao_expiry, c.id, ci.position", params).fetchall()
@@ -177,5 +185,5 @@ def find(conn, user_id, text=None, role=None):
         result["not_classified_yet"] = conn.execute(
             "SELECT COUNT(DISTINCT ci.ingredient_id) FROM cosmetics c "
             "JOIN cosmetic_ingredients ci ON ci.user_id = c.user_id AND ci.cosmetic_id = c.id "
-            "JOIN ingredients i ON i.id = ci.ingredient_id WHERE c.user_id = ? AND i.role IS NULL", (user_id,)).fetchone()[0]
+            f"JOIN ingredients i ON i.id = ci.ingredient_id WHERE c.user_id = ? AND {shown} IS NULL", (user_id, user_id)).fetchone()[0]
     return result

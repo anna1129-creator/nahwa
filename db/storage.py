@@ -126,6 +126,8 @@ def delete_user(user_id):
     for t in tables:
         if t != "users" and "user_id" in schema.columns(conn, t):
             conn.execute(f"DELETE FROM {t} WHERE user_id=?", (user_id,))
+    # 성분 표는 모든 사람이 같이 써서 줄은 남기고, 누가 낸 짐작인지만 지운다 (남은 짐작은 다른 사람이 확인하면 정해진다)
+    conn.execute("UPDATE ingredients SET guess_from = NULL WHERE guess_from = ?", (user_id,))
     conn.execute("DELETE FROM users WHERE id=?",(user_id, ))
     conn.commit()
     conn.close()

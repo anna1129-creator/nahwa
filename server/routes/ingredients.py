@@ -2,6 +2,7 @@
 import asyncio
 import logging
 from contextlib import closing
+from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, File, UploadFile
@@ -28,11 +29,10 @@ NOT_MINE = "없는 화장품이에요."
 
 def _listed(conn, uid, names, background):
     """화면이 받는 모양: 성분 목록, 그중 예전에 안 맞았던 제품에 자주 있던 성분, 성분마다 하는 일(AI 분류).
-    아직 분류하지 않은 성분이 있으면 응답을 보낸 뒤 뒤에서 분류한다 (다음에 볼 때 보인다)"""
-    roles = ingredients.roles_of(conn, names)
-    if len(roles) < len(names):
-        background.add_task(ingredient_roles.fill, names)
-    return {"names": names, "suspects": ingredients.flagged(conn, uid, names), "roles": roles}
+    이 사람의 묶음으로 물을 성분이 있으면 응답을 보낸 뒤 뒤에서 분류한다 (다음에 볼 때 보인다)"""
+    if ingredients.to_ask(conn, uid, names, datetime.now().strftime(ingredient_roles.STAMP)):
+        background.add_task(ingredient_roles.fill, names, uid)
+    return {"names": names, "suspects": ingredients.flagged(conn, uid, names), "roles": ingredients.roles_of(conn, uid, names)}
 
 
 @router.get("/cosmetics/{cid}/ingredients")

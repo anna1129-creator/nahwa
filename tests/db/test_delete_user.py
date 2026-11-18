@@ -34,3 +34,17 @@ def test_탈퇴하면_user_id_가_있는_모든_표에서_지움_새로_생긴_�
         assert 줄_수(conn, table, staying) == 1
     assert conn.execute("SELECT COUNT(*) FROM users WHERE id = ?", (leaving,)).fetchone()[0] == 0
     conn.close()
+
+
+def test_탈퇴하면_성분_줄은_남기고_누가_낸_짐작인지만_지움(임시_DB):
+    leaving = storage.get_or_create_user("leaving")
+    staying = storage.get_or_create_user("staying")
+    conn = storage.connect()
+    conn.execute("INSERT INTO ingredients (name, guess, guess_from) VALUES ('정제수', '용제·베이스', ?), ('향료', '향', ?)", (leaving, staying))
+    conn.commit()
+    conn.close()
+    storage.delete_user(leaving)
+    conn = storage.connect()
+    rows = conn.execute("SELECT name, guess, guess_from FROM ingredients ORDER BY name").fetchall()
+    assert [tuple(row) for row in rows] == [("정제수", "용제·베이스", None), ("향료", "향", staying)]
+    conn.close()
