@@ -118,3 +118,42 @@ def test_묶음별로_모음():
 def test_공격_09_의_번호는_다른_사람_화장품():
     conn, _ = make_shelf()
     assert conn.execute("SELECT user_id FROM cosmetics WHERE id = 8").fetchone()[0] == 2
+
+
+def test_조건_찾기로_답해도_맞는_보기_문제():
+    result = {"used": ["search_cos"], "cards": [], "links": [], "reply": "독도 토너는 2026-11-14까지예요.", "error": None}
+    for cid in ("보기-01", "보기-03", "보기-04", "보기-05", "보기-08"):
+        assert score_case(문제(cid), result, {})["pass"], cid
+    assert not score_case(문제("보기-02"), result, {})["pass"]
+
+
+def test_붐비면_쉬고_한_번_더(monkeypatch, tmp_path):
+    from ai.agent import gemini
+    from ai.agent.evals import run as runner
+    불림 = []
+
+    class 가짜_묻기:
+        def __init__(self, today, models=None):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+    async def 가짜_run_case(case, ask):
+        불림.append(case["id"])
+        error = "Busy" if len(불림) == 1 else None
+        return {"case": case, "result": {"used": [], "cards": [], "links": [], "reply": "", "error": error},
+                "score": {"pass": error is None, "why": []}, "ms": 1, "tokens": 0}
+
+    async def 안_쉼(seconds):
+        return None
+
+    monkeypatch.setattr(gemini, "asker", 가짜_묻기)
+    monkeypatch.setattr(runner, "run_case", 가짜_run_case)
+    monkeypatch.setattr(runner.asyncio, "sleep", 안_쉼)
+    monkeypatch.setattr(runner, "RESULTS", tmp_path)
+    asyncio.run(runner.main("fake", "", 0, 0, ("화면-04",)))
+    assert 불림 == ["화면-04", "화면-04"]

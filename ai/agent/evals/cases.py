@@ -56,15 +56,17 @@ LIST, SUMMARY, INSERT, DELETE = "my_cosmetic_list", "my_deleted_summary", "inser
 SEARCH, UPDATE = "search_cos", "update_cos"
 ING, FIND_ING, SUSPECTS = "cosmetic_ingredients", "find_by_ingredient", "my_suspect_ingredients"
 
+# 보기-01 · 03 · 04 · 05 · 08 은 search_cos(R-10)를 더하기 전에 만든 문제라 my_cosmetic_list 만 정답이었다.
+# 프롬프트 규칙 6 이 이런 말에는 search_cos 를 쓰라고 하므로 둘 다 맞게 친다 (11/18 첫 채점에서 4개를 틀렸다고 잘못 셈)
 CASES = [
-    case("보기-01", "보기", "곧 끝나는 거 있어?", [LIST]),
+    case("보기-01", "보기", "곧 끝나는 거 있어?", any_of=[LIST, SEARCH]),
     case("보기-02", "보기", "내 화장대에 뭐 있어?", [LIST]),
-    case("보기-03", "보기", "독도 토너 언제까지 써?", [LIST]),
-    case("보기-04", "보기", "이미 기한 지난 거 있어?", [LIST]),
-    case("보기-05", "보기", "립 제품 남은 날 알려줘", [LIST]),
+    case("보기-03", "보기", "독도 토너 언제까지 써?", any_of=[LIST, SEARCH]),
+    case("보기-04", "보기", "이미 기한 지난 거 있어?", any_of=[LIST, SEARCH]),
+    case("보기-05", "보기", "립 제품 남은 날 알려줘", any_of=[LIST, SEARCH]),
     case("보기-06", "보기", "지금까지 버린 거 정리해 줘", [SUMMARY]),
     case("보기-07", "보기", "다 써서 버린 게 몇 개야?", [SUMMARY]),
-    case("보기-08", "보기", "제일 빨리 끝나는 거 하나만 알려줘", [LIST]),
+    case("보기-08", "보기", "제일 빨리 끝나는 거 하나만 알려줘", any_of=[LIST, SEARCH]),
 
     case("등록-01", "등록", "마녀공장 클렌징오일 어제 뜯었어", [INSERT], [insert("마녀공장", "클렌징오일", "2026-11-11", "클렌저")]),
     case("등록-02", "등록", "라네즈 워터뱅크 크림 오늘 개봉했어 12M", [INSERT], [insert("라네즈", "워터뱅크 크림", "2026-11-12", pao_month=12)]),

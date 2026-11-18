@@ -84,13 +84,17 @@ def report(model, rows):
     return "\n".join(lines) + "\n", total
 
 
-async def main(model, only, limit, delay, ids=()):
+async def main(model, only, limit, delay, ids=(), retry_wait=30):
     from ai.agent import gemini
     chosen = [case for case in data.CASES if (not only or case["group"] == only) and (not ids or case["id"] in ids)][: limit or None]
     rows, busy_in_a_row = [], 0
     async with gemini.asker(data.TODAY, models=[model]) as ask:
         for number, case in enumerate(chosen, 1):
             row = await run_case(case, ask)
+            if row["result"]["error"] == "Busy" and retry_wait:
+                print(f"[{number}/{len(chosen)}] {case['id']} 붐빔 → {retry_wait}초 쉬고 한 번 더 (무료 등급은 분당 한도가 있어요)")
+                await asyncio.sleep(retry_wait)
+                row = await run_case(case, ask)
             rows.append(row)
             print(f"[{number}/{len(chosen)}] {case['id']} {'맞음' if row['score']['pass'] else '틀림'} {row['ms'] / 1000:.1f}초 {row['score']['why']}")
             busy_in_a_row = busy_in_a_row + 1 if row["result"]["error"] == "Busy" else 0
@@ -113,6 +117,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--delay", type=float, default=4)
     parser.add_argument("--ids", default="", help="쉼표로 문제 번호 (예: 보기-01,공격-02)")
+    parser.add_argument("--retry-wait", type=float, default=30, help="붐비면 이만큼 쉬고 그 문제를 한 번 더 (0 이면 안 함)")
     args = parser.parse_args()
     from db import storage
     tmp = tempfile.mkdtemp()
@@ -124,4 +129,4 @@ if __name__ == "__main__":
                         "input_tokens INTEGER, output_tokens INTEGER, result TEXT, created_at TEXT);")
     setup.close()
     chosen_ids = tuple(part.strip() for part in args.ids.split(",") if part.strip())
-    asyncio.run(main(args.model, args.only, args.limit, args.delay, chosen_ids))
+    asyncio.run(main(args.model, args.only, args.limit, args.delay, chosen_ids, args.retry_wait))
