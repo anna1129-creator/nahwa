@@ -43,3 +43,11 @@ def test_조건이_없으면_전부():
 def test_퍼센트를_와일드카드로_읽지_않음():
     assert 이름들(queries.search(make_db(), 1, TODAY, {"brand": "100%"})) == ["선크림"]
     assert queries.search(make_db(), 1, TODAY, {"brand": "%"})["count"] == 1
+
+
+def test_이름_칸에_브랜드를_섞어_넣어도_낱말마다_찾음():
+    """11/18 채점표 빼기-07: 모델이 name 에 '에스트라 크림'을 넣어서 '아토베리어 크림'을 못 찾았음"""
+    assert 이름들(queries.search(make_db(), 1, TODAY, {"name": "에스트라 크림"})) == ["아토베리어 크림"]
+    assert 이름들(queries.search(make_db(), 1, TODAY, {"name": "라운드랩 독도 토너"})) == ["독도 토너"]
+    assert 이름들(queries.search(make_db(), 1, TODAY, {"name": "독도  토너"})) == ["독도 토너"]
+    assert queries.search(make_db(), 1, TODAY, {"name": "에스트라 토너"})["count"] == 0
