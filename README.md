@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://claude.ai/artifact/LGrAH2xPjQbTYyqKtbfH2M"><img src=".github/readme/hero.jpg" alt="나화: 개봉일을 기억하는 화장대 비서. 홈 · 나화몬 · 관리자 화면"></a>
+  <a href="https://nahwa.pythonanywhere.com/portfolio"><img src=".github/readme/hero.jpg" alt="나화: 개봉일을 기억하는 화장대 비서. 홈 · 나화몬 · 관리자 화면"></a>
 </p>
 
 <p align="center">
-  <a href="https://claude.ai/artifact/LGrAH2xPjQbTYyqKtbfH2M"><img src=".github/readme/btn_portfolio.png" width="330" alt="포트폴리오 보기: 기술 · 구조 · 트러블슈팅 · 시연 영상"></a>
+  <a href="https://nahwa.pythonanywhere.com/portfolio"><img src=".github/readme/btn_portfolio.png" width="330" alt="포트폴리오 보기: 기술 · 구조 · 트러블슈팅 · 시연 영상"></a>
   <a href="https://nahwa.pythonanywhere.com/demo"><img src=".github/readme/btn_trial.png" width="330" alt="나화 체험판 들어가기: 로그인 없이 견본 화장대로 시작"></a>
 </p>
 
@@ -21,7 +21,7 @@ AI 비서 **나화몬**에게 "토너 다 썼어"라고 말하면 화장대를 �
 
 ## 시연 영상
 
-광고 20초와 실제 사용 50초(사진 등록 → 나화몬 확인 창 → 알림)를 이은 1분 10초 영상이에요. [포트폴리오의 시연 · 배포](https://claude.ai/artifact/LGrAH2xPjQbTYyqKtbfH2M)에서 소리와 함께 볼 수 있어요.
+광고 20초와 실제 사용 50초(사진 등록 → 나화몬 확인 창 → 알림)를 이은 1분 10초 영상이에요. [포트폴리오의 시연 · 배포](https://nahwa.pythonanywhere.com/portfolio)에서 소리와 함께 볼 수 있어요.
 
 ## 한눈에
 
