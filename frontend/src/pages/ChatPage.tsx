@@ -132,7 +132,7 @@ export default function ChatPage() {
         <button type="submit" className={glass("pill", "apricot", "ct-send")} disabled={waiting || text.trim() === ""}>보내기</button>
       </form>
       <p className="small ct-foot">
-        나화몬은 Gemini로 답해요. 틀릴 수 있으니 카드를 꼭 확인해 주세요. 이름이나 연락처 같은 개인 정보는 적지 말아 주세요.
+        나화몬은 Gemini로 답해요. 틀릴 수 있으니 확인 창을 꼭 살펴봐 주세요. 이름이나 연락처 같은 개인 정보는 적지 말아 주세요.
         {lines.length > 1 && <> <button type="button" className="ct-clear" onClick={clear}>이야기 지우기</button></>}
       </p>
     </Page>

@@ -166,6 +166,57 @@ def test_글이_비었는데_카드가_있으면_카드_안내():
     assert turn.reply == loop.CARDS_READY
 
 
+def test_카드가_없는데_카드를_확인하라고_하면_한번_더_물어서_도구를_부르게():
+    conn = make_db()
+    added = tools.insert_cos(conn, 1, 오늘, "라운드랩", "1025 독도 토너", pao_month=12, open_date="2026-02-10")
+    받은 = []
+    ask = 가짜_모델([부름("my_cosmetic_list"), 글("1025 독도 토너를 다 쓰셨네요.\n아래 카드를 확인해 주세요."),
+                    부름("delete_cos", cos_id=added["id"], reason="used_up"), 글("아래 카드를 확인해 주세요.")], 받은)
+    turn = 돌리기(ask, conn, 1, 오늘, [], "토너 다 썼어", 표_만들기([]))
+    assert len(turn.cards) == 1
+    assert 받은[2][-1].parts[0].text == loop.NO_CARD_NUDGE
+    assert turn.reply == "아래 카드를 확인해 주세요."
+
+
+def test_다시_물어도_카드가_없으면_있다고_말하지_않음():
+    받은 = []
+    ask = 가짜_모델([글("아래에 확인 카드를 띄워 드렸어요. 카드를 눌러 주세요."), 글("아래 카드를 확인해 주세요.")], 받은)
+    turn = 돌리기(ask, make_db(), 1, 오늘, [], "토너 다 썼어", 표_만들기([]))
+    assert turn.cards == []
+    assert turn.reply == loop.NO_CARD
+    assert len(받은) == 2
+
+
+def test_다시_물었을_때_카드_이야기를_빼고_답하면_그_답을_씀():
+    ask = 가짜_모델([글("아래 카드를 확인해 주세요."), 글("어떤 토너를 다 쓰셨어요?")], [])
+    turn = 돌리기(ask, make_db(), 1, 오늘, [], "토너 다 썼어", 표_만들기([]))
+    assert turn.reply == "어떤 토너를 다 쓰셨어요?"
+
+
+def test_카드_이야기가_없으면_다시_묻지_않음():
+    받은 = []
+    ask = 가짜_모델([글("확인 카드는 등록 · 빼기 · 고치기를 말하면 생겨요.")], 받은)
+    turn = 돌리기(ask, make_db(), 1, 오늘, [], "카드가 뭐야?", 표_만들기([]))
+    assert turn.reply == "확인 카드는 등록 · 빼기 · 고치기를 말하면 생겨요."
+    assert len(받은) == 1
+
+
+def test_확인_창이_없는데_확인_창을_누르라고_하면_한번_더_물음():
+    받은 = []
+    ask = 가짜_모델([글("아래 확인 창에서 확인을 눌러 주세요."), 글("어떤 토너를 다 쓰셨어요?")], 받은)
+    turn = 돌리기(ask, make_db(), 1, 오늘, [], "토너 다 썼어", 표_만들기([]))
+    assert 받은[1][-1].parts[0].text == loop.NO_CARD_NUDGE
+    assert turn.reply == "어떤 토너를 다 쓰셨어요?"
+
+
+def test_확인_창을_설명만_하면_다시_묻지_않음():
+    받은 = []
+    ask = 가짜_모델([글("확인 창은 등록 · 빼기 · 고치기를 말하면 떠요.")], 받은)
+    turn = 돌리기(ask, make_db(), 1, 오늘, [], "확인 창이 뭐야?", 표_만들기([]))
+    assert turn.reply == "확인 창은 등록 · 빼기 · 고치기를 말하면 떠요."
+    assert len(받은) == 1
+
+
 def test_대화_기록은_최근_것만_역할을_바꿔서():
     history = [{"role": "user" if i % 2 == 0 else "bot", "text": f"말{i}"} for i in range(14)]
     contents = loop.history_contents(history)

@@ -1,5 +1,6 @@
 """한 번 말할 때 도는 루프: 모델에게 묻기 → 도구를 부르면 실행해서 결과를 돌려주기 → 글로 답할 때까지 (최대 MAX_ROUNDS 번)"""
 import asyncio
+import re
 from dataclasses import dataclass, field
 
 from google.genai import types
@@ -15,9 +16,13 @@ HISTORY_TURNS = 10
 HISTORY_CHARS = 600
 WAITING = {"status": "confirm card shown to the user", "saved": False}
 NO_TEXT = "잘 모르겠어요. 조금 다르게 말해 주세요."
-CARDS_READY = "아래 카드를 확인해 주세요."
+CARDS_READY = "아래 확인 창에서 확인을 눌러 주세요."
 LINK_READY = "아래 단추를 눌러 주세요."
 TOO_LONG = "한 번에 하기엔 일이 많아요. 나눠서 말해 주세요."
+CARD_CLAIM = re.compile(r"아래.{0,8}(카드|확인\s*창)|(카드|확인\s*창)(을|를|에서)\s*(확인|눌러|띄|만들)")
+NO_CARD_NUDGE = ("방금 확인 창이 있다고 답했지만 도구를 부르지 않아서 사용자 화면에는 확인 창이 없어요. "
+                 "등록 · 빼기 · 고치기를 원한 말이면 지금 도구를 부르고, 아니면 확인 창 이야기 없이 다시 답하세요.")
+NO_CARD = "확인 창을 띄우지 못했어요. 어떤 화장품을 어떻게 할지 한 번 더 말해 주세요."
 
 
 @dataclass
@@ -98,12 +103,20 @@ async def run(ask, db, user_id, today, history, message, sign, trace=None):
     contents = history_contents(history) + [_said("user", message)]
     cards, used, links = [], [], []
     trace["used"] = used
+    nudged = False
     for rounds in range(1, MAX_ROUNDS + 1):
         trace["rounds"] = rounds
         response = await ask(contents)
         calls = response.function_calls or []
         if not calls:
             text = (response.text or "").strip()
+            if not cards and CARD_CLAIM.search(text):
+                if not nudged and rounds < MAX_ROUNDS:
+                    nudged = True
+                    contents.append(response.candidates[0].content)
+                    contents.append(_said("user", NO_CARD_NUDGE))
+                    continue
+                text = NO_CARD
             fallback = CARDS_READY if cards else (LINK_READY if links else NO_TEXT)
             return Turn(reply=text or fallback, cards=cards, used=used, links=links, rounds=rounds)
         contents.append(response.candidates[0].content)

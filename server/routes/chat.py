@@ -114,7 +114,7 @@ def confirm(body: CardBody, uid: Uid):
     conn = storage.connect()
     try:
         if not claims.claim(conn, "card", card["n"], uid):
-            return error("이미 처리한 카드예요.", 409)
+            return error("이미 처리한 확인 창이에요.", 409)
         result = actions.execute(conn, uid, date.today(), card["t"], card["a"])
         if "error" in result:
             claims.release(conn, "card", card["n"])
