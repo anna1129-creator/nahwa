@@ -45,6 +45,12 @@ def admin_page(request: Request):
     return react()
 
 
+@router.get("/portfolio", include_in_schema=False)
+def portfolio():
+    return FileResponse(os.path.join(settings.STATIC, "portfolio", "index.html"), media_type="text/html",
+                        headers={"Cache-Control": "no-cache"})
+
+
 @router.get("/sw.js", include_in_schema=False)
 def service_worker():
     return FileResponse(os.path.join(settings.STATIC, "sw.js"), media_type="text/javascript")

@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from db import stats, storage
 
-OPEN = ("/login", "/callback", "/static", "/sw.js", "/cron", "/privacy", "/api/privacy", "/.well-known", "/demo")
+OPEN = ("/login", "/callback", "/static", "/sw.js", "/cron", "/privacy", "/api/privacy", "/.well-known", "/demo", "/portfolio")
 
 
 def need_login(path):

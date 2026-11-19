@@ -97,3 +97,12 @@ def test_만화는_HTML_없이_조각으로(app):
     cut = client.get("/api/story/meet").json()["cuts"][0]
     assert cover[0]["t"] == "actor" and cut["picture"]["t"] == "stage"
     assert "<" not in repr(cut)
+
+
+def test_포트폴리오와_시연_영상은_로그인_없이(app):
+    client = guest(app)
+    page = client.get("/portfolio")
+    assert page.status_code == 200
+    assert "나화 개발 포트폴리오" in page.text
+    video = client.get("/static/portfolio/nahwa_demo.mp4", headers={"Range": "bytes=0-99"})
+    assert (video.status_code, len(video.content)) == (206, 100)
