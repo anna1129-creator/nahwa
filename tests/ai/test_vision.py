@@ -142,6 +142,10 @@ def test_이미_작은_JPEG_는_다시_압축하지_않음():
     small = _jpeg(1000, 750)
     assert vision.shrink(small) is small
 
+def test_상자_사진은_1600px_까지_줄이지_않음():
+    photo = _jpeg(1200, 1600)
+    assert vision.shrink(photo) is photo
+
 def test_큰_사진은_긴_쪽을_줄임():
     import io
     from PIL import Image

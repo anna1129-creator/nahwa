@@ -101,7 +101,7 @@ def to_month(value):
         return value
     return None
 
-def shrink(image_bytes, max_side=1024):
+def shrink(image_bytes, max_side=1600):
     img = Image.open(io.BytesIO(image_bytes))
     if img.format == "JPEG" and max(img.size) <= max_side:
         return image_bytes

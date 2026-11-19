@@ -13,9 +13,9 @@ afterEach(() => {
 });
 
 describe("smallerPhoto", () => {
-  it("서버가 쓰는 크기로 줄인 JPEG 를 보낸다 (상자 1024px · 전성분 1600px)", async () => {
+  it("서버가 쓰는 크기로 줄인 JPEG 를 보낸다 (상자 · 전성분 모두 1600px)", async () => {
     fakeCamera(4000, 3000, 600_000);
-    expect([BOX_SIDE, INGREDIENT_SIDE]).toEqual([1024, 1600]);
+    expect([BOX_SIDE, INGREDIENT_SIDE]).toEqual([1600, 1600]);
     const canvas = await drawSmaller(new Blob(), INGREDIENT_SIDE);
     expect([canvas?.width, canvas?.height]).toEqual([1600, 1200]);
     const sent = await smallerPhoto(new File([new Uint8Array(4_000_000)], "IMG_0001.HEIC"), INGREDIENT_SIDE);
