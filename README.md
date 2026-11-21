@@ -7,7 +7,7 @@
   <a href="https://nahwa.pythonanywhere.com/demo"><img src=".github/readme/btn_trial.png" width="330" alt="나화 체험판 들어가기: 로그인 없이 견본 화장대로 시작"></a>
 </p>
 
-<p align="center"><sub><b>포트폴리오</b>에 기술 스택 · 구조 · ERD · API · 트러블슈팅과 <b>시연 영상(1분 10초)</b>이 있어요. <b>체험판</b>은 로그인 없이 견본 화장대로 바로 시작해요.</sub></p>
+<p align="center"><sub><b>포트폴리오</b>에 기술 스택 · 구조 · ERD · API · 트러블슈팅과 <b>시연 영상(1분 40초)</b>이 있어요. <b>체험판</b>은 로그인 없이 견본 화장대로 바로 시작해요.</sub></p>
 
 ## 나화 (nahwa)
 
@@ -23,7 +23,7 @@
 
 ## 시연 영상
 
-실제 사용을 직접 보여주는 1분 10초 영상입니다. 
+실제 사용을 직접 보여주는 1분 40초 영상입니다. 
 [포트폴리오의 시연 · 배포](https://nahwa.pythonanywhere.com/portfolio)에서 소리와 함께 볼 수 있어요.
 
 ## 한눈에
