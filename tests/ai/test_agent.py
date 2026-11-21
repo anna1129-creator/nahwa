@@ -139,7 +139,7 @@ def test_이미_빠진_화장품을_다시_확인하면_오류():
     added = tools.insert_cos(conn, 1, 오늘, "라운드랩", "독도 토너", pao_month=6, open_date="2026-05-14")
     run = {"cos_id": added["id"], "reason": "used_up"}
     actions.execute(conn, 1, 오늘, "delete_cos", run)
-    assert actions.execute(conn, 1, 오늘, "delete_cos", run) == {"error": "이미 빠졌거나 없는 화장품이에요."}
+    assert actions.execute(conn, 1, 오늘, "delete_cos", run) == {"error": "이미 삭제했거나 없는 화장품이에요."}
 
 
 def test_모르는_도구는_오류를_돌려줌():

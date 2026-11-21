@@ -199,7 +199,7 @@ def execute(conn, user_id, today: date, tool, run):
         row = conn.execute("SELECT * FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, run["cos_id"])).fetchone()
         result = tools.delete_cos(conn, user_id, today, run["cos_id"], run["reason"])
         if row is None or "error" in result:
-            return {"error": "이미 빠졌거나 없는 화장품이에요."}
+            return {"error": "이미 삭제했거나 없는 화장품이에요."}
         deleted_id = result.get("deleted_id") or conn.execute(
             "SELECT id FROM deleted WHERE user_id = ? AND reason = ? AND brand = ? AND name = ? AND created_at = ? AND days_open = ? "
             "ORDER BY id DESC LIMIT 1",
@@ -213,11 +213,11 @@ def execute(conn, user_id, today: date, tool, run):
         field, value = run["field"], run["value"]
         result = tools.update_cos(conn, user_id, run["cos_id"], field, value)
         if "error" in result:
-            return {"error": "이미 빠졌거나 없는 화장품이에요."}
+            return {"error": "이미 삭제했거나 없는 화장품이에요."}
         label = f"{result['brand']} {result['name']}"
         return {"text": f"고쳤어요. {label}, {FIELDS[field]} {_shown(field, value)}",
                 "undo": ("undo_update", {"cos_id": run["cos_id"], "before": {"columns": result["before"]}, "label": label})}
-    return {"error": "할 수 없는 일이에요."}
+    return {"error": "처리할 수 없는 요청이에요."}
 
 
 def _set(conn, user_id, cos_id, columns):
@@ -234,7 +234,7 @@ def undo(conn, user_id, kind, args):
         conn.execute("DELETE FROM cosmetic_ingredients WHERE user_id = ? AND cosmetic_id = ?", (user_id, args["cos_id"]))
         conn.commit()
         if gone == 0:
-            return {"error": "이미 빠졌거나 없는 화장품이에요."}
+            return {"error": "이미 삭제했거나 없는 화장품이에요."}
         return {"text": f"등록을 되돌렸어요. {args['label']}"}
     if kind == "undo_delete":
         row = args["row"]
@@ -249,13 +249,13 @@ def undo(conn, user_id, kind, args):
         columns = before.get("columns") or {before["field"]: before["value"], "pao_expiry": before["pao_expiry"],
                                             "pao_guessed": before["pao_guessed"]}
         if not set(columns) <= UPDATABLE:
-            return {"error": "할 수 없는 일이에요."}
+            return {"error": "처리할 수 없는 요청이에요."}
         gone = _set(conn, user_id, args["cos_id"], columns)
         conn.commit()
         if gone == 0:
-            return {"error": "이미 빠졌거나 없는 화장품이에요."}
+            return {"error": "이미 삭제했거나 없는 화장품이에요."}
         return {"text": f"고친 것을 되돌렸어요. {args['label']}"}
-    return {"error": "할 수 없는 일이에요."}
+    return {"error": "처리할 수 없는 요청이에요."}
 
 
 UNDO_SECONDS = 10 * 60

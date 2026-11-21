@@ -85,10 +85,10 @@ export function IngredientsPanel({ id }: { id: number }) {
         </ul>
       )}
       {mode === "view" && summary && (
-        <p className="ing-summary">{summary}<small> · AI 가 나눈 참고 분류예요</small></p>
+        <p className="ing-summary">{summary}<small> · AI 가 분류한 참고 정보예요</small></p>
       )}
       {mode === "view" && flagged.length > 0 && (
-        <p className="ing-flag">예전에 안 맞았던 제품에 자주 있던 성분: {flagged.join(" · ")}<br /><small>진단이 아니라 내 기록에서 겹친 거예요.</small></p>
+        <p className="ing-flag">예전에 안 맞았던 제품에 자주 있던 성분: {flagged.join(" · ")}<br /><small>진단이 아니라 내 기록에서 겹친 성분이에요.</small></p>
       )}
       {mode === "view" && data && names.length === 0 && (
         <p className="ing-hint">뒷면의 전성분을 찍어 두면, 나화몬이 어떤 성분이 든 화장품인지 찾아 주고 안 맞았던 성분도 알려 줘요.</p>

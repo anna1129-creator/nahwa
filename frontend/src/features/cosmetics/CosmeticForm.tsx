@@ -38,7 +38,7 @@ export function CosmeticForm({ initial, fromPhoto = false, onSubmit }: CosmeticF
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (values.open_date > todayString() && !confirm("개봉일이 오늘보다 뒤예요. 이대로 저장할까요?")) {
+    if (values.open_date > todayString() && !confirm("개봉일이 오늘 이후 날짜예요. 이대로 저장할까요?")) {
       return;
     }
     setSending(true);
@@ -73,7 +73,7 @@ export function CosmeticForm({ initial, fromPhoto = false, onSubmit }: CosmeticF
           <input id="f-date" type="date" value={values.open_date} onChange={(e) => set("open_date")(e.target.value)} required {...box("open_date")} />
         </section>
         <section className={glass("card", "clear", "fm-sec")}>
-          <span className="lb">상자에 어떤 그림이 있어요?</span>
+          <span className="lb">용기에 어떤 사용기간 표시가 있나요?</span>
           <PaoPicker pick={pick} month={month} onPick={choosePick} onMonth={setMonth} />
         </section>
         {problem && <Note mood="sweat">{problem}</Note>}

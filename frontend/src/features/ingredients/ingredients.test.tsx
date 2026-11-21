@@ -76,7 +76,7 @@ describe("IngredientsPanel 하는 일", () => {
     render(<IngredientsPanel id={3} />);
     expect((await screen.findByText("글리세린")).closest("li")?.textContent).toBe("글리세린보습");
     expect(screen.getByText("정제수").closest("li")?.textContent).toBe("정제수");
-    expect(screen.getByText(/보습 2 · 진정 1/).textContent).toBe("보습 2 · 진정 1 · AI 가 나눈 참고 분류예요");
+    expect(screen.getByText(/보습 2 · 진정 1/).textContent).toBe("보습 2 · 진정 1 · AI 가 분류한 참고 정보예요");
   });
 });
 

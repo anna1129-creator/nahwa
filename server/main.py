@@ -27,4 +27,4 @@ app.add_middleware(SessionMiddleware)   # 나중에 넣은 것이 바깥이라, 
 @app.exception_handler(RequestValidationError)
 async def bad_body(request: Request, exc: RequestValidationError):
     """보낸 값의 모양이 틀리면 다른 오류와 같은 {"error": ...} 모양으로"""
-    return error("보낸 값이 이상해요. 다시 해 주세요.", 400)
+    return error("입력한 값을 다시 확인해 주세요.", 400)

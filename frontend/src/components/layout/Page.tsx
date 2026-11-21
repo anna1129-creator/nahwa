@@ -40,7 +40,7 @@ export function Page({ title = "", tab = "mon", sun = false, bare = false, bodyC
     <div ref={box}>
       <Header seeds={sun && me ? me.seeds : null} onMenu={() => setMenuOpen(true)} />
       <SideMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
-      {me?.guest && <div className={glass("pill", "custard", "guest-bar")}>둘러보기 중이에요, 7일 뒤에 사라져요</div>}
+      {me?.guest && <div className={glass("pill", "custard", "guest-bar")}>둘러보기 중이에요. 기록은 7일 뒤에 사라져요</div>}
       {title !== "" && <h1>{title}</h1>}
       {children}
       {tab !== "none" && <TabBar center={tab} onMore={() => setMenuOpen(true)} />}

@@ -14,7 +14,7 @@ export default function AccountDeletePage() {
       <Note mood="sweat">계정을 삭제하면 아래 정보가 바로 지워지고 되돌릴 수 없어요</Note>
       <ul className={glass("card", "clear", "ad-list")}>
         <li>내 화장대에 등록한 화장품</li>
-        <li>버린 화장품 기록</li>
+        <li>삭제한 화장품 기록</li>
         <li>알림 설정</li>
       </ul>
       <p className="small ad-p">구글 계정은 그대로 남아요. 따로 보관하는 정보는 없어요.</p>

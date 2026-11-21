@@ -46,7 +46,7 @@ def finish(key: str, body: Answers, uid: Uid):
         return error("없는 테스트예요.", 404)
     name = quiz.finish(uid, key, body.answers)
     if name is None:
-        return error("티켓이 없거나 답이 이상해요.")
+        return error("티켓이 없거나 답이 올바르지 않아요.")
     return {"result": name}
 
 

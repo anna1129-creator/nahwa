@@ -95,7 +95,7 @@ export function PlotSpot({ slot, plot, left, seeds, tonics, kinds, onPlant, onWa
     pill = (
       <span className={glass("pill", "clear", "g-pill wait")}>
         <span className="g-time">{clock(Math.max(left, 0))}</span>
-        <small>{plot.stage === "bud" ? "뒤 활짝" : "후 물주기"}</small>
+        <small>{plot.stage === "bud" ? "뒤 활짝" : "후 물 주기"}</small>
       </span>
     );
   }

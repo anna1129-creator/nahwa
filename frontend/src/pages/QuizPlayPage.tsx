@@ -92,7 +92,7 @@ export default function QuizPlayPage() {
             </section>
           );
         })}
-        <div className="qz-wait"><GlassMon mood="happy" size={130} /><div>결과 카드를 만드는 중…</div></div>
+        <div className="qz-wait"><GlassMon mood="happy" size={130} /><div>결과를 준비하고 있어요…</div></div>
       </div>
     </Page>
   );

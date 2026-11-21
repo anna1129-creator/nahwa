@@ -20,7 +20,7 @@ export function CardBox({ card, onConfirm, onCancel, onUndo }: CardBoxProps) {
         <div className="ct-btns">
           <button type="button" className={glass("pill", "clear")} onClick={onCancel} disabled={card.state === "sending"}>취소</button>
           <button type="button" className={glass("pill", "custard")} onClick={onConfirm} disabled={card.state === "sending"}>
-            {card.state === "sending" ? "하는 중..." : "확인"}
+            {card.state === "sending" ? "처리하는 중..." : "확인"}
           </button>
         </div>
       )}

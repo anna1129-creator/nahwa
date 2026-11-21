@@ -67,7 +67,7 @@ export default function ChatPage() {
   };
 
   const report = (line: TalkLine) => {
-    if (!window.confirm("이 답을 신고할까요? 나화가 읽어 보고 고칠게요.")) {
+    if (!window.confirm("이 답을 신고할까요? 확인한 뒤 고칠게요.")) {
       return;
     }
     reportAnswer(line.question, line.text)
@@ -76,7 +76,7 @@ export default function ChatPage() {
   };
 
   const clear = () => {
-    if (window.confirm("지금까지 나눈 이야기를 지울까요?")) {
+    if (window.confirm("지금까지 나눈 대화를 지울까요?")) {
       setLines([INTRO]);
     }
   };
@@ -133,7 +133,7 @@ export default function ChatPage() {
       </form>
       <p className="small ct-foot">
         나화몬은 Gemini로 답해요. 틀릴 수 있으니 확인 창을 꼭 살펴봐 주세요. 이름이나 연락처 같은 개인 정보는 적지 말아 주세요.
-        {lines.length > 1 && <> <button type="button" className="ct-clear" onClick={clear}>이야기 지우기</button></>}
+        {lines.length > 1 && <> <button type="button" className="ct-clear" onClick={clear}>대화 지우기</button></>}
       </p>
     </Page>
   );

@@ -24,7 +24,7 @@ export interface TalkLine {
 const KEY = "nahwa.chat";
 const HISTORY = 10;
 
-export const HINTS = ["곧 끝나는 거 있어?", "토너 어제 뜯었어", "지금까지 버린 거 정리해 줘", "정원게임할래!"];
+export const HINTS = ["곧 끝나는 거 있어?", "토너 어제 뜯었어", "지금까지 버린 거 정리해 줘", "정원 게임 할래!"];
 
 export const INTRO: TalkLine = {
   id: 0,

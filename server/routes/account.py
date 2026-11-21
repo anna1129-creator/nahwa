@@ -37,7 +37,7 @@ def app_open(uid: Uid, session: Session):
 @router.post("/demo/sample")
 def demo_sample(uid: Uid, session: Session):
     if not session.get("guest"):
-        return error("둘러보기에서만 넣을 수 있어요.", 403)
+        return error("예시 화장품은 둘러보기에서만 넣을 수 있어요.", 403)
     for item in demo.sample_items(date.today()):
         storage.add_item(item, uid)
     return {"ok": True}
