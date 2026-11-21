@@ -51,6 +51,12 @@ def portfolio():
                         headers={"Cache-Control": "no-cache"})
 
 
+@router.get("/portfolio/data", include_in_schema=False)
+def portfolio_data():
+    return FileResponse(os.path.join(settings.STATIC, "portfolio", "data", "index.html"), media_type="text/html",
+                        headers={"Cache-Control": "no-cache"})
+
+
 @router.get("/sw.js", include_in_schema=False)
 def service_worker():
     return FileResponse(os.path.join(settings.STATIC, "sw.js"), media_type="text/javascript")

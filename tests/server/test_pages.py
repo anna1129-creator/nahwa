@@ -106,3 +106,8 @@ def test_포트폴리오와_시연_영상은_로그인_없이(app):
     assert "나화 개발 포트폴리오" in page.text
     video = client.get("/static/portfolio/nahwa_demo.mp4", headers={"Range": "bytes=0-99"})
     assert (video.status_code, len(video.content)) == (206, 100)
+    data = client.get("/portfolio/data")
+    assert data.status_code == 200
+    assert "데이터 리서치 포트폴리오" in data.text
+    shot = client.get("/static/portfolio/data/assets/service_high.jpg")
+    assert shot.status_code == 200
