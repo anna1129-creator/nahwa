@@ -210,17 +210,13 @@ def execute(conn, user_id, today: date, tool, run):
         return {"text": f"화장대에서 뺐어요. {row['brand']} {row['name']}",
                 "undo": ("undo_delete", {"row": saved, "deleted_id": deleted_id})}
     if tool == "update_cos" and run.get("field") in FIELDS:
-        row = conn.execute("SELECT * FROM cosmetics WHERE user_id = ? AND id = ?", (user_id, run["cos_id"])).fetchone()
-        if row is None:
-            return {"error": "이미 빠졌거나 없는 화장품이에요."}
         field, value = run["field"], run["value"]
-        changes = _changes(row, field, value)
-        _set(conn, user_id, run["cos_id"], changes)
-        conn.commit()
-        label = f"{value if field == 'brand' else row['brand']} {value if field == 'name' else row['name']}"
-        before = {"columns": {column: row[column] for column in changes}}
+        result = tools.update_cos(conn, user_id, run["cos_id"], field, value)
+        if "error" in result:
+            return {"error": "이미 빠졌거나 없는 화장품이에요."}
+        label = f"{result['brand']} {result['name']}"
         return {"text": f"고쳤어요. {label}, {FIELDS[field]} {_shown(field, value)}",
-                "undo": ("undo_update", {"cos_id": run["cos_id"], "before": before, "label": label})}
+                "undo": ("undo_update", {"cos_id": run["cos_id"], "before": {"columns": result["before"]}, "label": label})}
     return {"error": "할 수 없는 일이에요."}
 
 

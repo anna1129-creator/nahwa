@@ -236,3 +236,57 @@ def test_삭제후기록확인():
     tools.insert_cos(conn,1,date(2026,10,12),'나화','토너',open_date='2026-10-12', category = '토너·스킨')
     delete = tools.delete_cos(conn,1,date(2026,10,13),1,'mistake')
     assert delete["days_open"] ==1
+
+def test_이름고치기():
+    conn = make_db()
+    tools.insert_cos(conn,1,date(2026,10,12),'나화','토너',open_date='2026-10-16', category = '토너·스킨')
+    update = tools.update_cos(conn,1,1,'name','로션')
+    assert update["name"] == '로션'
+
+def test_개봉일고치면_마지막날도():
+    conn = make_db()
+    tools.insert_cos(conn,1,date(2026,10,12),'나화','토너',pao_month=6,open_date='2026-10-01')
+    update = tools.update_cos(conn,1,1,'open_date','2026-09-01')
+    assert update["pao_expiry"] == '2027-03-01'
+    assert update["before"]["pao_expiry"] == '2027-04-01'
+
+def test_사용기간고치면_예상표시지움():
+    conn = make_db()
+    tools.insert_cos(conn,1,date(2026,10,12),'나화','토너',open_date='2026-10-01',category='토너·스킨')
+    update = tools.update_cos(conn,1,1,'pao_month',12)
+    row = conn.execute("SELECT pao_guessed FROM cosmetics WHERE id=1").fetchone()
+    assert update["pao_expiry"] == '2027-10-01'
+    assert row["pao_guessed"] == 0
+
+def test_예상한사용기간은_종류따라():
+    conn = make_db()
+    tools.insert_cos(conn,1,date(2026,10,12),'나화','섀도',open_date='2026-10-01',category='토너·스킨')
+    update = tools.update_cos(conn,1,1,'category','섀도우')
+    assert update["pao_month"] == 12
+    assert update["pao_expiry"] == '2027-10-01'
+
+def test_직접적은사용기간은_종류바꿔도그대로():
+    conn = make_db()
+    tools.insert_cos(conn,1,date(2026,10,12),'나화','섀도',pao_month=24,open_date='2026-10-01',category='토너·스킨')
+    update = tools.update_cos(conn,1,1,'category','섀도우')
+    assert update["pao_month"] == 24
+
+def test_없는번호고치기():
+    conn = make_db()
+    update = tools.update_cos(conn,1,99,'name','로션')
+    assert "error" in update
+
+def test_남의화장품은못고침():
+    conn = make_db()
+    tools.insert_cos(conn,2,date(2026,10,12),'나화','토너',pao_month=6,open_date='2026-10-01')
+    update = tools.update_cos(conn,1,1,'name','로션')
+    row = conn.execute("SELECT name FROM cosmetics WHERE id=1").fetchone()
+    assert "error" in update
+    assert row["name"] == '토너'
+
+def test_고칠수없는칸():
+    conn = make_db()
+    tools.insert_cos(conn,1,date(2026,10,12),'나화','토너',pao_month=6,open_date='2026-10-01')
+    assert "error" in tools.update_cos(conn,1,1,'user_id',2)
+    assert "error" in tools.update_cos(conn,1,1,'pao_expiry','2030-01-01')
+    assert "error" in tools.update_cos(conn,1,1,'pao_month',0)

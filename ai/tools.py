@@ -101,3 +101,34 @@ def delete_cos(conn,user_id,today,cos_id,reason):
         """,(user_id,cos_id))
     conn.commit()
     return {"days_open":days_open, "deleted_id":cur.lastrowid}
+
+def update_cos(conn,user_id,cos_id,column,value):
+    """화장품 정보를 변경하는 함수"""
+    columns = ['brand', 'name', 'open_date', 'pao_month', 'category']
+    if column not in columns:
+        return {"error":"column must be one of: brand, name, open_date, pao_month, category"}
+    row = conn.execute("SELECT * FROM cosmetics WHERE id=? AND user_id=?",(cos_id,user_id)).fetchone()
+    if row is None:
+        return {"error":"cos_id not registered"}
+    if column == 'pao_month' and (not isinstance(value,int) or value <= 0):
+        return {"error":"pao_month must be greater than 0"}
+    changes = {column:value}
+    if column == 'pao_month':
+        changes['pao_guessed'] = 0
+    if column == 'category' and row['pao_guessed']:
+        guessed = guess_pao(value)
+        if guessed and guessed != row['pao_month']:
+            changes['pao_month'] = guessed
+    open_date = changes.get('open_date',row['open_date'])
+    pao_month = changes.get('pao_month',row['pao_month'])
+    try:
+        changes['pao_expiry'] = str(date_utils.add_month(date_utils.to_date(open_date),pao_month))
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return {"error":"The date should be like '2026-10-10'"}
+    before = {key:row[key] for key in changes}
+    sets = ", ".join(f"{key} = ?" for key in changes)
+    conn.execute(f"UPDATE cosmetics SET {sets} WHERE id = ? AND user_id = ?",(*changes.values(),cos_id,user_id))
+    conn.commit()
+    new = conn.execute("SELECT * FROM cosmetics WHERE id=? AND user_id=?",(cos_id,user_id)).fetchone()
+    return {"id":cos_id,"brand":new["brand"],"name":new["name"],"open_date":new["open_date"],"pao_month":new["pao_month"],
+            "pao_expiry":new["pao_expiry"],"category":new["category"],"before":before}
