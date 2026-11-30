@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Science Visual Studio: 실제 과학 데이터를 검증하고 3D로 보여 주는 웹 플랫폼. 데이터 무결성, LLM 인용 검증, 수치 검증, Blender 렌더 파이프라인">
+<meta property="og:title" content="Science Visual Studio · 조안나 포트폴리오">
+<meta property="og:image" content="https://nahwa.pythonanywhere.com/static/portfolio/svs/assets/hero.jpg">
+<link rel="icon" href="/static/icon-192.png">
+<title>Science Visual Studio · 조안나 포트폴리오</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+pre, code { font-variant-ligatures: none; }
+:root {
+  color-scheme: dark;
+  --bg: #090D13;
+  --panel: #0F151E;
+  --panel-2: #131B26;
+  --line: #1F2A38;
+  --line-2: #2A3747;
+  --text: #E4EBF3;
+  --text-2: #A3B1C2;
+  --text-3: #73839A;
+  --cyan: #4CC9F0;
+  --cyan-soft: rgba(76, 201, 240, .12);
+  --gold: #E9C46A;
+  --ok: #57D18A;
+  --ramp: linear-gradient(90deg, #440154, #3B528B, #21918C, #5EC962, #FDE725);
+  --sans: "Inter", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --kr: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15.5px/1.75 var(--kr); word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 48px 48px; opacity: .22; mask-image: linear-gradient(to bottom, #000, transparent 70%); -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%); }
+a { color: var(--cyan); }
+.bar { position: sticky; top: 0; z-index: 5; background: rgba(9, 13, 19, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.bar-in { max-width: 1180px; margin: 0 auto; padding: 10px max(16px, env(safe-area-inset-left)); display: flex; gap: 16px; align-items: center; }
+.bar a { color: var(--text-2); text-decoration: none; font-size: 13px; white-space: nowrap; }
+.bar a:hover, .bar a:focus-visible { color: var(--cyan); outline: none; }
+.bar .home { font: 600 13px/1 var(--mono); color: var(--text); }
+.bar nav { margin-left: auto; display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; }
+.bar nav::-webkit-scrollbar { display: none; }
+.ramp { height: 3px; background: var(--ramp); }
+
+.page { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 90px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: center; padding: 56px 0 28px; }
+.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: .14em; color: var(--cyan); }
+h1 { margin: 14px 0 0; font: 800 clamp(38px, 5.4vw, 64px)/1.02 var(--sans); letter-spacing: -.035em; }
+h1 span { display: block; color: var(--text-3); font-weight: 600; font-size: .42em; letter-spacing: -.01em; margin-top: 12px; font-family: var(--kr); }
+.lede { margin: 20px 0 0; font-size: 17px; color: var(--text-2); max-width: 34em; }
+.lede b { color: var(--text); }
+.who { margin-top: 14px; font-size: 13px; color: var(--text-3); }
+.view { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); background: #000; aspect-ratio: 16 / 9; }
+.view img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.view .hud { position: absolute; left: 12px; top: 10px; font: 500 11px/1.6 var(--mono); color: rgba(228, 235, 243, .78); text-shadow: 0 1px 2px #000; }
+.view .scale { position: absolute; right: 14px; bottom: 12px; display: grid; gap: 4px; justify-items: end; font: 500 11px/1 var(--mono); color: #fff; }
+.view .scale i { display: block; width: 96px; height: 3px; background: #fff; }
+.view .cmap { position: absolute; left: 12px; bottom: 12px; width: 120px; height: 6px; border-radius: 3px; background: var(--ramp); }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.stats div { padding: 18px 18px 16px; }
+.stats div + div { border-left: 1px solid var(--line); }
+.stats b { display: block; font: 600 26px/1.1 var(--mono); letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.stats span { display: block; margin-top: 6px; font-size: 13px; color: var(--text-2); line-height: 1.5; }
+
+section { margin-top: 84px; display: grid; gap: 20px; scroll-margin-top: 64px; }
+.sh { display: grid; gap: 8px; }
+.sh .k { font: 600 12px/1 var(--mono); letter-spacing: .12em; color: var(--cyan); }
+h2 { margin: 0; font: 700 clamp(24px, 3vw, 32px)/1.3 var(--kr); letter-spacing: -.02em; }
+.sh p { margin: 0; color: var(--text-2); max-width: 70ch; }
+h3 { margin: 0; font-size: 16px; }
+
+.modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.mode { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.mode .ix { font: 600 11px/1 var(--mono); color: var(--text-3); }
+.mode h3 { font-size: 17px; }
+.mode p { margin: 0; font-size: 14px; color: var(--text-2); }
+.mode .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.mode .tags span { font: 500 11px/1 var(--mono); color: var(--cyan); background: var(--cyan-soft); padding: 4px 7px; border-radius: 4px; }
+
+.pipe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 500 13px/1 var(--mono); color: var(--text-2); }
+.pipe span { padding: 8px 11px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); }
+.pipe i { color: var(--cyan); font-style: normal; }
+
+.rules { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.rule { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 0; }
+.rule + .rule { border-top: 1px solid var(--line); }
+.rule > div { padding: 14px 18px; }
+.rule .q { background: var(--panel-2); font-weight: 700; font-size: 14.5px; }
+.rule .a { background: var(--panel); font-size: 14.5px; color: var(--text-2); }
+.rule .a code, p code, li code, td code { font: 12.5px/1.5 var(--mono); color: var(--cyan); background: var(--cyan-soft); padding: 1px 6px; border-radius: 4px; }
+
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 10px; align-content: start; }
+.card p { margin: 0; font-size: 14.5px; color: var(--text-2); }
+.card ul { margin: 0; padding-left: 18px; font-size: 14.5px; color: var(--text-2); display: grid; gap: 5px; }
+.card b { color: var(--text); }
+.flow { display: grid; gap: 0; counter-reset: s; }
+.flow li { list-style: none; counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px dashed var(--line-2); font-size: 14.5px; color: var(--text-2); }
+.flow li:first-child { border-top: 0; }
+.flow li::before { content: counter(s); font: 600 12px/26px var(--mono); width: 26px; height: 26px; text-align: center; border-radius: 50%; border: 1px solid var(--cyan); color: var(--cyan); }
+.flow ol { margin: 0; padding: 0; }
+
+.checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.check { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.check .v { font: 600 22px/1.15 var(--mono); color: var(--ok); letter-spacing: -.01em; }
+.check h3 { font-size: 15px; }
+.check p { margin: 0; font-size: 13.5px; color: var(--text-2); }
+
+.media { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+figure { margin: 0; display: grid; gap: 8px; }
+figure video, figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line-2); background: #000; }
+figcaption { font-size: 13px; color: var(--text-3); }
+figcaption b { color: var(--text-2); font-family: var(--mono); font-weight: 600; font-size: 12px; margin-right: 6px; }
+
+.ts { display: grid; gap: 12px; }
+.t { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; }
+.t .tag { font: 600 11px/1 var(--mono); letter-spacing: .08em; color: var(--gold); }
+.t h3 { margin-top: 8px; font-size: 18px; line-height: 1.45; }
+.t dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 14px; }
+.t dt { font: 600 12px/1.9 var(--mono); color: var(--text-3); }
+.t dd { margin: 0; color: var(--text-2); }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+th, td { text-align: left; padding: 11px 16px; vertical-align: top; border-bottom: 1px solid var(--line); }
+thead th { font: 600 11.5px/1.3 var(--mono); letter-spacing: .06em; color: var(--text-3); background: var(--panel-2); }
+tbody tr:last-child td { border-bottom: 0; }
+td:first-child { color: var(--text); font-weight: 500; white-space: nowrap; }
+td { color: var(--text-2); }
+
+.next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.next a { display: grid; gap: 4px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text); }
+.next a:hover, .next a:focus-visible { border-color: var(--cyan); outline: none; }
+.next a span { font: 500 11px/1 var(--mono); color: var(--text-3); letter-spacing: .06em; }
+footer { margin-top: 56px; text-align: center; font-size: 13px; color: var(--text-3); }
+
+@media (max-width: 960px) {
+  .hero, .media, .t { grid-template-columns: minmax(0, 1fr); }
+  .hero { gap: 28px; padding-top: 36px; }
+  .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .bar nav { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats div:nth-child(3) { border-left: 0; }
+  .stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .modes, .checks, .two, .next { grid-template-columns: minmax(0, 1fr); }
+  .rule { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="home" href="/portfolio">조안나 포트폴리오 /</a>
+    <nav aria-label="다른 프로젝트">
+      <a href="/portfolio/nahwa">나화 · AI 에이전트</a>
+      <a href="/portfolio/mart">B2B 데이터 마트</a>
+      <a href="/portfolio/dl">딥러닝 텍스트 분류</a>
+    </nav>
+  </div>
+  <div class="ramp" aria-hidden="true"></div>
+</header>
+
+<div class="page">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">SCIENTIFIC DATA · 3D · RENDER · LLM</div>
+      <h1>Science Visual Studio<span>실제 과학 데이터를 검증하고 3D로 보여 주는 웹 플랫폼</span></h1>
+      <p class="lede">CSV · VTK · OpenFOAM 결과 · 분자 파일을 올리면 6단계로 검증한 뒤 3D로 보여 주고, Blender 렌더와 논문 그림까지 만듭니다. 가장 중요한 원칙은 <b>과학적 정확성</b>입니다. 보기 좋게 하려고 값을 바꾸거나, 계산하지 않은 결과를 만들어 보여 주지 않습니다.</p>
+      <p class="who">개인 프로젝트 · 2026.11 · 기획 · 서버 · 화면 · 과학 계산 · 렌더 전담 · AI 코딩 에이전트(Claude Code)와 함께 개발하고, 단계마다 테스트 결과 · 구현한 것 · 아직 없는 것 · 알려진 한계를 문서로 남김</p>
+    </div>
+    <figure class="view">
+      <img src="/static/portfolio/svs/assets/hero.jpg" width="1280" height="720" alt="실리카 껍질 속 금 헬리코이드 나노입자를 Blender Cycles 로 렌더한 장면">
+      <span class="hud">RENDER · Cycles · 1280×720 · 48 samples</span>
+      <span class="cmap" aria-hidden="true"></span>
+    </figure>
+  </header>
+
+  <div class="stats">
+    <div><b>9</b><span>실제로 검증 · 시각화되는 파일 형식 (CSV · VTK 계열 · OpenFOAM · MOL · SDF · PDB)</span></div>
+    <div><b>6단계</b><span>올린 데이터 검증: 파일 → 구조 → 변수 → 단위 · 좌표계 → 시간축 → 미리 보기</span></div>
+    <div><b>691 + 269</b><span>서버 pytest + 화면 vitest 통과 (Phase 6-1 기록)</span></div>
+    <div><b>4개 언어</b><span>en · ko · zh-CN · ja. 데이터 값 · 변수 이름 · 단위는 번역하지 않음</span></div>
+  </div>
+
+  <section id="what">
+    <div class="sh"><span class="k">01 · WHAT</span><h2>네 가지 작업 모드</h2><p>연구자가 데이터를 올려 확인하는 일부터 발표용 영상 · 논문 그림을 만드는 일까지, 한 프로젝트 안에서 이어지게 했습니다.</p></div>
+    <div class="modes">
+      <div class="mode"><span class="ix">MODE 1</span><h3>분자 시각화</h3><p>MOL · SDF · PDB 를 RDKit 으로 읽어 R/S · 카이랄 여부를 판정하고, 거울상 이성질체 파일을 만듭니다. 카이랄 구조 모형 7가지는 값마다 문헌 · 쪽 · 원문 문장을 출처로 붙입니다.</p><div class="tags"><span>RDKit</span><span>nm 단위</span></div></div>
+      <div class="mode"><span class="ix">MODE 2</span><h3>데이터 시각화</h3><p>VTK 로 Threshold · 등값면 · 단면 · 유선 · 볼륨을 계산합니다. 표(csv · xlsx)는 그래프 5종 · 오차 막대 · 로그 축 · 직선 맞춤 R² 와 색맹 안전 색으로 그립니다.</p><div class="tags"><span>VTK 9.5</span><span>PyVista</span><span>Plotly</span></div></div>
+      <div class="mode"><span class="ix">MODE 3</span><h3>애니메이션</h3><p>카메라 · 물체 · 색 범위 키프레임을 만들고, 서버에서 Blender 로 1080p · 2K · 4K 영상을 렌더합니다. 데이터 시각은 보간하지 않습니다.</p><div class="tags"><span>Blender 4.5</span><span>ffmpeg</span></div></div>
+      <div class="mode"><span class="ix">MODE 4</span><h3>시뮬레이션</h3><p>OpenFOAM 결과를 읽어 시계열로 만들고, WSL 의 OpenFOAM 13 으로 덮개 구동 공동을 실행합니다. 2D 확산 · 구형 입자 성장 계산 모델은 해석해와 자동으로 비교합니다.</p><div class="tags"><span>OpenFOAM 13</span><span>NumPy</span><span>SciPy</span></div></div>
+    </div>
+    <div class="pipe" aria-label="처리 흐름"><span>업로드</span><i>→</i><span>6단계 검증</span><i>→</i><span>처리 노드 · 계산(VTK)</span><i>→</i><span>3D 뷰포트</span><i>→</i><span>타임라인</span><i>→</i><span>Blender 렌더 · 논문 그림</span></div>
+  </section>
+
+  <section id="integrity">
+    <div class="sh"><span class="k">02 · DATA INTEGRITY</span><h2>원본을 바꾸지 않는 데이터 파이프라인</h2><p>개발 문서의 정확성 규칙마다 코드에서 무엇으로 지켰는지를 짝지었습니다. 데이터 품질과 계보(lineage)를 실제로 설계한 부분입니다.</p></div>
+    <div class="rules">
+      <div class="rule"><div class="q">원본 데이터 보존</div><div class="a">원본은 sha256 이름의 <b>읽기 전용</b> 파일로 두고, 화면용 데이터는 따로 만듭니다. 내보낸 프로젝트(.svs.zip)를 가져올 때 해시가 다르면 거부합니다.</div></div>
+      <div class="rule"><div class="q">단위를 짐작하지 않음</div><div class="a">CSV 머리글 <code>pressure [Pa]</code> 에서만 단위를 읽습니다. 단위가 없으면 경고하고, 사용자가 지정하면 "직접 지정"으로 기록합니다. 값은 바꾸지 않습니다.</div></div>
+      <div class="rule"><div class="q">변환 이력</div><div class="a">올림 · 검증 · 표시 파생 · 단위 변경 · 열 선택 · 복제 · 가져오기를 데이터마다 이력으로 남기고, 값을 바꾸는 처리(계산기 식 · 리샘플 · 셀 → 점 평균)는 방법을 결과에 기록합니다.</div></div>
+      <div class="rule"><div class="q">부족한 데이터는 알림</div><div class="a">좌표 없는 행 · NaN · 무한대 · 글자 값 · 줄 길이가 다른 행을 세어 경고하고, 빼는 행이 몇 줄인지 보여 줍니다. 통계는 원본 정밀도(float64)로 계산합니다.</div></div>
+      <div class="rule"><div class="q">없는 기능을 있는 척하지 않음</div><div class="a">서버 <code>/capabilities</code> 가 실제로 되는 것만 implemented 로 알립니다. 형식 24개 중 9개만 열려 있고, 아직 없는 메뉴는 눌리지 않습니다.</div></div>
+      <div class="rule"><div class="q">완료되지 않은 계산을 완료처럼 표시하지 않음</div><div class="a">진행률은 실제 검증 단계 수입니다. 처리 중에 서버가 꺼지면 다시 켤 때 "서버 재시작"으로 실패 처리합니다.</div></div>
+    </div>
+  </section>
+
+  <section id="llm">
+    <div class="sh"><span class="k">03 · LLM, VERIFIED</span><h2>LLM 의 답은 원문과 대조한 뒤에만 씁니다</h2><p>논문에서 계산 조건 · 구조 값을 찾는 일은 Claude 나 Gemini 의 구조화된 출력에 맡기되, 모델이 가져온 인용을 그대로 믿지 않습니다.</p></div>
+    <div class="two">
+      <div class="card">
+        <h3>논문 읽기 흐름</h3>
+        <ol class="flow">
+          <li>보내기 전에 토큰 수로 비용 견적을 보여 주고, 사용자가 승인해야 요청합니다.</li>
+          <li>모델이 돌려준 값마다 인용 문장을 받습니다.</li>
+          <li>인용을 PDF 원문(pypdf)과 대조합니다. 유니코드 정규화(NFKC)와 줄바꿈 하이픈만 맞추고, 찾지 못하면 "확인 안 됨"으로 표시합니다.</li>
+          <li>사용자가 확인해 체크한 값만 장면에 들어갑니다.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>테스트로 지킨 규칙</h3>
+        <ul>
+          <li>인용 속 숫자가 원문과 다르면(190 → 150 nm) 실패</li>
+          <li>모델이 쪽 번호를 틀려도 실제 쪽을 찾아 확인</li>
+          <li>같은 논문은 PDF 내용의 SHA-256 으로 알아보고, 읽은 결과를 무료로 다시 씀 (PDF 파일 자체는 저장하지 않음)</li>
+          <li>작업 한 건 $10 · 한 달 $30 비용 한도, 실제 토큰 장부 기록</li>
+          <li>출판사 9곳의 AI 사용 규정을 표로 두고, 제출처 규정에 어긋나면 요청을 막음 (409)</li>
+          <li>화면 안 명령 어시스턴트는 규칙 기반이고, 그렇게 표시합니다</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <div class="sh"><span class="k">04 · VERIFIED BY NUMBERS</span><h2>결과가 맞는지 숫자로 확인합니다</h2><p>보기에 그럴듯한지가 아니라, 알려진 값 · 해석해 · 정확한 픽셀 수와 비교하는 테스트를 만들었습니다.</p></div>
+    <div class="checks">
+      <div class="check"><span class="v">&lt; 1 mm</span><h3>큰 좌표의 정밀도</h3><p>UTM 처럼 큰 좌표를 float32 로 화면에 보내면 정밀도가 떨어져, 범위 가운데를 빼서 보내고 화면에서 다시 더합니다. 4,500,000 m 근처 좌표에서 오차 1 mm 미만을 테스트로 확인합니다.</p></div>
+      <div class="check"><span class="v">−0.20 m/s</span><h3>OpenFOAM 물리 값</h3><p>덮개 구동 공동(Re 10, 200걸음)을 실제로 실행해, 덮개 아래 0.85 m/s · 되돌아오는 흐름 −0.20 m/s 가 알려진 값(약 −0.2)과 맞는지 확인했습니다.</p></div>
+      <div class="check"><span class="v">0.2%</span><h3>헬리코이드 모형</h3><p>만든 3D 모형의 부피가 해석식과 0.2% 안에서 일치하고, 정육면체 회전 24개로 카이랄성(거울상과 겹치지 않음)을 확인합니다.</p></div>
+      <div class="check"><span class="v">≤ 1e-6</span><h3>계산 모델 자동 검증</h3><p>2D 확산은 안정 조건(r ≤ 0.25) · 질량 보존 상대오차 1e-6 이하 · 가우스 해석해와 최고값 차이 2% 이하를 통과해야 결과로 인정합니다. 범위 밖 값은 고치지 않고 거부합니다.</p></div>
+      <div class="check"><span class="v">400 px</span><h3>논문 그림 크기</h3><p>50.8 × 25.4 mm · 200 dpi 가 정확히 400 × 200 px 이어야 합니다. <code>×(1/25.4)</code> 로 계산하면 399 px 가 되는 문제를 찾아 <code>÷25.4</code> 로 고쳤습니다.</p></div>
+      <div class="check"><span class="v">1e-7</span><h3>화면과 렌더의 일치</h3><p>three.js 와 Blender 의 회전 순서가 달라 Blender 쪽을 맞추고 행렬 차이 1e-7 을 확인했습니다. 색 지도 색은 톤 매핑 없이, 픽셀이 정확히 (255, 0, 0) 인지 테스트합니다.</p></div>
+    </div>
+    <p class="who">이상값 표시에는 한계도 적었습니다. 값이 n 개면 |z| ≤ (n−1)/√n 이라, 10개짜리 데이터에서는 |z| &gt; 3 이 나올 수 없습니다. 그래서 z 기준과 Tukey 기준을 함께 보여 줍니다.</p>
+  </section>
+
+  <section id="render">
+    <div class="sh"><span class="k">05 · RENDER PIPELINE</span><h2>논문의 합성 과정을 3D 애니메이션으로</h2><p>장면을 렌더 꾸러미(도형 · 색표)로 묶어 Blender 에 넘기고, 프레임을 ffmpeg 로 영상으로 묶습니다. 렌더 대기열 · 진행률 · 취소를 두고, 빠진 프레임만 다시 렌더합니다. 화면마다 출처를 자막으로 달고, 논문에서 오지 않은 연출(시간 · 카메라)은 그렇다고 표시합니다.</p></div>
+    <div class="media">
+      <figure>
+        <video src="/static/portfolio/svs/assets/process.mp4" poster="/static/portfolio/svs/assets/process_poster.jpg" controls muted playsinline preload="metadata" aria-label="카이랄 실리카 주형에서 은 헬리코이드를 키우는 합성 과정 애니메이션, 22초"></video>
+        <figcaption><b>영상 1</b>카이랄 실리카 주형 안에서 Ag 헬리코이드를 키우는 과정 (Ha et al., J. Am. Chem. Soc. 2024 의 과정을 도식으로). 22초 미리 보기</figcaption>
+      </figure>
+      <figure>
+        <video src="/static/portfolio/svs/assets/nanohelix.mp4" poster="/static/portfolio/svs/assets/nanohelix_poster.jpg" controls muted playsinline preload="metadata" aria-label="DNA 오리가미 위 금 나노입자 나선 애니메이션, 9초"></video>
+        <figcaption><b>영상 2</b>DNA 오리가미 위 금 나노입자 나선 (Kuzyk et al., Nature 2012, 나선 지름 34 nm · 피치 57 nm). GPU 프레임 → 영상까지 처음부터 끝까지 시험한 결과</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <img src="/static/portfolio/svs/assets/paper_compare.jpg" width="1600" height="632" alt="논문 그림 1과 그림 2b SEM 사진, 직접 만든 헬리코이드 모형 A(곧은 틈)와 B(바깥이 넓은 V자 틈)를 나란히 놓은 비교" loading="lazy">
+      <figcaption><b>그림 1</b>논문을 보고 모형 만들기. 논문 그림 1 · 그림 2b(SEM, 실제 입자를 위에서 본 모습)와 직접 만든 모형 두 가지(A 곧은 틈 · B 바깥이 넓은 V자 틈)를 같은 방향에서 나란히 놓고 틈 모양을 비교했습니다. 논문 그림 출처: Ha et al., <i>J. Am. Chem. Soc.</i> 2024, 146, 30741–30747, Figure 1 · Figure 2b. © 2024 American Chemical Society. 비교를 위해 인용했습니다.</figcaption>
+    </figure>
+    <figure>
+      <img src="/static/portfolio/svs/assets/steps.jpg" width="1600" height="600" alt="합성 과정 6장면: 금 헬리코이드 주형, 실리카 코팅, 금 녹이기, 은 성장, 껍질 제거, 팔라듐 · 은 · 백금 헬리코이드" loading="lazy">
+      <figcaption><b>그림 2</b>같은 장면의 6단계. 단계마다 실험 조건을 자막으로 남겼습니다.</figcaption>
+    </figure>
+    <div class="two">
+      <figure>
+        <img src="/static/portfolio/svs/assets/render_quality.jpg" width="1600" height="966" alt="렌더 품질 개선 전후 비교 4장면" loading="lazy">
+        <figcaption><b>그림 3</b>렌더 품질 개선. 이전 두 방식(잡음 · 금이 검게 · 유리 불투명)을 고쳐, 미리 보기 960×540 · 표본 48 은 266초, 고품질 1280×720 · 표본 512 는 CPU 로 48분입니다.</figcaption>
+      </figure>
+      <figure>
+        <img src="/static/portfolio/svs/assets/styles.jpg" width="1600" height="330" alt="같은 장면을 스튜디오, 밝은 과학 시각화, 시네마틱 세 스타일로 렌더한 비교" loading="lazy">
+        <figcaption><b>그림 4</b>같은 장면을 스튜디오 · 밝은 과학 시각화 · 시네마틱 세 스타일로. 축척 막대(100 nm)는 정사영일 때만 표시합니다.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="trouble">
+    <div class="sh"><span class="k">06 · TROUBLESHOOTING</span><h2>만들면서 찾은 문제</h2><p>오류 없이 틀린 값이 나오는 경우가 가장 위험했습니다. 재현 테스트를 먼저 만들고 고쳤습니다.</p></div>
+    <div class="ts">
+      <article class="t">
+        <div><span class="tag">DATA · VTK</span><h3>잘린 파일이 오류 없이 쓰레기 값을 돌려줬습니다</h3></div>
+        <dl><dt>문제</dt><dd>잘린 legacy <code>.vtk</code> 를 pyvista 가 경고만 내고 1e-38 같은 빈 메모리 값을 점 좌표로 돌려줬습니다. <code>vtkTriangleFilter</code> 는 선 셀에 1.26e-311 같은 값을 남겼습니다.</dd><dt>해결</dt><dd>VTK 출력창의 "Error reading" 경고를 실패로 처리하고, 필터에 넣기 전에 면(polys · strips)만 골라냅니다.</dd></dl>
+      </article>
+      <article class="t">
+        <div><span class="tag">CONCURRENCY</span><h3>같은 계산이 동시에 두 번 돌아갔습니다</h3></div>
+        <dl><dt>원인</dt><dd>개발 모드의 화면이 약 25 ms 안에 같은 요청을 두 번 보냈고, 서버의 "있는 계산 찾기 → 새로 만들기" 사이에 다른 요청이 끼어들었습니다.</dd><dt>해결</dt><dd>찾기부터 저장까지 잠금 안에서 처리합니다. 동시 요청 3개에서 잠금이 없으면 결과 3개, 있으면 1개인지 테스트합니다.</dd></dl>
+      </article>
+      <article class="t">
+        <div><span class="tag">DATA · CSV</span><h3>온도 열 T 를 시간 열로 읽어 점 4개 중 1개만 보였습니다</h3></div>
+        <dl><dt>원인</dt><dd>첫 시각만 보여 주는 규칙이 대문자 <code>T</code> 를 시간으로 해석했습니다.</dd><dt>해결</dt><dd>한 글자 이름은 소문자 <code>t</code> 만 시간으로 보고, 열 고르기에서 시간 열을 직접 고르거나 끌 수 있게 했습니다.</dd></dl>
+      </article>
+      <article class="t">
+        <div><span class="tag">SIMULATION · WSL</span><h3>OpenFOAM 계산 실패가 성공으로 보였습니다</h3></div>
+        <dl><dt>원인</dt><dd>로그를 <code>| tee</code> 로 남기면서 풀이기의 실패 코드가 사라졌고, <code>wsl -- bash -lc</code> 는 스크립트를 한 번 더 해석했습니다. Ubuntu 26.04 용 패키지는 이 CPU(AVX2 없음)에서 실행되지 않았습니다.</dd><dt>해결</dt><dd><code>pipefail</code> 을 켜고, 스크립트를 파일로 저장해 <code>--exec</code> 로 실행합니다. 배포판마다 실제로 실행되는지 보고 24.04 를 고릅니다.</dd></dl>
+      </article>
+      <article class="t">
+        <div><span class="tag">VISUALIZATION</span><h3>시계열의 같은 색이 시각마다 다른 값을 뜻했습니다</h3></div>
+        <dl><dt>원인</dt><dd>시각마다 색 범위를 따로 자동으로 잡았습니다.</dd><dt>해결</dt><dd>서버가 모든 시각을 통틀은 범위를 계산해 씁니다. 데이터 시각 사이는 보간하지 않고, 지난 실제 단계를 유지하며 실제 t 를 보여 줍니다.</dd></dl>
+      </article>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="sh"><span class="k">07 · STACK &amp; LIMITS</span><h2>기술 구성과 아직 없는 것</h2></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>부분</th><th>기술</th></tr></thead>
+        <tbody>
+          <tr><td>화면</td><td>Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Three.js · React Three Fiber · zustand</td></tr>
+          <tr><td>서버</td><td>Python 3.11 · FastAPI · SQLAlchemy (async) · 서버 안 작업 실행기 (진행률 · 취소)</td></tr>
+          <tr><td>과학 계산</td><td>NumPy · SciPy · VTK 9.5 · PyVista · RDKit · OpenFOAM 13 (WSL 2)</td></tr>
+          <tr><td>렌더 · 그림</td><td>Blender 4.5 LTS (Cycles · Eevee) · ffmpeg 7.1 · matplotlib 3.10 (PNG · TIFF · SVG · PDF)</td></tr>
+          <tr><td>LLM</td><td>Claude · Gemini 구조화된 출력, pypdf 원문 대조, 토큰 비용 장부</td></tr>
+          <tr><td>데이터베이스</td><td>개발 SQLite, 운영은 <code>DATABASE_URL</code> 만 바꿔 PostgreSQL</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>아직 없는 것 · 알려진 한계</h3>
+      <ul>
+        <li>로그인 없는 단일 사용자용이라 서버는 내 컴퓨터(127.0.0.1)에서만 켭니다. 공개 배포는 하지 않았습니다.</li>
+        <li>형식 24개 중 15개(HDF5 · STL · glTF · DICOM 등)는 아직 없고, 화면에서 눌리지 않습니다.</li>
+        <li>OpenFOAM 은 덮개 구동 공동 한 가지만 실행하고, 난류 모델 · 병렬 실행은 없습니다.</li>
+        <li>PostgreSQL 은 설정만 되어 있고 실제로 돌려 보지는 않았습니다.</li>
+      </ul>
+    </div>
+    <div class="next">
+      <a href="/portfolio/nahwa"><span>NEXT</span><b>나화 · AI 에이전트 운영</b></a>
+      <a href="/portfolio/mart"><span>NEXT</span><b>B2B 거래 데이터 마트</b></a>
+      <a href="/portfolio/dl"><span>NEXT</span><b>딥러닝 텍스트 분류 점검</b></a>
+    </div>
+  </section>
+
+  <footer>조안나 포트폴리오 · <a href="/portfolio">전체 보기</a></footer>
+</div>
+</html>

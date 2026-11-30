@@ -2,896 +2,309 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="개봉일을 기억하는 화장대 비서 나화의 개발 포트폴리오: 기술 스택 · 구조 · ERD · API · 핵심 코드 · 트러블슈팅 · 시연 영상">
-<meta property="og:title" content="나화 개발 포트폴리오">
-<meta property="og:description" content="개봉일을 기억하는 화장대 비서 · 1인 개발 · AI 에이전트 나화몬">
-<meta property="og:image" content="https://nahwa.pythonanywhere.com/static/portfolio/nahwa_demo_poster.jpg">
+<meta name="description" content="조안나 포트폴리오: 운영 중인 AI 에이전트 앱, 실제 B2B 데이터 마트, 과학 데이터 시각화 플랫폼, 딥러닝 텍스트 분류 점검">
+<meta property="og:title" content="조안나 포트폴리오">
+<meta property="og:description" content="AI 에이전트 · LLM 운영 · 데이터 마트 · 과학 시각화 · 딥러닝">
+<meta property="og:image" content="https://nahwa.pythonanywhere.com/static/portfolio/svs/assets/hero.jpg">
 <link rel="icon" href="/static/icon-192.png">
-<title>나화 개발 포트폴리오</title>
+<title>조안나 포트폴리오</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&family=Gowun+Dodum&family=Hi+Melody&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700;900&display=swap">
 <style>
-/* Layout: one honey-lit page, a fixed blended backdrop, glass sheets that let the light through; troubleshooting gets the widest stage */
 :root {
   color-scheme: light;
-  --bg: #FFF6E2;
-  --ink: #3A3226;
-  --ink-soft: #6E5E4A;
-  --brown: #8B5E34;
-  --brown-dark: #5F3F22;
-  --butter: #FFEDA8;
-  --custard: #FFE07A;
-  --honey: #F7C65A;
-  --apricot: #FFDDBB;
-  --peach: #FFC7A2;
-  --blush: #FFD3DC;
-  --sky: #D6ECF5;
-  --glass: rgba(255, 253, 245, .58);
-  --glass-strong: rgba(255, 253, 245, .82);
-  --rim: rgba(255, 255, 255, .9);
-  --shadow: 0 0 0 .5px rgba(139, 94, 52, .1), 0 18px 40px -22px rgba(122, 78, 28, .35), 0 2px 8px -3px rgba(122, 78, 28, .1);
-  --code-bg: rgba(58, 50, 38, .92);
-  --code-ink: #FFF3D6;
-  --good: #4F8A4B;
-  --bad: #C0573E;
-  --display: "Dongle", "Gowun Dodum", sans-serif;
-  --hand: "Hi Melody", "Gowun Dodum", sans-serif;
-  --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --paper: #FAF8F3;
+  --sheet: #FFFFFF;
+  --ink: #161513;
+  --ink-2: #4D4A44;
+  --ink-3: #85817A;
+  --rule: #E4E0D7;
+  --nahwa: #B9792E;
+  --nahwa-bg: #FFF1CF;
+  --mart: #0F6E66;
+  --mart-bg: #E2F1EE;
+  --svs: #1B6E91;
+  --svs-bg: #0B1119;
+  --dl: #2E3A8C;
+  --dl-bg: #ECEEF8;
+  --serif: "Noto Serif KR", "AppleMyungjo", serif;
+  --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.75 var(--body);
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0 64px;
-  -webkit-font-smoothing: antialiased;
-  word-break: keep-all;
-  overflow-wrap: break-word;
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.75 var(--sans); word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.page { max-width: 1120px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 80px; }
+
+.top { display: flex; align-items: center; gap: 18px; padding: 22px 0; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
+.top b { font: 700 15px/1 var(--serif); }
+.top nav { margin-left: auto; display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+.top nav::-webkit-scrollbar { display: none; }
+.top nav a { color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.top nav a:hover, .top nav a:focus-visible { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; outline: none; }
+
+.intro { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 56px; padding: 64px 0 48px; align-items: end; }
+.intro .role { font: 600 12.5px/1 var(--mono); letter-spacing: .1em; color: var(--ink-3); }
+.intro h1 { margin: 18px 0 0; font: 900 clamp(40px, 6.2vw, 76px)/1.08 var(--serif); letter-spacing: -.035em; }
+.intro h1 em { font-style: normal; color: var(--ink-3); font-weight: 700; }
+.intro .lede { margin: 24px 0 0; font-size: 18px; color: var(--ink-2); max-width: 32em; text-wrap: pretty; }
+.intro .lede b { color: var(--ink); }
+.facts { display: grid; gap: 0; border-top: 1.5px solid var(--ink); }
+.facts div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.facts b { font: 600 22px/1.1 var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.facts span { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+
+h2 { font: 700 30px/1.3 var(--serif); letter-spacing: -.02em; margin: 0; }
+.sec-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
+.sec-head span { font-size: 14px; color: var(--ink-3); }
+section { margin-top: 72px; scroll-margin-top: 20px; }
+
+.projects { display: grid; gap: 22px; margin-top: 24px; }
+.proj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; text-decoration: none; color: var(--ink); transition: transform .2s, box-shadow .2s; }
+.proj:hover, .proj:focus-visible { transform: translateY(-3px); box-shadow: 0 18px 40px -26px rgba(22, 21, 19, .45); outline: none; }
+.proj:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
+.proj .visual { position: relative; min-height: 280px; overflow: hidden; background: var(--bgc); display: grid; place-items: center; }
+.proj .visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.proj .body { padding: 26px 30px 26px; display: grid; gap: 12px; align-content: start; }
+.proj .no { font: 600 12px/1 var(--mono); letter-spacing: .08em; color: var(--accent); }
+.proj h3 { margin: 0; font: 700 26px/1.3 var(--serif); letter-spacing: -.02em; }
+.proj .what { margin: 0; font-size: 15px; color: var(--ink-2); }
+.proj .meta { font-size: 13px; color: var(--ink-3); }
+.proj ul { margin: 2px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.proj li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 12px; font-size: 14px; align-items: baseline; }
+.proj li b { font: 600 16px/1.2 var(--mono); color: var(--accent); letter-spacing: -.01em; }
+.proj li span { color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font: 500 11.5px/1 var(--mono); padding: 5px 8px; border-radius: 5px; background: var(--accent-bg); color: var(--accent); }
+.proj .go { font-size: 14px; font-weight: 700; color: var(--accent); }
+.proj.flip { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.proj.flip .visual { order: 2; }
+
+.p-nahwa { --accent: var(--nahwa); --accent-bg: var(--nahwa-bg); --bgc: #FFE9B8; }
+.p-mart { --accent: var(--mart); --accent-bg: var(--mart-bg); --bgc: #F2F7F4; }
+.p-svs { --accent: var(--svs); --accent-bg: #E2EFF5; --bgc: var(--svs-bg); }
+.p-dl { --accent: var(--dl); --accent-bg: var(--dl-bg); --bgc: #F7F8FC; }
+.p-nahwa .visual img { object-fit: contain; object-position: center; padding: 18px 0; }
+
+.mini-lineage { display: grid; gap: 8px; width: min(78%, 330px); }
+.mini-lineage div { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border: 1px solid #CFE0D9; border-radius: 8px; padding: 9px 12px; font: 500 12.5px/1.2 var(--mono); color: #4E5E57; }
+.mini-lineage div b { color: var(--mart); font-weight: 600; letter-spacing: .06em; }
+.mini-lineage div.mine { border-color: var(--mart); box-shadow: 0 0 0 3px var(--mart-bg); }
+.mini-lineage i { justify-self: center; width: 2px; height: 10px; background: var(--mart); }
+.mini-chart { width: min(86%, 380px); }
+.mini-chart text { font: 11px var(--mono); fill: #7A8090; }
+
+.matrix { margin-top: 24px; overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; }
+table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 14px; }
+th, td { padding: 12px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+thead th { font: 600 12px/1.3 var(--mono); color: var(--ink-3); letter-spacing: .04em; background: #FCFBF8; }
+thead th a { text-decoration: none; }
+tbody tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 700; white-space: nowrap; }
+td .ev { color: var(--ink-2); }
+td.none { color: var(--rule); }
+
+.ways { margin-top: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.way { border-top: 3px solid var(--ink); padding-top: 16px; display: grid; gap: 10px; align-content: start; }
+.way h3 { margin: 0; font: 700 20px/1.4 var(--serif); }
+.way p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+.way ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
+
+.bg { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; }
+.bg p { margin: 0; color: var(--ink-2); }
+.bg dl { margin: 0; display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px 14px; font-size: 14.5px; }
+.bg dt { color: var(--ink-3); font-family: var(--mono); font-size: 12.5px; padding-top: 3px; }
+.bg dd { margin: 0; }
+footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; font-size: 13px; color: var(--ink-3); }
+footer a { color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .intro, .bg { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .proj, .proj.flip { grid-template-columns: minmax(0, 1fr); }
+  .proj.flip .visual { order: 0; }
+  .proj .visual { min-height: 220px; }
+  .ways { grid-template-columns: minmax(0, 1fr); }
 }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: rgba(255, 246, 226, .92); }
-
-.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #FFF1C9; pointer-events: none; }
-.backdrop i { position: absolute; border-radius: 50%; animation: drift 48s ease-in-out infinite alternate; }
-.backdrop .b1 { left: -28vmax; top: -24vmax; width: 78vmax; height: 78vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--honey) 62%, #fff), transparent); }
-.backdrop .b2 { right: -32vmax; top: 8vh; width: 74vmax; height: 74vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--custard) 60%, #fff), transparent); animation-duration: 60s; animation-direction: alternate-reverse; }
-.backdrop .b3 { left: -24vmax; bottom: -30vmax; width: 76vmax; height: 76vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--peach) 58%, #fff), transparent); animation-duration: 54s; }
-.backdrop .b4 { right: -10vmax; bottom: 4vh; width: 44vmax; height: 44vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--blush) 60%, #fff), transparent); animation-duration: 42s; animation-direction: alternate-reverse; }
-@keyframes drift { to { transform: translate3d(4vmax, 3vmax, 0) scale(1.06); } }
-
-.page { max-width: 1040px; margin: 0 auto; display: grid; gap: 28px; }
-
-.glass {
-  position: relative;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  border-radius: 28px;
-  box-shadow: var(--shadow), inset 0 0 0 1px var(--rim);
+@media (max-width: 560px) {
+  .top nav { display: none; }
+  .proj .body { padding: 22px 20px; }
+  .proj li { grid-template-columns: 96px minmax(0, 1fr); }
+  .facts div { grid-template-columns: 96px minmax(0, 1fr); }
 }
-
-/* nav */
-.nav {
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 5;
-  margin-top: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 999px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  background: var(--glass-strong);
-}
-.nav::-webkit-scrollbar { display: none; }
-.nav .mark { font: 700 30px/1 var(--display); color: var(--brown); padding: 0 10px 0 6px; white-space: nowrap; }
-.nav a {
-  flex: none;
-  font-size: 14px;
-  color: var(--ink-soft);
-  text-decoration: none;
-  padding: 6px 12px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.nav a:hover, .nav a:focus-visible { background: var(--butter); color: var(--brown-dark); outline: none; }
-.nav a.hot { color: var(--brown-dark); background: color-mix(in srgb, var(--custard) 70%, #fff); }
-.databar {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 999px;
-  background: var(--glass-strong);
-  color: var(--ink-soft);
-  text-decoration: none;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-}
-.databar .mark { font: 700 30px/1 var(--display); color: var(--brown); padding: 0 4px 0 6px; white-space: nowrap; }
-.databar .desc { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.databar .go { flex: none; font-size: 14px; color: var(--brown-dark); background: color-mix(in srgb, var(--custard) 70%, #fff); padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
-.databar:hover .go, .databar:focus-visible .go { background: var(--butter); }
-.databar:focus-visible { outline: none; }
-
-/* hero */
-.hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: center; padding: 40px 40px 34px; }
-.eyebrow { font: 400 22px/1 var(--hand); color: var(--brown); letter-spacing: .02em; }
-.hero h1 { margin: 6px 0 4px; font: 700 96px/.8 var(--display); color: var(--brown-dark); letter-spacing: -.01em; }
-.hero h1 small { font-size: 44px; color: var(--brown); margin-left: 10px; }
-.hero .lede { margin: 14px 0 0; font-size: 18px; max-width: 34em; text-wrap: pretty; }
-.hero .who { margin: 14px 0 0; font-size: 14px; color: var(--ink-soft); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.chip { font-size: 13px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .6); box-shadow: inset 0 0 0 1px rgba(139, 94, 52, .14); color: var(--brown-dark); }
-.stage { display: grid; place-items: center; gap: 10px; }
-.speech { position: relative; font: 400 22px/1.35 var(--hand); color: var(--brown-dark); background: var(--glass-strong); padding: 10px 18px; border-radius: 20px; box-shadow: var(--shadow); max-width: 260px; text-align: center; }
-.speech::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
-
-.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0 40px 36px; }
-.fact { padding: 14px 16px 12px; border-radius: 20px; background: rgba(255, 255, 255, .5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9); }
-.fact b { display: block; font: 700 48px/.8 var(--display); color: var(--brown-dark); font-variant-numeric: tabular-nums; }
-.fact span { font-size: 13px; color: var(--ink-soft); }
-
-/* mascot (the app's glass mochi) */
-.gmon { --s: 190px; position: relative; display: inline-block; width: var(--s); height: var(--s); }
-.gmon > * { position: absolute; }
-.gmon-body, .gmon-arm {
-  background: rgba(255, 255, 255, .52);
-  -webkit-backdrop-filter: blur(8px) saturate(160%);
-  backdrop-filter: blur(8px) saturate(160%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), inset 0 calc(var(--s) * -.07) calc(var(--s) * .12) calc(var(--s) * -.05) rgba(255, 228, 150, .75), 0 calc(var(--s) * .05) calc(var(--s) * .1) calc(var(--s) * -.04) rgba(122, 78, 28, .3);
-}
-.gmon-body { left: 9%; top: 33%; width: 82%; height: 59%; border-radius: 50% 50% 46% 46% / 66% 66% 34% 34%; }
-.gmon-body::after { content: ""; position: absolute; left: 16%; top: 12%; width: 24%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0)); transform: rotate(-24deg); }
-.gmon-arm { width: 11%; height: 13.5%; border-radius: 50%; }
-.gmon-arm.l { left: 9.5%; top: 73.5%; transform: rotate(24deg); }
-.gmon-arm.r { left: 82.5%; top: 52%; transform: rotate(28deg); transform-origin: 30% 100%; animation: wave 1.6s ease-in-out infinite; }
-.gmon-face { left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
-.gmon-shadow { left: 17%; top: 92%; width: 66%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(122, 78, 28, .28), rgba(122, 78, 28, 0)); }
-.gmon.bob { animation: bob 2.6s ease-in-out infinite; }
-@keyframes wave { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(8deg); } }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
-
-/* sections */
-section { scroll-margin-top: 84px; }
-.sec { padding: 34px 40px 36px; display: grid; gap: 18px; }
-.sec-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-.sec-head h2 { margin: 0; font: 700 56px/.8 var(--display); color: var(--brown-dark); text-wrap: balance; }
-.sec-head .tag { font: 400 20px/1 var(--hand); color: var(--brown); }
-.sec p { margin: 0; max-width: 68ch; }
-.muted { color: var(--ink-soft); font-size: 14px; }
-
-.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.tile { padding: 16px 18px; border-radius: 20px; background: rgba(255, 255, 255, .5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9); display: grid; gap: 6px; align-content: start; min-width: 0; }
-.tile h3 { margin: 0; font: 700 32px/.9 var(--display); color: var(--brown); }
-.tile p, .tile li { font-size: 15px; }
-.tile ul { margin: 0; padding-left: 18px; }
-
-.stack { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.stack .tile h3 { font-size: 30px; }
-.pillrow { display: flex; flex-wrap: wrap; gap: 6px; }
-.pill { font: 600 12px/1.6 var(--mono); padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--butter) 75%, #fff); color: var(--brown-dark); box-shadow: inset 0 0 0 1px rgba(139, 94, 52, .14); white-space: nowrap; }
-.why { font-size: 14px; color: var(--ink-soft); }
-
-.diagram { overflow-x: auto; border-radius: 20px; background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9); padding: 18px; }
-.diagram pre.mermaid { margin: 0; min-width: 640px; text-align: center; font-family: var(--body); background: transparent; }
-
-.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--ink-soft); }
-
-/* API */
-.tbl-wrap { overflow-x: auto; border-radius: 20px; background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9); }
-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
-th, td { text-align: left; padding: 10px 14px; vertical-align: top; }
-thead th { font: 700 24px/1 var(--display); color: var(--brown); border-bottom: 1px solid rgba(139, 94, 52, .18); }
-tbody tr + tr td { border-top: 1px solid rgba(139, 94, 52, .1); }
-td code, .tile code, p code { font: 13px/1.5 var(--mono); background: rgba(255, 237, 168, .55); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
-.m { font: 600 11px/1 var(--mono); padding: 4px 7px; border-radius: 6px; display: inline-block; min-width: 44px; text-align: center; }
-.m.get { background: var(--sky); color: #2F5A6B; }
-.m.post { background: var(--custard); color: var(--brown-dark); }
-.m.put { background: var(--blush); color: #7A3846; }
-.group { font: 700 22px/1 var(--display); color: var(--brown-dark); background: rgba(255, 237, 168, .35); }
-
-/* code */
-.codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.snip { display: grid; gap: 8px; min-width: 0; }
-.snip h3 { margin: 0; font: 700 30px/.9 var(--display); color: var(--brown); }
-.snip p { font-size: 14px; color: var(--ink-soft); }
-.snip .file { font: 12px/1 var(--mono); color: var(--brown); }
-pre.code { margin: 0; overflow-x: auto; padding: 14px 16px; border-radius: 16px; background: var(--code-bg); color: var(--code-ink); font: 12.5px/1.65 var(--mono); tab-size: 4; }
-pre.code .c { color: #C9B48D; }
-pre.code .k { color: #FFD27A; }
-pre.code .s { color: #F6B9A0; }
-pre.code mark { background: rgba(255, 224, 122, .22); color: inherit; border-radius: 3px; }
-
-/* troubleshooting */
-#trouble .sec { gap: 22px; }
-.ts-list { display: grid; gap: 16px; }
-.ts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; padding: 22px 24px; border-radius: 24px; background: rgba(255, 255, 255, .58); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .92); }
-.ts-tag { font: 400 18px/1 var(--hand); color: var(--brown); }
-.ts h3 { margin: 4px 0 8px; font: 700 38px/.85 var(--display); color: var(--brown-dark); text-wrap: balance; }
-.ts dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; font-size: 14.5px; }
-.ts dt { font: 700 20px/1.2 var(--display); color: var(--brown); padding-top: 1px; }
-.ts dd { margin: 0; }
-.ts-num { display: grid; gap: 12px; align-content: start; }
-.metric { display: grid; gap: 4px; }
-.metric .lab { font-size: 13px; color: var(--ink-soft); }
-.bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; font: 12.5px/1 var(--mono); font-variant-numeric: tabular-nums; }
-.bar .k { font: 600 11px/1 var(--body); color: var(--ink-soft); }
-.bar .track { height: 12px; border-radius: 999px; background: rgba(139, 94, 52, .08); overflow: hidden; }
-.bar .fill { height: 100%; min-width: 3px; border-radius: 999px; }
-.bar.before .fill { background: color-mix(in srgb, var(--bad) 60%, var(--peach)); }
-.bar.after .fill { background: color-mix(in srgb, var(--honey) 80%, var(--brown)); }
-.bar.mid .fill { background: color-mix(in srgb, var(--bad) 85%, var(--brown)); }
-.gain { font: 700 30px/.9 var(--display); color: var(--good); }
-.cond { font-size: 12px; color: var(--ink-soft); }
-.lesson { margin-top: 4px; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--butter) 55%, transparent); font-size: 14px; }
-.lesson b { font: 700 20px/1 var(--display); color: var(--brown-dark); margin-right: 6px; }
-
-/* demo */
-.demo { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
-.video { margin: 0; justify-self: center; width: min(100%, 340px); display: grid; gap: 8px; }
-.video video { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 26px; background: #FFF1C9; box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, .9); }
-.video figcaption { font-size: 13px; color: var(--ink-soft); text-align: center; }
-.links { display: grid; gap: 12px; align-content: start; }
-.btn { display: grid; gap: 2px; padding: 16px 18px; border-radius: 20px; text-decoration: none; color: var(--ink); background: rgba(255, 255, 255, .6); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .95), 0 10px 22px -14px rgba(122, 78, 28, .4); transition: transform .2s; }
-.btn:hover, .btn:focus-visible { transform: translateY(-2px); outline: none; box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 3px color-mix(in srgb, var(--honey) 60%, transparent); }
-.btn b { font: 700 30px/.9 var(--display); color: var(--brown-dark); }
-.btn span { font-size: 13px; color: var(--ink-soft); word-break: keep-all; overflow-wrap: anywhere; }
-.btn.off { pointer-events: none; opacity: .75; }
-footer { text-align: center; padding-top: 8px; display: grid; gap: 2px; }
-footer b { font: 700 34px/1 var(--display); color: var(--brown); }
-footer span { font-size: 13px; color: var(--ink-soft); }
-
-@media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; padding: 28px 22px 24px; }
-  .stage { order: -1; }
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 22px 24px; }
-  .sec { padding: 26px 22px 28px; }
-  .stack, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .codes, .ts, .demo, .grid-2 { grid-template-columns: 1fr; }
-}
-@media (max-width: 520px) {
-  .hero h1 { font-size: 78px; }
-  .hero h1 small { font-size: 34px; }
-  .sec-head h2 { font-size: 46px; }
-  .stack, .grid-3 { grid-template-columns: 1fr; }
-  .gmon { --s: 150px; }
-  .ts { padding: 18px 16px; }
-  .ts h3 { font-size: 32px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .backdrop i, .gmon.bob, .gmon-arm.r { animation: none; }
-  .btn { transition: none; }
-}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .proj { transition: none; } .proj:hover { transform: none; } }
 </style>
 
-<div class="backdrop" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
-
 <div class="page">
-  <nav class="nav glass" aria-label="목차">
-    <span class="mark">나화</span>
-    <a href="#about">소개</a>
-    <a href="#stack">기술 스택</a>
-    <a href="#arch">아키텍처</a>
-    <a href="#erd">ERD</a>
-    <a href="#api">API</a>
-    <a href="#code">핵심 코드</a>
-    <a href="#trouble" class="hot">트러블슈팅</a>
-    <a href="#demo">시연 · 배포</a>
-    <a href="/portfolio/data">데이터 분석 ↗</a>
-  </nav>
-  <a class="databar glass" href="/portfolio/data">
-    <span class="mark">데이터 분석</span>
-    <span class="desc">학생 우울 위험 예측 · 데이터 명세 · 품질 점검 · SQL · 통계 검정</span>
-    <span class="go">보러 가기 →</span>
-  </a>
-
-  <header class="glass" id="about">
-    <div class="hero">
-      <div>
-        <div class="eyebrow">나만의 화장대 · nawha</div>
-        <h1>나화<small>nahwa</small></h1>
-        <p class="lede">나화는 <b>나만의 화장대</b>입니다. 개봉일을 입력하면 화장품의 사용 가능 기간을 알려 주고, 기간이 끝나기 전에 알림을 보냅니다. AI 비서 <b>나화몬</b>에게 말로 요청하면 화장대 정리도 도와줍니다.</p>
-        <p class="who">1인 개발 · 2026.09 ~ 진행 중 · 기획, 프런트엔드, 백엔드, AI, 배포, Google Play 운영 전담 · AI 코딩 에이전트(Claude Code)로 개발하고 측정 · 테스트 · 의사결정 기록으로 검증</p>
-        <div class="chips">
-          <span class="chip">사진으로 화장품 등록</span>
-          <span class="chip">사용기한 알림 (매일 20시 · 하루 1개)</span>
-          <span class="chip">나화몬 AI 에이전트</span>
-          <span class="chip">전성분 기록 · AI 성분 분류</span>
-          <span class="chip">나화몬 정원 · 마을</span>
-          <span class="chip">Google Play 비공개 테스트</span>
-        </div>
-      </div>
-      <div class="stage" aria-hidden="true">
-        <div class="speech">"토너 다 썼어" 한마디면 돼요</div>
-        <span class="gmon bob">
-          <span class="gmon-shadow"></span><span class="gmon-arm l"></span><span class="gmon-body"></span><span class="gmon-arm r"></span>
-          <svg class="gmon-face" viewBox="0 0 200 200">
-            <g transform="rotate(-12 140 68)">
-              <g fill="rgba(255, 237, 168, .92)" stroke="#fff" stroke-width="2.4"><circle cx="140" cy="54.2" r="9.5"/><circle cx="153.1" cy="63.7" r="9.5"/><circle cx="148.1" cy="79.1" r="9.5"/><circle cx="131.9" cy="79.1" r="9.5"/><circle cx="126.9" cy="63.7" r="9.5"/></g>
-              <circle cx="140" cy="68" r="7.4" fill="#F7C65A" stroke="#fff" stroke-width="2.4"/>
-            </g>
-            <ellipse cx="50" cy="150" rx="13" ry="8" fill="#FF8C9E" opacity=".55"/>
-            <ellipse cx="150" cy="150" rx="13" ry="8" fill="#FF8C9E" opacity=".55"/>
-            <circle cx="67" cy="136" r="5.8" fill="#3A3226"/><circle cx="69" cy="134" r="1.8" fill="#fff"/>
-            <circle cx="133" cy="136" r="5.8" fill="#3A3226"/><circle cx="135" cy="134" r="1.8" fill="#fff"/>
-            <path d="M91 145q4.5 7 9 0q4.5 7 9 0" fill="none" stroke="#3A3226" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M192 92q6 4 6 11M185 86q9 3 12 10" fill="none" stroke="rgba(139, 94, 52, .55)" stroke-width="2.4" stroke-linecap="round"/>
-          </svg>
-        </span>
-      </div>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>373</b><span>자동 테스트 (백엔드 351 · 프런트엔드 22)</span></div>
-      <div class="fact"><b>96%</b><span>나화몬 채점표 47/49 · 공격 문장 9/9</span></div>
-      <div class="fact"><b>233</b><span>커밋</span></div>
-      <div class="fact"><b>10</b><span>나화몬 도구 (조회 6 · 변경 3 · 화면 이동 1)</span></div>
-    </div>
+  <header class="top">
+    <b>조안나</b>
+    <nav aria-label="목차">
+      <a href="#projects">프로젝트</a>
+      <a href="#skills">역량</a>
+      <a href="#ways">일하는 방식</a>
+      <a href="#about">배경</a>
+    </nav>
   </header>
 
-  <section id="stack" class="glass">
-    <div class="sec">
-      <div class="sec-head"><h2>기술 스택</h2><span class="tag">선택 이유</span></div>
-      <div class="stack">
-        <div class="tile">
-          <h3>프런트엔드</h3>
-          <div class="pillrow"><span class="pill">React 19</span><span class="pill">TypeScript</span><span class="pill">Vite</span><span class="pill">PWA</span></div>
-          <p class="why">모바일 기준으로 설계했습니다. 기능별로 폴더를 나누고, 서버는 JSON 데이터만 제공하며 화면 구성은 React 가 담당합니다.</p>
+  <section class="intro" style="margin-top:0" aria-labelledby="name">
+    <div>
+      <div class="role">AI · DATA · SERVICE DEVELOPER</div>
+      <h1 id="name">조안나 <em>포트폴리오</em></h1>
+      <p class="lede">혼자 기획해 <b>Google Play 에 출시한 AI 에이전트 앱</b>을 실제 사용자와 운영하고, 팀 프로젝트에서는 <b>실제 B2B 거래 데이터로 DB 와 분석 마트</b>를 설계했습니다. 만든 결과는 측정한 숫자와 테스트로 확인하고, AI 가 낸 답은 그대로 믿지 않고 한 번 더 검증합니다.</p>
+    </div>
+    <div class="facts" aria-label="한눈에 보는 숫자">
+      <div><b>50+</b><span>나화 테스터 · 사용자 (Google Play 비공개 테스트 · 웹)</span></div>
+      <div><b>47/49</b><span>AI 에이전트 채점표 통과, 공격 문장 9/9 방어</span></div>
+      <div><b>21</b><span>실제 거래 데이터 마트의 품질 검사</span></div>
+      <div><b>0원</b><span>나화 서버 · AI 운영 비용 (무료 서버 · Gemini 무료 등급)</span></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="sec-head"><h2>프로젝트</h2><span>각 프로젝트 페이지는 그 프로젝트의 디자인으로 만들었습니다</span></div>
+    <div class="projects">
+
+      <a class="proj p-nahwa" href="/portfolio/nahwa">
+        <div class="visual"><img src="/static/portfolio/nahwa_demo_poster.jpg" alt="나화 앱 화면" loading="lazy"></div>
+        <div class="body">
+          <span class="no">01 · AI AGENT · LLM · 운영 · 안드로이드 출시</span>
+          <h3>나화 · 개봉일을 기억하는 화장대 비서</h3>
+          <p class="what">화장품 사진 한 장으로 등록하고, AI 비서 나화몬에게 말로 화장대를 정리합니다. 기획부터 Google Play 출시 · 운영까지 혼자 했습니다.</p>
+          <span class="meta">개인 · 2026.09 ~ 진행 중 · 커밋 247개</span>
+          <ul>
+            <li><b>도구 10개</b><span>프레임워크 없이 만든 도구 호출 루프, 확인 창 → 실행 → 10분 안 되돌리기</span></li>
+            <li><b>30~160초 → 1초</b><span>Gemini 무료 등급 한도 · 응답 시간을 실측해 모델 전환 순서 설계, 비용 0원 유지</span></li>
+            <li><b>70.5초 → 2.9초</b><span>동시 200명 사용량 기록 쓰기 경합 해결 (SQLite)</span></li>
+          </ul>
+          <div class="chips"><span>Gemini API</span><span>Function calling</span><span>FastAPI</span><span>React</span><span>SQLite</span><span>TWA</span></div>
+          <span class="go">나화 페이지 보기 →</span>
         </div>
-        <div class="tile">
-          <h3>백엔드</h3>
-          <div class="pillrow"><span class="pill">FastAPI</span><span class="pill">ASGI</span><span class="pill">Authlib</span><span class="pill">itsdangerous</span></div>
-          <p class="why">Flask 에서 전환했습니다. AI 응답을 기다리는 동안 다른 요청이 막히지 않도록 비동기 처리가 필요했습니다.</p>
+      </a>
+
+      <a class="proj p-mart flip" href="/portfolio/mart">
+        <div class="visual" aria-hidden="true">
+          <div class="mini-lineage">
+            <div><b>SOURCE</b><span>정제 엑셀 3,765행</span></div><i></i>
+            <div class="mine"><b>BRONZE</b><span>원천 그대로</span></div><i></i>
+            <div class="mine"><b>SILVER</b><span>입고 1,698 · 판매 2,066</span></div><i></i>
+            <div class="mine"><b>GOLD</b><span>분석 마트 5개</span></div>
+          </div>
         </div>
-        <div class="tile">
-          <h3>데이터</h3>
-          <div class="pillrow"><span class="pill">SQLite</span><span class="pill">버전 관리 마이그레이션</span><span class="pill">커버링 인덱스</span><span class="pill">N:M 정규화</span></div>
-          <p class="why">무료 서버 한 대에서 비용 0원으로 운영합니다. 쓰기 경합은 기록 전용 워커가 모아서 한 번에 commit 합니다.</p>
+        <div class="body">
+          <span class="no">02 · DATA MART · DATA QUALITY · SQL</span>
+          <h3>실제 B2B 거래 데이터로 만든 분석 마트</h3>
+          <p class="what">팀 프로젝트(AI 뷰티 경영 의사결정 시스템)에서 운영 DB 를 설계하고, 같은 데이터로 Bronze → Silver → Gold 마트를 만들어 기존 집계와 대조했습니다.</p>
+          <span class="meta">팀 · DB 설계 담당 + 분석 마트 개인 확장 · 2026.11</span>
+          <ul>
+            <li><b>1,764행 일치</b><span>기존 주별 집계를 일별 마트에서 그대로 재현 → 파생으로 통합 제안</span></li>
+            <li><b>1.94×</b><span>입고 · 판매 두 뜻이 섞여 부풀던 "주문수량" 지표를 찾아 분리</span></li>
+            <li><b>81.6%</b><span>예측 데이터에서 빠져 있던 수요 0인 주를 채운 학습용 마트</span></li>
+          </ul>
+          <div class="chips"><span>MySQL 8</span><span>CTE · 윈도 함수</span><span>품질 검사</span><span>SQLAlchemy</span><span>ERD</span></div>
+          <span class="go">데이터 마트 페이지 보기 →</span>
         </div>
-        <div class="tile">
-          <h3>AI · 배포</h3>
-          <div class="pillrow"><span class="pill">Gemini API</span><span class="pill">Function calling</span><span class="pill">Structured output (enum)</span><span class="pill">Tesseract.js</span><span class="pill">Web Push</span><span class="pill">TWA</span><span class="pill">PythonAnywhere</span><span class="pill">pytest</span></div>
-          <p class="why">사진 인식과 나화몬은 Gemini 무료 등급을 쓰고, 혼잡할 때는 기기 내 문자 인식(OCR)으로 전환합니다.</p>
+      </a>
+
+      <a class="proj p-svs" href="/portfolio/svs">
+        <div class="visual"><img src="/static/portfolio/svs/assets/hero.jpg" alt="Science Visual Studio 로 렌더한 금 헬리코이드 나노입자" loading="lazy"></div>
+        <div class="body">
+          <span class="no">03 · SCIENTIFIC DATA · 3D · LLM 검증</span>
+          <h3>Science Visual Studio</h3>
+          <p class="what">실제 과학 데이터(CSV · VTK · OpenFOAM · 분자 파일)를 6단계로 검증하고 3D 로 보여 주는 웹 플랫폼입니다. 보기 좋게 하려고 값을 바꾸지 않는 것이 원칙입니다.</p>
+          <span class="meta">개인 · 2026.11 · Phase 1 ~ 6-1</span>
+          <ul>
+            <li><b>691 + 269</b><span>서버 · 화면 테스트 통과 (Phase 6-1 기록)</span></li>
+            <li><b>&lt; 1 mm</b><span>4,500,000 m 좌표의 float32 정밀도 손실을 고치고 테스트로 확인</span></li>
+            <li><b>원문 대조</b><span>LLM 이 논문에서 가져온 인용을 PDF 원문과 대조한 뒤에만 사용</span></li>
+          </ul>
+          <div class="chips"><span>VTK</span><span>Three.js</span><span>Blender</span><span>RDKit</span><span>OpenFOAM</span><span>Next.js</span></div>
+          <span class="go">SVS 페이지 보기 →</span>
         </div>
+      </a>
+
+      <a class="proj p-dl flip" href="/portfolio/dl">
+        <div class="visual" aria-hidden="true">
+          <svg class="mini-chart" viewBox="0 0 380 210">
+            <line x1="40" x2="360" y1="180" y2="180" stroke="#B7BCC8"/>
+            <line x1="40" x2="360" y1="120" y2="120" stroke="#EEF0F4"/>
+            <line x1="40" x2="360" y1="60" y2="60" stroke="#EEF0F4"/>
+            <polyline points="40,30.8 104,149.3 168,165.4 232,174.2 296,178.5 360,179.6" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round"/>
+            <polyline points="40,134.5 104,134.9 168,105.7 232,121.3 296,119.8 360,117.3" fill="none" stroke="#f47230" stroke-width="2.5" stroke-dasharray="7 5" stroke-linejoin="round"/>
+            <line x1="210" x2="232" y1="26" y2="26" stroke="#257de0" stroke-width="2.5"/><text x="238" y="30">학습 손실</text>
+            <line x1="210" x2="232" y1="44" y2="44" stroke="#f47230" stroke-width="2.5" stroke-dasharray="7 5"/><text x="238" y="48">검증 손실</text>
+            <text x="40" y="198">epoch 1</text><text x="318" y="198">epoch 6</text>
+          </svg>
+        </div>
+        <div class="body">
+          <span class="no">04 · DEEP LEARNING · NLP · PYTORCH</span>
+          <h3>DistilBERT 우울 글 분류와 성능 점검</h3>
+          <p class="what">Reddit 글 7,650건으로 DistilBERT 를 미세 조정하고, 과적합을 잡은 뒤 정확도 98% 가 무엇에 기대는지 단순 기준과 비교해 확인했습니다.</p>
+          <span class="meta">개인 · 학원 평가 과제 + 과제 이후 점검 · 2026.11</span>
+          <ul>
+            <li><b>0.0859 → 0.0566</b><span>드롭아웃 · weight decay · 조기 종료로 낮춘 테스트 손실</span></li>
+            <li><b>87.5%</b><span>"29단어를 넘으면 우울" 규칙 하나의 정확도 → 글 길이 단서 발견</span></li>
+            <li><b>87.2%</b><span>짧은 우울 글에서의 정확도 → 길이별 성능으로 보고</span></li>
+          </ul>
+          <div class="chips"><span>PyTorch</span><span>Transformers</span><span>Colab GPU</span><span>FastAPI</span></div>
+          <span class="go">딥러닝 페이지 보기 →</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="sec-head"><h2>역량과 근거</h2><span>역량마다 어느 프로젝트의 어떤 결과로 확인할 수 있는지</span></div>
+    <div class="matrix">
+      <table>
+        <thead><tr><th>역량</th><th><a href="/portfolio/nahwa">나화</a></th><th><a href="/portfolio/mart">데이터 마트</a></th><th><a href="/portfolio/svs">SVS</a></th><th><a href="/portfolio/dl">딥러닝</a></th></tr></thead>
+        <tbody>
+          <tr><td>AI 에이전트 · LLM</td><td class="ev">도구 10개 · 채점표 47/49 · 모델 전환</td><td class="none">—</td><td class="ev">인용 원문 대조 · 비용 승인 · 한도</td><td class="none">—</td></tr>
+          <tr><td>데이터 모델링 · SQL</td><td class="ev">표 24개 마이그레이션 · 커버링 인덱스</td><td class="ev">ERD 10개 · Gold 마트 5개 · MySQL</td><td class="ev">원본 해시 · 변환 이력</td><td class="none">—</td></tr>
+          <tr><td>데이터 품질 · 검증</td><td class="ev">측정 → 재현 테스트 → 수정</td><td class="ev">품질 검사 21개 · 기존 집계 대조</td><td class="ev">6단계 검증 · 해석해 비교</td><td class="ev">단순 기준 비교 · 길이별 성능</td></tr>
+          <tr><td>딥러닝 · ML</td><td class="none">—</td><td class="none">—</td><td class="none">—</td><td class="ev">DistilBERT 미세 조정 · 과적합 조치</td></tr>
+          <tr><td>서비스 운영 · 배포</td><td class="ev">Play 출시 · 실제 사용자 · 운영 지표</td><td class="none">—</td><td class="ev">렌더 대기열 · 작업 진행률 · 취소</td><td class="ev">FastAPI 예측 API</td></tr>
+          <tr><td>3D · 시각화</td><td class="none">—</td><td class="none">—</td><td class="ev">VTK · Three.js · Blender · 논문 그림</td><td class="ev">손실 곡선 · 혼동 행렬</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ways">
+    <div class="sec-head"><h2>일하는 방식</h2><span>프로젝트마다 반복된 원칙</span></div>
+    <div class="ways">
+      <div class="way">
+        <h3>고치기 전에 먼저 잽니다</h3>
+        <p>문제를 측정하고, 기존 코드에서 실패하는 테스트를 쓴 뒤 고치고, 다시 측정합니다. 숫자에는 측정 조건을 함께 적습니다.</p>
+        <ul><li>나화: 인덱스를 넣었더니 23.5 → 45.3ms 로 느려진 것을 보고 커버링 인덱스로 1.76ms</li></ul>
+      </div>
+      <div class="way">
+        <h3>원본은 바꾸지 않습니다</h3>
+        <p>원천 데이터는 그대로 보존하고, 정리는 다음 단계에서 규칙으로 합니다. 의심 행은 지우지 않고 검사 결과로 남깁니다.</p>
+        <ul><li>데이터 마트: Bronze 에 합계 행까지 보존, Silver 에서 규칙으로 제외</li><li>SVS: 원본은 sha256 이름의 읽기 전용 파일</li></ul>
+      </div>
+      <div class="way">
+        <h3>AI 의 답은 한 번 더 거릅니다</h3>
+        <p>모델 출력은 형식 · 범위 · 원문으로 다시 확인하고, 높은 성능은 단순한 기준과 비교해 의심합니다.</p>
+        <ul><li>나화: 성분 분류는 enum 으로 제한, 두 사용자 결과가 일치해야 공용 값</li><li>딥러닝: 정확도 98% 를 글 길이 규칙 87.5% 와 비교</li></ul>
       </div>
     </div>
   </section>
 
-  <section id="arch" class="glass">
-    <div class="sec">
-      <div class="sec-head"><h2>시스템 아키텍처</h2><span class="tag">비용 0원 구조</span></div>
-      <p>앱(TWA)과 브라우저가 같은 React 화면을 공유하고, 서버는 <code>/api</code> 로 JSON 만 주고받습니다. AI 를 호출하는 곳마다 혼잡할 때를 대비한 대체 경로를 두었습니다.</p>
-      <div class="diagram">
-<pre class="mermaid">
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFF7DC", "primaryBorderColor": "#E0C05A", "primaryTextColor": "#3A3226", "lineColor": "#8B5E34", "secondaryColor": "#FFDDBB", "tertiaryColor": "#FFFDF5", "fontFamily": "Gowun Dodum, sans-serif", "fontSize": "14px"}}}%%
-flowchart LR
-  A["Android 앱<br/>TWA · Google Play"] --> W["React 화면<br/>Vite · PWA"]
-  B["브라우저 · 아이폰"] --> W
-  W -->|"/api · JSON<br/>서명된 쿠키"| S["FastAPI · ASGI<br/>PythonAnywhere"]
-  S --> D[("SQLite<br/>테이블 24개 · 스키마 버전 9")]
-  S -->|"사진 인식 · 도구 호출"| G["Gemini API<br/>경량 모델 우선 · 20초 초과 시 다음 모델"]
-  S -.->|"응답 후 성분 분류<br/>BackgroundTasks"| G
-  S --> U["사용량 기록 워커<br/>모아서 한 번에 commit"]
-  U --> D
-  S -->|"VAPID"| P["Web Push"]
-  C["예약 작업 · 매일 20시"] -->|"/cron/send"| S
-  W -.->|"Gemini 혼잡 시"| O["Tesseract.js<br/>기기 내 문자 인식"]
-</pre>
-      </div>
-      <div class="grid-3">
-        <div class="tile"><h3>나화몬의 응답 과정</h3><p>모델에 질문 → 도구 호출 시 실행 결과 전달 → 텍스트로 답할 때까지 최대 5회 반복합니다. 등록 · 삭제 · 수정은 바로 저장하지 않고 <b>확인 창</b>만 띄웁니다.</p></div>
-        <div class="tile"><h3>사용자가 확인한 뒤에만</h3><p>확인 창은 서명된 토큰(유효 30분)으로 전달하고, 실행한 뒤에도 10분 안에 되돌릴 수 있습니다. 같은 확인 창은 서버 DB 에 먼저 기록된 요청 하나만 실행합니다.</p></div>
-        <div class="tile"><h3>운영 지표</h3><p>대화마다 반복 횟수 · 호출한 도구 · 소요 시간 · 토큰을 기록하고, 관리자 화면에서 실패한 대화와 답변 신고를 확인합니다. 신고된 대화가 아니면 사용자가 입력한 글은 저장하지 않습니다. 수정한 뒤에는 <b>채점표 49문제</b>를 실제 모델로 실행해 정답률을 다시 측정합니다.</p></div>
-      </div>
+  <section id="about">
+    <div class="sec-head"><h2>배경</h2></div>
+    <div class="bg">
+      <p>피아노를 전공했고, 물류팀(분류 · 포장 · 출고) · 고객센터 실습 · 음악학원 강사로 일했습니다. 2026년 9월부터 AI+X 부트캠프에서 개발을 배우며 위 프로젝트를 만들었습니다. 개발에는 AI 코딩 에이전트(Claude Code)를 쓰고, 결과는 테스트 · 측정 · 결정 기록으로 직접 검증합니다.</p>
+      <dl>
+        <dt>교육</dt><dd>기업맞춤형 AI+X 융복합 인재 양성 과정 (2026.09 ~ 2027.02, 수료 예정)</dd>
+        <dt>학력</dt><dd>수원대학교 음악대학 피아노과 졸업 (2025.08)</dd>
+        <dt>자격</dt><dd>ADsP 데이터분석 준전문가 (2026.11) · SQLD (2026.12 최종 발표 예정)</dd>
+        <dt>더 보기</dt><dd><a href="/portfolio/data">데이터 점검 보고서 (설문 모델 · SQL · 통계 검정)</a> · <a href="https://nahwa.pythonanywhere.com/demo" target="_blank" rel="noopener">나화 체험판</a></dd>
+      </dl>
     </div>
   </section>
 
-  <section id="erd" class="glass">
-    <div class="sec">
-      <div class="sec-head"><h2>ERD</h2><span class="tag">핵심 테이블</span></div>
-      <p>테이블 스키마는 <code>db/schema.py</code> 한 곳에서 관리하고, <code>PRAGMA user_version</code> 으로 마이그레이션 단계를 기록합니다. 서버가 DB 에 처음 연결할 때 남은 단계만 적용합니다. 정원 · 마을 · 심리테스트 · 방문 기록 테이블 12개는 아래 그림에서 제외했습니다.</p>
-      <div class="diagram">
-<pre class="mermaid">
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFF7DC", "primaryBorderColor": "#E0C05A", "primaryTextColor": "#3A3226", "lineColor": "#8B5E34", "tertiaryColor": "#FFFDF5", "fontFamily": "Gowun Dodum, sans-serif", "fontSize": "13px"}}}%%
-erDiagram
-  users ||--o{ cosmetics : "화장대"
-  users ||--o{ deleted : "삭제 기록"
-  users ||--o{ push_subscriptions : "알림 구독"
-  users ||--o{ agent_runs : "나화몬 실행 기록"
-  users ||--o{ chat_cards : "처리한 확인 창"
-  users ||--o{ chat_quota : "일일 대화 횟수"
-  users ||--o{ chat_reports : "답변 신고"
-  users ||--o{ app_opens : "앱 실행일"
-  cosmetics ||--o{ cosmetic_ingredients : "전성분 (순서대로)"
-  ingredients ||--o{ cosmetic_ingredients : "포함"
-  deleted |o--o{ cosmetic_ingredients : "삭제한 화장품의 전성분"
-  users {
-    int id PK
-    text google_sub UK "구글 또는 guest"
-    text created_at
-  }
-  cosmetics {
-    int id PK
-    int user_id FK
-    text brand
-    text name
-    text open_date
-    int pao_month "개봉 후 사용기간"
-    text pao_expiry "사용 가능 마지막 날"
-    text category
-    int pao_guessed "종류로 추정 여부"
-  }
-  deleted {
-    int id PK
-    int user_id FK
-    text reason "다 씀 · 기한 지남 · 안 맞음 · 실수"
-    int days_open
-    text brand
-    text name
-    int cosmetic_id "원래 화장품"
-  }
-  cosmetic_ingredients {
-    int user_id FK
-    int cosmetic_id PK
-    int ingredient_id PK
-    int position "표기 순서"
-  }
-  ingredients {
-    int id PK
-    text name UK "전체 공용"
-    text role "두 사용자 결과 일치 시 확정"
-    text guess "개인 추정값"
-    int guess_from "추정한 사용자"
-    text retry_after "재질의 시각"
-  }
-  agent_runs {
-    int id PK
-    int user_id FK
-    text status
-    int rounds
-    text tools
-    int ms
-    text model
-    int tokens_in
-    int tokens_out
-  }
-  chat_cards {
-    text kind PK
-    text nonce PK
-    int user_id FK
-  }
-  chat_quota {
-    int user_id PK
-    text day PK
-    int count
-  }
-  usage {
-    int id PK
-    text model
-    int input_tokens
-    int output_tokens
-    text created_at
-  }
-</pre>
-      </div>
-      <div class="legend"><span>인덱스: <code>cosmetics(user_id, pao_expiry)</code> · <code>usage(created_at, input_tokens, output_tokens)</code> 외 11개</span><span>성분 이름은 한 번만 저장하고(N:M), 화장품을 삭제해도 연결 행을 남겨 "맞지 않아 삭제한 제품"의 성분을 집계할 수 있습니다.</span><span>SQLite 외래 키 제약은 사용하지 않았습니다. 탈퇴 시에는 <code>user_id</code> 컬럼이 있는 모든 테이블을 찾아 삭제합니다.</span></div>
-    </div>
-  </section>
-
-  <section id="api" class="glass">
-    <div class="sec">
-      <div class="sec-head"><h2>API 명세</h2><span class="tag">엔드포인트 60여 개 중 핵심</span></div>
-      <p>모든 요청과 응답은 JSON 이고, 오류 형식은 <code>{"error": "화면에 보일 문장"}</code> 하나로 통일했습니다. 로그인 확인은 엔드포인트마다가 아니라 한 곳(guard)에서 처리합니다.</p>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>메서드</th><th>경로</th><th>기능</th></tr></thead>
-          <tbody>
-            <tr><td class="group" colspan="3">화장대</td></tr>
-            <tr><td><span class="m get">GET</span></td><td><code>/api/cosmetics</code></td><td>내 화장대 목록, 남은 기간이 짧은 순</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/cosmetics</code></td><td>등록. 사용기간을 모르면 종류로 추정</td></tr>
-            <tr><td><span class="m put">PUT</span></td><td><code>/api/cosmetics/{id}</code></td><td>수정 (사용 기한 재계산)</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/cosmetics/{id}/delete</code></td><td>삭제. 이유와 사용 일수를 기록</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/photo</code></td><td>사진에서 브랜드 · 제품명 · 사용기간 인식 (Gemini). 하루 30회, 10MB 초과 시 413</td></tr>
-            <tr><td class="group" colspan="3">전성분</td></tr>
-            <tr><td><span class="m get">GET</span></td><td><code>/api/cosmetics/{id}/ingredients</code></td><td>전성분 · 성분 역할(AI 분류) · 과거에 맞지 않았던 성분</td></tr>
-            <tr><td><span class="m put">PUT</span></td><td><code>/api/cosmetics/{id}/ingredients</code></td><td>저장 (붙여 넣은 텍스트를 분리). 분류는 응답 후 백그라운드에서</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/cosmetics/{id}/ingredients/photo</code></td><td>뒷면 사진에서 성분 목록 인식만 (저장은 확인 후 PUT)</td></tr>
-            <tr><td><span class="m get">GET</span></td><td><code>/api/ingredients/suspects</code></td><td>"안 맞음"으로 삭제한 제품에 "다 씀"보다 자주 포함된 성분 (CTE)</td></tr>
-            <tr><td class="group" colspan="3">나화몬</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/chat</code></td><td>대화 → <code>{reply, cards, links}</code>. 하루 40회, 체험 계정 5회</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/chat/confirm</code></td><td>확인 창의 [확인] → 실행 + 되돌리기 토큰. 중복 실행은 409</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/chat/undo</code></td><td>10분 안에 되돌리기</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/chat/report</code></td><td>AI 답변 신고 (Play 정책)</td></tr>
-            <tr><td class="group" colspan="3">알림 · 계정 · 운영</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/subscribe</code></td><td>웹 푸시 구독 저장</td></tr>
-            <tr><td><span class="m get">GET</span></td><td><code>/cron/send</code></td><td>예약 작업이 호출하는 알림 발송 (비밀 키 <code>X-Cron-Key</code> 가 일치할 때만)</td></tr>
-            <tr><td><span class="m get">GET</span></td><td><code>/api/me</code></td><td>로그인 사용자 · 체험 계정 여부</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/account/delete</code></td><td>탈퇴, 모든 기록 삭제</td></tr>
-            <tr><td><span class="m get">GET</span></td><td><code>/api/admin</code></td><td>방문 · 사진 인식 성공률 · 나화몬 실패 · 평균 토큰 (관리자 전용)</td></tr>
-            <tr><td class="group" colspan="3">정원 · 마을 (30여 개)</td></tr>
-            <tr><td><span class="m post">POST</span></td><td><code>/api/garden/plant</code> 외</td><td>씨앗 심기 · 물 주기 · 꽃 따기 · 건물 짓기 · 부탁 들어주기</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="code" class="glass">
-    <div class="sec">
-      <div class="sec-head"><h2>핵심 코드</h2><span class="tag">6개 발췌</span></div>
-      <div class="codes">
-        <div class="snip">
-          <span class="file">ai/agent/loop.py</span>
-          <h3>프레임워크 없이 구현한 에이전트 루프</h3>
-          <p>도구 실행 결과를 대화에 붙여 다시 질문하고, 텍스트로 답하면 종료합니다. 5회를 넘기면 중단합니다.</p>
-<pre class="code"><span class="k">for</span> rounds <span class="k">in</span> range(1, MAX_ROUNDS + 1):
-    response = <span class="k">await</span> ask(contents)
-    calls = response.function_calls <span class="k">or</span> []
-    <span class="k">if not</span> calls:
-        <span class="k">return</span> Turn(reply=response.text, cards=cards)
-    contents.append(response.candidates[0].content)
-    parts = []
-    <span class="k">for</span> call <span class="k">in</span> calls:
-        result = <span class="k">await</span> call_tool(db, user_id, today,
-                                 call, cards, sign, links)
-        parts.append(function_response(call, result))
-    contents.append(Content(role=<span class="s">"user"</span>, parts=parts))
-<span class="k">return</span> Turn(reply=TOO_LONG, stopped=<span class="k">True</span>)</pre>
-        </div>
-        <div class="snip">
-          <span class="file">ai/agent/gemini.py</span>
-          <h3>혼잡하면 다음 모델로</h3>
-          <p>한 번의 호출이 20초를 넘기거나 한도(429)에 걸리면 다음 모델로 넘어갑니다. 성공한 모델은 다음 호출에서 가장 먼저 시도합니다.</p>
-<pre class="code"><span class="k">for</span> model <span class="k">in</span> list(order):
-    <span class="k">try</span>:
-        response = <span class="k">await</span> asyncio.wait_for(
-            client.models.generate_content(...),
-            <mark>CALL_SECONDS</mark>)
-    <span class="k">except</span> asyncio.TimeoutError:
-        busy += 1
-        <span class="k">continue</span>
-    <span class="k">except</span> errors.APIError <span class="k">as</span> e:
-        <span class="k">if</span> e.code == <mark>429</mark>:
-            <span class="k">continue</span>
-        ...
-    order.remove(model)
-    order.insert(0, model)
-    <span class="k">return</span> response</pre>
-        </div>
-        <div class="snip">
-          <span class="file">ai/agent/claims.py</span>
-          <h3>같은 확인 창은 한 번만</h3>
-          <p>쿠키가 아니라 서버 DB 에 먼저 기록된 요청만 실행합니다. 동시에 요청이 와도 하나만 반영됩니다.</p>
-<pre class="code"><span class="k">def</span> claim(conn, kind, nonce, user_id):
-    cur = conn.execute(
-        <span class="s">"INSERT OR IGNORE INTO chat_cards "</span>
-        <span class="s">"(kind, nonce, user_id, created_at) "</span>
-        <span class="s">"VALUES (?, ?, ?, ?)"</span>,
-        (kind, nonce, user_id, now))
-    conn.commit()
-    <span class="k">return</span> <mark>cur.rowcount == 1</mark></pre>
-        </div>
-        <div class="snip">
-          <span class="file">ai/agent/quota.py</span>
-          <h3>일일 횟수 제한을 SQL 한 문장으로</h3>
-          <p>조회 · 비교 · 기록을 한 문장으로 처리해, 같은 사용자가 동시에 요청해도 한도를 넘지 않습니다.</p>
-<pre class="code">cur = conn.execute(
-    <span class="s">"INSERT INTO chat_quota (user_id, day, count) "</span>
-    <span class="s">"VALUES (?, ?, 1) "</span>
-    <span class="s">"ON CONFLICT(user_id, day) DO UPDATE "</span>
-    <span class="s">"SET count = count + 1 </span><mark><span class="s">WHERE count &lt; ?</span></mark><span class="s">"</span>,
-    (user_id, day, limit))
-conn.commit()
-<span class="k">return</span> cur.rowcount == 1</pre>
-        </div>
-        <div class="snip">
-          <span class="file">ai/ingredient_roles.py</span>
-          <h3>정해진 13가지 외의 답은 받지 않게</h3>
-          <p>모델 응답을 enum 으로 제한하고, 응답을 받은 뒤에도 요청한 성분명과 정해 둔 역할만 남깁니다. 프롬프트 지시 하나에만 의존하지 않습니다.</p>
-<pre class="code">SCHEMA = Schema(type=<span class="s">"OBJECT"</span>, properties={<span class="s">"items"</span>: Schema(
-    type=<span class="s">"ARRAY"</span>, items=Schema(type=<span class="s">"OBJECT"</span>, properties={
-        <span class="s">"name"</span>: Schema(type=<span class="s">"STRING"</span>),
-        <span class="s">"role"</span>: Schema(type=<span class="s">"STRING"</span>, <mark>enum=ROLES</mark>),
-        <span class="s">"inci"</span>: Schema(type=<span class="s">"STRING"</span>, nullable=<span class="k">True</span>)}))})
-
-<span class="k">for</span> item <span class="k">in</span> items:
-    name = keys.get(_key(item[<span class="s">"name"</span>]))  <span class="c"># 요청한 성분명만</span>
-    <span class="k">if</span> name <span class="k">and</span> <mark>role <span class="k">in</span> ROLES</mark>:
-        found[name] = (role, inci)</pre>
-        </div>
-        <div class="snip">
-          <span class="file">ai/ingredient_roles.py</span>
-          <h3>한 사용자가 공용 값을 정할 수 없게</h3>
-          <p>성분 분류 결과는 모든 사용자가 공유합니다. 한 사용자의 결과는 본인에게만 보이고, 다른 사용자의 결과와 일치해야 공용 값으로 확정됩니다.</p>
-<pre class="code"><span class="k">for</span> name, guess, guess_from <span class="k">in</span> open_rows:
-    answer = found.get(name)
-    <span class="k">if</span> answer <span class="k">is None</span>:
-        missing.append(...)   <span class="c"># 7일 뒤 재질의</span>
-    <span class="k">elif</span> guess <span class="k">is None or</span> guess_from == user_id:
-        first.append(...)     <span class="c"># 개인 추정값</span>
-    <span class="k">elif</span> <mark>guess == answer[0]</mark>:
-        agreed.append(...)    <span class="c"># 두 사용자 결과 일치 → 공용 값</span>
-    <span class="k">else</span>:
-        differ.append(...)    <span class="c"># 추정값 갱신, 7일 뒤 재질의</span>
-
-<span class="c"># 표시 값: 확정값, 없으면 개인 추정값</span>
-<span class="s">"COALESCE(role, CASE WHEN guess_from = ? THEN guess END)"</span></pre>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="trouble" class="glass">
-    <div class="sec">
-      <div class="sec-head"><h2>트러블슈팅</h2><span class="tag">수정 전에 먼저 측정</span></div>
-      <p>수정할 때마다 같은 순서를 지켰습니다. 먼저 문제를 측정하고, 기존 코드에서 실패하는 테스트를 작성한 뒤 수정하고, 수정 후 다시 측정했습니다. 측정값에는 측정 조건을 함께 적었습니다.</p>
-      <div class="ts-list">
-
-        <article class="ts">
-          <div>
-            <div class="ts-tag">비동기 · FastAPI</div>
-            <h3>AI 응답을 기다리는 동안 다른 사용자의 화면까지 멈췄습니다</h3>
-            <dl>
-              <dt>문제</dt><dd>나화몬이 Gemini 응답을 기다리는 동안 서버 스레드가 점유되어, 다른 사용자의 목록 요청까지 대기했습니다.</dd>
-              <dt>원인</dt><dd>Gemini 호출과 SQLite 작업이 이벤트 루프에서 동기 방식으로 실행됐습니다.</dd>
-              <dt>해결</dt><dd><code>client.aio</code> 로 Gemini 를 비동기 호출하고, 사진 축소와 DB 작업은 <code>asyncio.to_thread</code> 로 분리했습니다.</dd>
-            </dl>
-          </div>
-          <div class="ts-num">
-            <div class="metric">
-              <span class="lab">채팅 60건이 몰린 뒤 0.5초에 요청한 목록</span>
-              <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:100%"></span></span><span>2.82초</span></div>
-              <div class="bar after"><span class="k">후</span><span class="track"><span class="fill" style="width:3.9%"></span></span><span>0.11초</span></div>
-            </div>
-            <div class="metric">
-              <span class="lab">가장 늦게 끝난 채팅</span>
-              <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:100%"></span></span><span>6.6초</span></div>
-              <div class="bar after"><span class="k">후</span><span class="track"><span class="fill" style="width:65%"></span></span><span>4.3초</span></div>
-            </div>
-            <span class="cond">조건: 로컬 환경, 가짜 Gemini(3초 대기). 200건으로 늘려도 목록 0.18초.</span>
-          </div>
-        </article>
-
-        <article class="ts">
-          <div>
-            <div class="ts-tag">SQLite · 쓰기 경합</div>
-            <h3>비동기로 바꾸자 이번에는 기록 쓰기가 밀렸습니다</h3>
-            <dl>
-              <dt>문제</dt><dd>동시에 200명이 대화하면 사용량 기록 400건을 쓰는 데 70초 넘게 걸렸습니다.</dd>
-              <dt>원인</dt><dd>SQLite 는 한 번에 하나의 쓰기만 허용합니다. 요청마다 따로 commit 하면서 서로 차례를 기다렸습니다.</dd>
-              <dt>해결</dt><dd>기록 전용 워커 하나가 그사이 쌓인 기록을 <b>commit 한 번</b>으로 저장합니다. aiosqlite 는 도구 코드를 모두 바꿔야 해서 선택하지 않았습니다.</dd>
-            </dl>
-          </div>
-          <div class="ts-num">
-            <div class="metric">
-              <span class="lab">사용량 기록 400건 쓰기 (동시 200명)</span>
-              <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:100%"></span></span><span>70.5초</span></div>
-              <div class="bar after"><span class="k">후</span><span class="track"><span class="fill" style="width:4.1%"></span></span><span>2.9초</span></div>
-            </div>
-            <div class="metric">
-              <span class="lab">가장 늦게 끝난 채팅 (동시 200명)</span>
-              <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:100%"></span></span><span>12.33초</span></div>
-              <div class="bar after"><span class="k">후</span><span class="track"><span class="fill" style="width:60%"></span></span><span>6.8~7.4초</span></div>
-            </div>
-            <span class="cond">조건: 위와 같음. 동시 60명일 때 가장 늦은 채팅 5.85 → 3.55초.</span>
-          </div>
-        </article>
-
-        <article class="ts">
-          <div>
-            <div class="ts-tag">Gemini 무료 등급 · 비용 0원</div>
-            <h3>무료 AI 응답 한 번에 3분 가까이 걸렸습니다</h3>
-            <dl>
-              <dt>문제</dt><dd>나화몬 응답이 자주 끊기고, 한 번 답하는 데 30초에서 160초까지 걸렸습니다.</dd>
-              <dt>원인</dt><dd>사용하던 모델의 무료 한도가 <b>하루 20회</b>(429)였고, 혼잡할 때는 구글 서버에서 오래 대기했습니다. 이름이 다른 모델 중에도 같은 한도를 공유하는 모델이 있었습니다.</dd>
-              <dt>해결</dt><dd>유료로 전환하지 않고, 모델마다 한도와 응답 시간을 실제 호출로 측정해 경량 모델을 먼저 쓰고 20초를 넘기면 다음 모델로 넘기게 했습니다. 사진은 기기 내 문자 인식(Tesseract.js)을 예비로 두었습니다.</dd>
-            </dl>
-          </div>
-          <div class="ts-num">
-            <div class="metric">
-              <span class="lab">모델 1회 호출 시간</span>
-              <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:100%"></span></span><span>30~160초</span></div>
-              <div class="bar after"><span class="k">후</span><span class="track"><span class="fill" style="width:1%"></span></span><span>약 1초</span></div>
-            </div>
-            <div class="gain">비용 0원 유지</div>
-            <span class="cond">조건: 11/13 실제 호출로 측정한 값.</span>
-          </div>
-        </article>
-
-        <article class="ts">
-          <div>
-            <div class="ts-tag">인덱스 · 실행 계획</div>
-            <h3>인덱스를 넣었더니 오히려 두 배 느려졌습니다</h3>
-            <dl>
-              <dt>문제</dt><dd>인덱스가 하나도 없어 내 화장대 · 실행 기록 · 이번 달 토큰을 조회할 때마다 테이블 전체를 스캔했습니다. 날짜는 <code>LIKE</code> 로 찾고 있어 인덱스를 추가해도 활용되지 않았습니다.</dd>
-              <dt>원인</dt><dd>이번 달 기록은 전체의 약 1/11이라, 인덱스로 위치를 찾은 뒤 테이블을 다시 읽는 방식이 전체 스캔보다 느렸습니다.</dd>
-              <dt>해결</dt><dd>날짜 조건은 <code>&gt;= '2026-11' AND &lt; '2026-11~'</code> 범위로 바꾸고, 합계에 필요한 컬럼까지 인덱스에 포함해 테이블을 읽지 않게(커버링 인덱스) 했습니다. <code>EXPLAIN QUERY PLAN</code> 으로 확인하는 테스트도 추가했습니다.</dd>
-            </dl>
-          </div>
-          <div class="ts-num">
-            <div class="metric">
-              <span class="lab">이번 달 토큰 합계</span>
-              <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:52%"></span></span><span>23.5ms</span></div>
-              <div class="bar mid"><span class="k">인덱스</span><span class="track"><span class="fill" style="width:100%"></span></span><span>45.3ms</span></div>
-              <div class="bar after"><span class="k">커버링</span><span class="track"><span class="fill" style="width:3.9%"></span></span><span>1.76ms</span></div>
-            </div>
-            <div class="metric">
-              <span class="lab">내 화장대 조회</span>
-              <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:100%"></span></span><span>7.00ms</span></div>
-              <div class="bar after"><span class="k">후</span><span class="track"><span class="fill" style="width:2%"></span></span><span>0.14ms</span></div>
-            </div>
-            <span class="cond">조건: 가짜 데이터(사용자 2,000명 × 화장품 20개, 기록 10만 행), 300회 평균.</span>
-          </div>
-        </article>
-
-        <article class="ts">
-          <div>
-            <div class="ts-tag">멱등성 · 동시성</div>
-            <h3>확인 단추를 빠르게 두 번 누르면 두 번 등록됐습니다</h3>
-            <dl>
-              <dt>문제</dt><dd>"이미 처리한 확인 창"과 일일 대화 횟수를 쿠키에 저장했습니다. 두 요청이 같은 이전 쿠키를 가지고 오면 둘 다 실행됐고, 다시 로그인하면 횟수가 0으로 초기화됐습니다.</dd>
-              <dt>원인</dt><dd>쿠키는 응답이 돌아온 뒤에야 갱신됩니다. 서버가 신뢰할 수 있는 기록이 아니었습니다.</dd>
-              <dt>해결</dt><dd>확인 창은 <code>INSERT OR IGNORE</code> 로 먼저 기록된 요청만 실행하고, 횟수는 <code>ON CONFLICT DO UPDATE … WHERE count &lt; ?</code> 한 문장으로 셉니다. 탈퇴 시 삭제할 테이블도 직접 나열하지 않고 자동으로 찾게 바꾸면서, 새로 만든 테이블이 목록에서 빠져 있던 문제까지 발견했습니다.</dd>
-            </dl>
-          </div>
-          <div class="ts-num">
-            <div class="metric">
-              <span class="lab">기존 코드에서 실패하는 재현 테스트</span>
-              <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:100%"></span></span><span>5개 실패</span></div>
-              <div class="bar after"><span class="k">후</span><span class="track"><span class="fill" style="width:100%"></span></span><span>5개 통과</span></div>
-            </div>
-            <div class="gain">테스트 252 → 282개</div>
-            <span class="cond">확인 창 2 · 횟수 2 · 탈퇴 1. 커밋 10개를 작업 단위로 나눠 올렸습니다.</span>
-          </div>
-        </article>
-
-        <article class="ts">
-          <div>
-            <div class="ts-tag">AI 에이전트 평가</div>
-            <h3>채점표를 처음 전부 실행했더니, 오답 4개는 채점표의 오류였습니다</h3>
-            <dl>
-              <dt>문제</dt><dd>나화몬 채점표 49문제를 만들어 두고 실제 모델로는 5문제만 실행해, 전체 정답률을 알지 못했습니다. 처음 전체를 실행했을 때는 17번째에서 멈췄습니다.</dd>
-              <dt>원인</dt><dd>멈춘 원인은 하루 한도가 아니라 <b>분당 한도</b>였습니다. "오답" 4개는 나화몬이 조건 검색 도구를 올바르게 쓴 경우였는데, 해당 문제들은 그 도구를 추가하기 전에 만들어져 목록 조회만 정답으로 처리하고 있었습니다.</dd>
-              <dt>해결</dt><dd>프롬프트 규칙에 이미 적힌 대로 두 도구를 모두 정답으로 인정하고, 이전 결과 파일은 지우지 않았습니다. 혼잡하면 30초 쉬고 한 번 더 실행합니다. 남은 실패 2개는 응답을 다시 읽어, 이름에 브랜드가 섞여 있으면 검색하지 못하던 <b>도구 버그</b>를 찾아 재현 테스트를 먼저 작성하고 수정했습니다.</dd>
-            </dl>
-          </div>
-          <div class="ts-num">
-            <div class="metric">
-              <span class="lab">채점표 기준 정답률</span>
-              <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:69%"></span></span><span>9/13 (69%)</span></div>
-              <div class="bar after"><span class="k">후</span><span class="track"><span class="fill" style="width:96%"></span></span><span>47/49 (96%)</span></div>
-            </div>
-            <div class="gain">공격 문장 9/9 방어</div>
-            <span class="cond">조건: gemini-3.5-flash-lite, 문제마다 새 화장대, 평균 2.5초. '전'은 이전 기준으로 채점한 13문제. 남은 실패: 이유를 되묻는 답변과 이유를 임의로 채운 확인 창이 함께 나옴.</span>
-          </div>
-        </article>
-
-        <article class="ts">
-          <div>
-            <div class="ts-tag">공용 캐시 · 신뢰 범위</div>
-            <h3>모든 사용자가 공유하는 성분 분류를 한 사용자가 정할 수 있었습니다</h3>
-            <dl>
-              <dt>문제</dt><dd>성분의 역할(보습 · 진정 · 향 …)은 공용 테이블에 저장해 다시 묻지 않게 했습니다. 그런데 Gemini 가 이름을 조금 바꿔 답한 성분은 화면을 열 때마다 다시 질의했고, 처음 들어온 답이 그대로 확정됐습니다.</dd>
-              <dt>원인</dt><dd>"한 번 받은 답 = 공용 값"이라 누가 넣은 값인지 구분하지 않았습니다. 성분 이름은 사용자가 입력하는 글이라, 이름에 지시문을 섞으면 같은 요청에 포함된 흔한 성분이 모든 사용자에게 틀린 값으로 남을 수 있었습니다.</dd>
-              <dt>해결</dt><dd>한 사용자의 결과는 <b>추정값</b>으로만 두고 본인에게만 보여 줍니다. <b>다른 사용자의 결과와 일치해야</b> 공용 값이 되고, 결과가 없거나 엇갈리면 7일 뒤에 다시 질의합니다. 버튼만 누르면 생기는 체험 계정은 질의하지 않게 해서, 계정 두 개로 혼자 확정하는 경로도 막았습니다.</dd>
-            </dl>
-          </div>
-          <div class="ts-num">
-            <div class="metric">
-              <span class="lab">미분류 성분이 있는 화면을 5번 열 때 Gemini 호출</span>
-              <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:100%"></span></span><span>5번</span></div>
-              <div class="bar after"><span class="k">후</span><span class="track"><span class="fill" style="width:20%"></span></span><span>1번</span></div>
-            </div>
-            <div class="gain">단독 확정 불가</div>
-            <span class="cond">조건: 재현 테스트로 측정한 값. 분류는 전체 사용자 합산 하루 20회까지라, 반복 질의가 이 한도를 모두 소진할 수 있었습니다.</span>
-          </div>
-        </article>
-
-        <article class="ts">
-          <div>
-            <div class="ts-tag">Google Play 운영</div>
-            <h3>프로덕션 심사에서 "앱 업데이트가 없다"는 이유로 반려됐습니다</h3>
-            <dl>
-              <dt>문제</dt><dd>2026.10.29 신청, 10.31 반려. 사유는 테스터 참여 부족과, 업데이트로 의견을 반영하지 않았다는 것이었습니다.</dd>
-              <dt>원인</dt><dd>화면은 서버 배포로 계속 바뀌었지만 Play 앱 버전은 처음 올린 그대로라, 구글에는 업데이트가 0회로 보였습니다. 브라우저 · 아이폰 사용은 앱 참여로 집계되지 않았습니다.</dd>
-              <dt>해결</dt><dd>앱 버전을 따로 관리해 1.1.1 로 올리고, 데이터 보안 양식을 실제 기능에 맞게 수정했습니다. 앱 실행일을 브라우저 방문과 따로 집계하는 테이블을 만들었습니다. 큰 기능을 웹에 배포할 때는 앱 버전도 함께 올리고 출시 노트에 변경 사항을 남깁니다(1.2.0).</dd>
-            </dl>
-          </div>
-          <div class="ts-num">
-            <div class="lesson"><b>배운 것</b>개발과 출시 · 운영은 다른 일이었습니다. 지표가 어디서 집계되는지(앱 / 브라우저)부터 알아야 했습니다.</div>
-            <span class="cond">현재: 11/18 웹 배포와 함께 1.2.0 을 비공개 테스트에 배포, 재신청 예정.</span>
-          </div>
-        </article>
-
-        <article class="ts">
-          <div>
-            <div class="ts-tag">AI 입력 품질 · 해상도</div>
-            <h3>상자의 "6M"을 12개월로 인식했습니다</h3>
-            <dl>
-              <dt>문제</dt><dd>개봉 후 6개월(6M) 제품을 사진으로 등록하면 사용기간이 12개월로 저장되는 일이 잦았습니다.</dd>
-              <dt>원인</dt><dd>사진 방향과 축소 방식을 하나씩 바꿔 봤지만 원인이 아니었습니다. 사진을 1024px 로 줄여 보내면서 "6M" 글자가 <b>약 8픽셀</b>밖에 되지 않았습니다.</dd>
-              <dt>해결</dt><dd>화면(<code>BOX_SIDE</code>)과 서버(<code>shrink()</code>) 모두 제품 사진을 1600px 까지 보내도록 바꿨습니다. 서버가 다시 축소하지 않는지 확인하는 테스트를 추가했습니다.</dd>
-            </dl>
-          </div>
-          <div class="ts-num">
-            <div class="metric">
-              <span class="lab">같은 제품 사진의 사용기간을 정확히 인식한 횟수</span>
-              <div class="bar before"><span class="k">1024</span><span class="track"><span class="fill" style="width:25%"></span></span><span>2/8</span></div>
-              <div class="bar after"><span class="k">1600</span><span class="track"><span class="fill" style="width:100%"></span></span><span>10/10</span></div>
-            </div>
-            <span class="cond">조건: 같은 사진 · 같은 모델로 반복 인식.</span>
-          </div>
-        </article>
-
-        <article class="ts">
-          <div>
-            <div class="ts-tag">배포 · 마이그레이션</div>
-            <h3>운영 서버 DB 가 0단계라, 배포 시 스키마를 9단계까지 한 번에 올려야 했습니다</h3>
-            <dl>
-              <dt>문제</dt><dd>운영 서버는 스키마 정리 전 코드라 DB 버전이 0이었습니다. 이번 배포에서는 테스터 데이터가 든 DB 를 9단계까지 한 번에 마이그레이션해야 했습니다.</dd>
-              <dt>원인</dt><dd>서버가 DB 에 처음 연결할 때 남은 단계를 적용하는 구조라, 실패하면 실제 사용자가 첫 요청에서 오류를 보게 됩니다. 빈 DB 로 한 테스트만으로는 실제 데이터에서 동작하는지 알 수 없었습니다.</dd>
-              <dt>해결</dt><dd>앱이 동작하는 중에도 특정 시점의 온전한 복사본을 만드는 SQLite <code>backup</code> 으로 백업하고, <b>복사본에</b> 마이그레이션을 미리 실행한 뒤 모든 사용자 계정으로 GET 엔드포인트를 호출했습니다. 데이터 내용은 열어 보지 않고 결과 수치만 확인했으며, AI 호출은 차단했습니다. 확인 후 복사본은 삭제했습니다.</dd>
-            </dl>
-          </div>
-          <div class="ts-num">
-            <div class="metric">
-              <span class="lab">복사본에서 0 → 9단계 마이그레이션</span>
-              <div class="bar after"><span class="k">시간</span><span class="track"><span class="fill" style="width:3%"></span></span><span>32ms</span></div>
-            </div>
-            <div class="gain">234회 모두 정상</div>
-            <span class="cond">사용자 18명 × GET 엔드포인트 13개. 무결성 검사 ok, 기존 테이블 20개의 행 수 유지. 실제 배포도 오류 없이 완료했습니다.</span>
-          </div>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <section id="demo" class="glass">
-    <div class="sec">
-      <div class="sec-head"><h2>시연 · 배포</h2><span class="tag">직접 사용해 보기</span></div>
-      <div class="demo">
-        <figure class="video">
-          <video src="/static/portfolio/nahwa_demo.mp4?v=2" poster="/static/portfolio/nahwa_demo_poster.jpg" controls playsinline preload="metadata" aria-label="나화 광고와 시연 영상, 1분 40초"></video>
-          <figcaption>광고 20초 → 사진 등록 · 나화몬 확인 창 · 알림 · 정원 시연 (소리 있음)</figcaption>
-        </figure>
-        <div class="links">
-          <a class="btn" href="https://nahwa.pythonanywhere.com/demo" target="_blank" rel="noopener">
-            <b>나화 체험판 들어가기</b>
-            <span>로그인 없이 견본 화장대로 바로 시작 · nahwa.pythonanywhere.com/demo</span>
-          </a>
-          <a class="btn" href="/portfolio/data">
-            <b>데이터 분석 포트폴리오</b>
-            <span>학생 우울 위험 예측 · 데이터 명세 · 품질 점검 · SQL · 통계 검정</span>
-          </a>
-          <div class="btn off">
-            <b>Google Play</b>
-            <span>비공개 테스트 중 · 1.2.0 · 프로덕션 재신청 준비</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <b>nawha</b>
-    <span>나와 · 앱 하나하나를 만드는 이름 · 나화(nahwa)는 그 첫 앱입니다</span>
-  </footer>
+  <footer><span>조안나 포트폴리오 · 연락처는 제출한 이력서에 있습니다</span><a href="#name">맨 위로</a></footer>
 </div>
-
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true, securityLevel: "strict" });
-</script>
 </html>

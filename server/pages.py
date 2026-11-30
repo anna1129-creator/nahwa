@@ -51,9 +51,14 @@ def portfolio():
                         headers={"Cache-Control": "no-cache"})
 
 
-@router.get("/portfolio/data", include_in_schema=False)
-def portfolio_data():
-    return FileResponse(os.path.join(settings.STATIC, "portfolio", "data", "index.html"), media_type="text/html",
+PORTFOLIO_PAGES = ("data", "nahwa", "mart", "dl", "svs")
+
+
+@router.get("/portfolio/{name}", include_in_schema=False)
+def portfolio_page(name: str):
+    if name not in PORTFOLIO_PAGES:
+        return error("없는 화면이에요.", 404)
+    return FileResponse(os.path.join(settings.STATIC, "portfolio", name, "index.html"), media_type="text/html",
                         headers={"Cache-Control": "no-cache"})
 
 

@@ -103,7 +103,7 @@ def test_포트폴리오와_시연_영상은_로그인_없이(app):
     client = guest(app)
     page = client.get("/portfolio")
     assert page.status_code == 200
-    assert "나화 개발 포트폴리오" in page.text
+    assert "조안나 포트폴리오" in page.text
     video = client.get("/static/portfolio/nahwa_demo.mp4", headers={"Range": "bytes=0-99"})
     assert (video.status_code, len(video.content)) == (206, 100)
     data = client.get("/portfolio/data")
@@ -111,3 +111,7 @@ def test_포트폴리오와_시연_영상은_로그인_없이(app):
     assert "데이터 리서치 포트폴리오" in data.text
     shot = client.get("/static/portfolio/data/assets/service_high.jpg")
     assert shot.status_code == 200
+    for name, word in (("nahwa", "나화몬"), ("mart", "데이터 마트"), ("dl", "DistilBERT"), ("svs", "Science Visual Studio")):
+        sub = client.get(f"/portfolio/{name}")
+        assert (sub.status_code, word in sub.text) == (200, True), name
+    assert client.get("/portfolio/secret").status_code == 404
