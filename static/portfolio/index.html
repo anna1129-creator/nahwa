@@ -52,8 +52,8 @@ a { color: inherit; }
 .intro .lede { margin: 24px 0 0; font-size: 18px; color: var(--ink-2); max-width: 32em; text-wrap: pretty; }
 .intro .lede b { color: var(--ink); }
 .facts { display: grid; gap: 0; border-top: 1.5px solid var(--ink); }
-.facts div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
-.facts b { font: 600 22px/1.1 var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.facts div { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.facts b { font: 600 20px/1.2 var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .facts span { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
 
 h2 { font: 700 30px/1.3 var(--serif); letter-spacing: -.02em; margin: 0; }
@@ -112,6 +112,16 @@ td.none { color: var(--rule); }
 .way p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
 .way ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
 
+.role-lede { margin: 20px 0 0; max-width: 46em; color: var(--ink-2); font-size: 15.5px; }
+.roles { margin-top: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rc { background: var(--sheet); border: 1px solid var(--rule); border-top: 4px solid var(--accent); border-radius: 14px; padding: 20px 22px; display: grid; gap: 10px; align-content: start; }
+.rc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rc h3 { margin: 0; font: 700 20px/1.3 var(--serif); }
+.rc-head span { font: 600 12px/1 var(--mono); color: var(--accent); background: var(--accent-bg); padding: 5px 8px; border-radius: 5px; }
+.rc-scope { margin: 0; font-size: 14px; color: var(--ink-2); padding-bottom: 10px; border-bottom: 1px dashed var(--rule); }
+.rc ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.rc li::marker { color: var(--accent); }
+
 .bg { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; }
 .bg p { margin: 0; color: var(--ink-2); }
 .bg dl { margin: 0; display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px 14px; font-size: 14.5px; }
@@ -125,13 +135,13 @@ footer a { color: var(--ink-2); }
   .proj, .proj.flip { grid-template-columns: minmax(0, 1fr); }
   .proj.flip .visual { order: 0; }
   .proj .visual { min-height: 220px; }
-  .ways { grid-template-columns: minmax(0, 1fr); }
+  .ways, .roles { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .top nav { display: none; }
   .proj .body { padding: 22px 20px; }
   .proj li { grid-template-columns: 96px minmax(0, 1fr); }
-  .facts div { grid-template-columns: 96px minmax(0, 1fr); }
+  .facts div { grid-template-columns: 112px minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .proj { transition: none; } .proj:hover { transform: none; } }
 </style>
@@ -141,6 +151,7 @@ footer a { color: var(--ink-2); }
     <b>조안나</b>
     <nav aria-label="목차">
       <a href="#projects">프로젝트</a>
+      <a href="#role">맡은 역할</a>
       <a href="#skills">역량</a>
       <a href="#ways">일하는 방식</a>
       <a href="#about">배경</a>
@@ -149,32 +160,32 @@ footer a { color: var(--ink-2); }
 
   <section class="intro" style="margin-top:0" aria-labelledby="name">
     <div>
-      <div class="role">AI · DATA · SERVICE DEVELOPER</div>
+      <div class="role">AI AGENT · LLM SERVICE · DATA</div>
       <h1 id="name">조안나 <em>포트폴리오</em></h1>
-      <p class="lede">혼자 기획해 <b>Google Play 에 출시한 AI 에이전트 앱</b>을 실제 사용자와 운영하고, 팀 프로젝트에서는 <b>실제 B2B 거래 데이터로 DB 와 분석 마트</b>를 설계했습니다. 만든 결과는 측정한 숫자와 테스트로 확인하고, AI 가 낸 답은 그대로 믿지 않고 한 번 더 검증합니다.</p>
+      <p class="lede">혼자 기획한 <b>AI 에이전트 앱을 Google Play 비공개 테스트로 배포</b>해 테스터와 운영하고, 팀 프로젝트에서는 <b>실제 B2B 거래 데이터로 운영 DB와 분석 마트</b>를 설계했습니다. 프로젝트마다 문제 정의와 설계 결정, 검증, 배포를 직접 이끌고, 결과는 측정한 숫자와 테스트로 남깁니다.</p>
     </div>
     <div class="facts" aria-label="한눈에 보는 숫자">
-      <div><b>50+</b><span>나화 테스터 · 사용자 (Google Play 비공개 테스트 · 웹)</span></div>
-      <div><b>47/49</b><span>AI 에이전트 채점표 통과, 공격 문장 9/9 방어</span></div>
-      <div><b>21</b><span>실제 거래 데이터 마트의 품질 검사</span></div>
-      <div><b>0원</b><span>나화 서버 · AI 운영 비용 (무료 서버 · Gemini 무료 등급)</span></div>
+      <div><b>57명</b><span>나화 Google Play 비공개 테스트 테스터</span></div>
+      <div><b>47/49</b><span>나화몬 채점표 49문제 중 47문제 통과, 공격 문장 9/9 방어</span></div>
+      <div><b>21</b><span>직접 설계한 B2B 데이터 마트 품질 검사, 기존 집계와 한 줄씩 대조</span></div>
+      <div><b>0.995 → 0.705</b><span>설문 모델 AUC. 정답을 거의 정하던 열 하나(타깃 누수)를 찾아 뺀 결과</span></div>
     </div>
   </section>
 
   <section id="projects">
-    <div class="sec-head"><h2>프로젝트</h2><span>각 프로젝트 페이지는 그 프로젝트의 디자인으로 만들었습니다</span></div>
+    <div class="sec-head"><h2>프로젝트</h2><span>프로젝트 페이지는 각 서비스의 화면 디자인을 따랐습니다</span></div>
     <div class="projects">
 
       <a class="proj p-nahwa" href="/portfolio/nahwa">
         <div class="visual"><img src="/static/portfolio/nahwa_demo_poster.jpg" alt="나화 앱 화면" loading="lazy"></div>
         <div class="body">
-          <span class="no">01 · AI AGENT · LLM · 운영 · 안드로이드 출시</span>
+          <span class="no">01 · AI AGENT · LLM · 운영 · 안드로이드 앱</span>
           <h3>나화 · 개봉일을 기억하는 화장대 비서</h3>
-          <p class="what">화장품 사진 한 장으로 등록하고, AI 비서 나화몬에게 말로 화장대를 정리합니다. 기획부터 Google Play 출시 · 운영까지 혼자 했습니다.</p>
-          <span class="meta">개인 · 2026.09 ~ 진행 중 · 커밋 247개</span>
+          <p class="what">화장품 사진 한 장으로 등록하고, AI 비서 나화몬에게 말로 화장대를 정리합니다. 기획, 설계, 배포부터 Google Play 비공개 테스트 운영과 심사 대응까지 혼자 맡았습니다.</p>
+          <span class="meta">1인 개발 · 2026.09 ~ 진행 중 · 커밋 240여 개</span>
           <ul>
             <li><b>도구 10개</b><span>프레임워크 없이 만든 도구 호출 루프, 확인 창 → 실행 → 10분 안 되돌리기</span></li>
-            <li><b>30~160초 → 1초</b><span>Gemini 무료 등급 한도 · 응답 시간을 실측해 모델 전환 순서 설계, 비용 0원 유지</span></li>
+            <li><b>30~160초 → 1초</b><span>대화가 끊기는 원인을 무료 한도로 찾고, 모델마다 한도와 응답 시간을 재서 전환 순서 설계</span></li>
             <li><b>70.5초 → 2.9초</b><span>동시 200명 사용량 기록 쓰기 경합 해결 (SQLite)</span></li>
           </ul>
           <div class="chips"><span>Gemini API</span><span>Function calling</span><span>FastAPI</span><span>React</span><span>SQLite</span><span>TWA</span></div>
@@ -194,11 +205,11 @@ footer a { color: var(--ink-2); }
         <div class="body">
           <span class="no">02 · DATA MART · DATA QUALITY · SQL</span>
           <h3>실제 B2B 거래 데이터로 만든 분석 마트</h3>
-          <p class="what">팀 프로젝트(AI 뷰티 경영 의사결정 시스템)에서 운영 DB 를 설계하고, 같은 데이터로 Bronze → Silver → Gold 마트를 만들어 기존 집계와 대조했습니다.</p>
+          <p class="what">팀 프로젝트(AI 뷰티 경영 의사결정 시스템)에서 운영 DB 설계를 맡고, 같은 데이터로 Bronze → Silver → Gold 마트를 직접 설계해 기존 집계와 대조했습니다.</p>
           <span class="meta">팀 · DB 설계 담당 + 분석 마트 개인 확장 · 2026.11</span>
           <ul>
             <li><b>1,764행 일치</b><span>기존 주별 집계를 일별 마트에서 그대로 재현 → 파생으로 통합 제안</span></li>
-            <li><b>1.94×</b><span>입고 · 판매 두 뜻이 섞여 부풀던 "주문수량" 지표를 찾아 분리</span></li>
+            <li><b>1.94×</b><span>입고와 판매 두 뜻이 섞여 부풀던 "주문수량" 지표를 찾아 분리</span></li>
             <li><b>81.6%</b><span>예측 데이터에서 빠져 있던 수요 0인 주를 채운 학습용 마트</span></li>
           </ul>
           <div class="chips"><span>MySQL 8</span><span>CTE · 윈도 함수</span><span>품질 검사</span><span>SQLAlchemy</span><span>ERD</span></div>
@@ -211,12 +222,12 @@ footer a { color: var(--ink-2); }
         <div class="body">
           <span class="no">03 · SCIENTIFIC DATA · 3D · LLM 검증</span>
           <h3>Science Visual Studio</h3>
-          <p class="what">실제 과학 데이터(CSV · VTK · OpenFOAM · 분자 파일)를 6단계로 검증하고 3D 로 보여 주는 웹 플랫폼입니다. 보기 좋게 하려고 값을 바꾸지 않는 것이 원칙입니다.</p>
-          <span class="meta">개인 · 2026.11 · Phase 1 ~ 6-1</span>
+          <p class="what">논문, 사진, 실제 과학 데이터(CSV, VTK, OpenFOAM, 분자 파일)로 분자 구조, 그래프, 3D 애니메이션, 시뮬레이션 영상을 만드는 웹 플랫폼입니다. 올린 데이터는 파일 → 구조 → 변수 → 단위 → 시간축 → 미리 보기 6단계로 검증하고, 원본 값을 그대로 씁니다.</p>
+          <span class="meta">1인 개발 · 2026.11 ~ 진행 중 · 기획부터 렌더 서버까지</span>
           <ul>
-            <li><b>691 + 269</b><span>서버 · 화면 테스트 통과 (Phase 6-1 기록)</span></li>
+            <li><b>825 + 286</b><span>서버 · 화면 자동 테스트 통과 (2026.11.30 기준)</span></li>
             <li><b>&lt; 1 mm</b><span>4,500,000 m 좌표의 float32 정밀도 손실을 고치고 테스트로 확인</span></li>
-            <li><b>원문 대조</b><span>LLM 이 논문에서 가져온 인용을 PDF 원문과 대조한 뒤에만 사용</span></li>
+            <li><b>원문 대조</b><span>LLM이 논문에서 가져온 인용을 PDF 원문과 대조한 뒤에만 사용</span></li>
           </ul>
           <div class="chips"><span>VTK</span><span>Three.js</span><span>Blender</span><span>RDKit</span><span>OpenFOAM</span><span>Next.js</span></div>
           <span class="go">SVS 페이지 보기 →</span>
@@ -239,12 +250,12 @@ footer a { color: var(--ink-2); }
         <div class="body">
           <span class="no">04 · DEEP LEARNING · NLP · PYTORCH</span>
           <h3>DistilBERT 우울 글 분류와 성능 점검</h3>
-          <p class="what">Reddit 글 7,650건으로 DistilBERT 를 미세 조정하고, 과적합을 잡은 뒤 정확도 98% 가 무엇에 기대는지 단순 기준과 비교해 확인했습니다.</p>
+          <p class="what">Reddit 글 7,650건으로 DistilBERT를 미세 조정하고, 과적합을 잡은 뒤 정확도 98%가 무엇에 기대는지 기준선과 비교해 확인했습니다.</p>
           <span class="meta">개인 · 학원 평가 과제 + 과제 이후 점검 · 2026.11</span>
           <ul>
-            <li><b>0.0859 → 0.0566</b><span>드롭아웃 · weight decay · 조기 종료로 낮춘 테스트 손실</span></li>
-            <li><b>87.5%</b><span>"29단어를 넘으면 우울" 규칙 하나의 정확도 → 글 길이 단서 발견</span></li>
-            <li><b>87.2%</b><span>짧은 우울 글에서의 정확도 → 길이별 성능으로 보고</span></li>
+            <li><b>0.0859 → 0.0566</b><span>드롭아웃, weight decay, 조기 종료로 낮춘 테스트 손실</span></li>
+            <li><b>오답 31건</b><span>틀린 글을 직접 읽어 모두 29단어 이하의 짧은 글인 것을 찾음 → 글 길이 단서</span></li>
+            <li><b>98.0% → 87.2%</b><span>짧은 우울 글에서는 정확도가 떨어져, 전체 정확도 대신 길이별 성능으로 보고</span></li>
           </ul>
           <div class="chips"><span>PyTorch</span><span>Transformers</span><span>Colab GPU</span><span>FastAPI</span></div>
           <span class="go">딥러닝 페이지 보기 →</span>
@@ -254,17 +265,61 @@ footer a { color: var(--ink-2); }
     </div>
   </section>
 
+  <section id="role">
+    <div class="sec-head"><h2>맡은 역할</h2><span>프로젝트마다 직접 맡은 일과, 직접 찾고 정한 것</span></div>
+    <p class="role-lede">모든 프로젝트에서 문제 정의, 기능 설계, 완료 기준, 검증을 직접 맡았습니다. 구현은 AI 코딩 에이전트(Claude Code)에 작업을 작게 나눠 맡기고, 결과는 테스트와 측정값, 실제 기기 확인으로 검토해 받아들일지 정했습니다. 결정한 내용과 이유는 결정 기록 문서로 남겼습니다.</p>
+    <div class="roles">
+      <article class="rc p-nahwa">
+        <div class="rc-head"><h3>나화</h3><span>1인 개발</span></div>
+        <p class="rc-scope">서비스 기획, 화면과 대화 흐름 설계, 서버 배포, Google Play 개발자 계정과 비공개 테스트 운영, 심사 대응, 테스터 모집과 의견 수집, 운영 지표 관리</p>
+        <ul>
+          <li>대화가 끊기는 원인이 Gemini 무료 한도라는 것을 찾고, 모델마다 한도와 응답 시간을 재서 전환 순서를 정함 (30~160초 → 1초)</li>
+          <li>AI가 화장대를 바꾸기 전에 확인 창을 띄우고, 실행 뒤 10분 안에 되돌릴 수 있는 흐름을 설계</li>
+          <li>1차 프로덕션 심사 반려 사유를 분석해 앱 버전 관리와 데이터 보안 양식을 고치고 재신청</li>
+          <li>톡방과 메일로 받은 테스터 의견을 1.1.1, 1.2.0 업데이트에 반영</li>
+        </ul>
+      </article>
+      <article class="rc p-mart">
+        <div class="rc-head"><h3>B2B 데이터 마트</h3><span>팀 · DB 설계 담당</span></div>
+        <p class="rc-scope">운영 DB 설계(테이블 10개 ERD), ORM 모델과 Repository, 자동 테스트 22개, Bronze → Silver → Gold 분석 마트 개인 확장</p>
+        <ul>
+          <li>정제 노트의 "총 주문수량"에 입고 줄 복사본이 더해져 1.94배로 부푼 것을 찾아 입고와 판매 지표를 분리</li>
+          <li>주별 집계에 수요 0인 주가 빠져 예측 모델이 학습할 수 없던 문제를 찾아 0을 채운 마트 설계</li>
+          <li>MySQL 기본 정렬 규칙이 브랜드 대소문자 차이를 숨기는 것을 찾아 원천을 utf8mb4_bin으로 보존</li>
+        </ul>
+      </article>
+      <article class="rc p-svs">
+        <div class="rc-head"><h3>Science Visual Studio</h3><span>1인 개발</span></div>
+        <p class="rc-scope">제품 기획과 요구사항 정의, 분자, 데이터, 애니메이션, 시뮬레이션 네 가지 작업 모드 설계, 과학 정확성 기준 결정, 화면 사용성 점검</p>
+        <ul>
+          <li>값을 보기 좋게 바꾸지 않는다는 기준을 정하고, 알려진 값, 해석해, 픽셀 값과 비교하는 테스트로 지키게 함</li>
+          <li>논문을 넣으면 작업 모드로 이어지는 흐름과, 비용이 드는 AI 작업을 한 번의 승인 창에서 확인하는 흐름을 설계</li>
+          <li>직접 써 보며 어려운 곳(회전 축, 방향, 격자 표시)을 찾아 회전 패널, 축 화살표, 표시 켜기와 끄기로 고침</li>
+        </ul>
+      </article>
+      <article class="rc p-dl">
+        <div class="rc-head"><h3>딥러닝 · 데이터 점검</h3><span>개인 · 학원 과제</span></div>
+        <p class="rc-scope">Colab 학습 실행, 과적합 진단과 조치, 오답 분석, 데이터 품질 점검과 SQL 검증, FastAPI 연결</p>
+        <ul>
+          <li>틀린 글을 직접 읽다 짧은 글이 많은 것을 보고 글 길이 기준선(87.5%)과 비교</li>
+          <li>설문 모델의 정확도 98%가 '건강 상태' 한 열에서 나오는 타깃 누수를 찾음 (AUC 0.995 → 0.705)</li>
+          <li>정신 건강을 다루는 모델이라 결과를 진단이 아닌 학습용 시연으로 표시하기로 정함</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
   <section id="skills">
-    <div class="sec-head"><h2>역량과 근거</h2><span>역량마다 어느 프로젝트의 어떤 결과로 확인할 수 있는지</span></div>
+    <div class="sec-head"><h2>역량</h2><span>역량별로 확인할 수 있는 프로젝트와 결과를 정리했습니다</span></div>
     <div class="matrix">
       <table>
         <thead><tr><th>역량</th><th><a href="/portfolio/nahwa">나화</a></th><th><a href="/portfolio/mart">데이터 마트</a></th><th><a href="/portfolio/svs">SVS</a></th><th><a href="/portfolio/dl">딥러닝</a></th></tr></thead>
         <tbody>
           <tr><td>AI 에이전트 · LLM</td><td class="ev">도구 10개 · 채점표 47/49 · 모델 전환</td><td class="none">—</td><td class="ev">인용 원문 대조 · 비용 승인 · 한도</td><td class="none">—</td></tr>
           <tr><td>데이터 모델링 · SQL</td><td class="ev">표 24개 마이그레이션 · 커버링 인덱스</td><td class="ev">ERD 10개 · Gold 마트 5개 · MySQL</td><td class="ev">원본 해시 · 변환 이력</td><td class="none">—</td></tr>
-          <tr><td>데이터 품질 · 검증</td><td class="ev">측정 → 재현 테스트 → 수정</td><td class="ev">품질 검사 21개 · 기존 집계 대조</td><td class="ev">6단계 검증 · 해석해 비교</td><td class="ev">단순 기준 비교 · 길이별 성능</td></tr>
+          <tr><td>데이터 품질 · 검증</td><td class="ev">측정 → 재현 테스트 → 수정</td><td class="ev">품질 검사 21개 · 기존 집계 대조</td><td class="ev">6단계 검증 · 해석해 비교</td><td class="ev">기준선 비교 · 길이별 성능</td></tr>
           <tr><td>딥러닝 · ML</td><td class="none">—</td><td class="none">—</td><td class="none">—</td><td class="ev">DistilBERT 미세 조정 · 과적합 조치</td></tr>
-          <tr><td>서비스 운영 · 배포</td><td class="ev">Play 출시 · 실제 사용자 · 운영 지표</td><td class="none">—</td><td class="ev">렌더 대기열 · 작업 진행률 · 취소</td><td class="ev">FastAPI 예측 API</td></tr>
+          <tr><td>서비스 운영 · 배포</td><td class="ev">Play 비공개 테스트 · 심사 대응 · 운영 지표</td><td class="none">—</td><td class="ev">렌더 대기열 · 작업 진행률 · 취소</td><td class="ev">FastAPI 예측 API</td></tr>
           <tr><td>3D · 시각화</td><td class="none">—</td><td class="none">—</td><td class="ev">VTK · Three.js · Blender · 논문 그림</td><td class="ev">손실 곡선 · 혼동 행렬</td></tr>
         </tbody>
       </table>
@@ -272,22 +327,22 @@ footer a { color: var(--ink-2); }
   </section>
 
   <section id="ways">
-    <div class="sec-head"><h2>일하는 방식</h2><span>프로젝트마다 반복된 원칙</span></div>
+    <div class="sec-head"><h2>일하는 방식</h2><span>프로젝트마다 공통으로 지킨 것</span></div>
     <div class="ways">
       <div class="way">
-        <h3>고치기 전에 먼저 잽니다</h3>
-        <p>문제를 측정하고, 기존 코드에서 실패하는 테스트를 쓴 뒤 고치고, 다시 측정합니다. 숫자에는 측정 조건을 함께 적습니다.</p>
-        <ul><li>나화: 인덱스를 넣었더니 23.5 → 45.3ms 로 느려진 것을 보고 커버링 인덱스로 1.76ms</li></ul>
+        <h3>측정 → 테스트 → 수정</h3>
+        <p>문제를 먼저 측정하고, 기존 코드에서 실패하는 테스트를 쓴 뒤 고치고, 다시 측정합니다. 숫자에는 측정 조건을 함께 적습니다.</p>
+        <ul><li>나화: 인덱스를 넣었더니 23.5 → 45.3ms로 느려져, 커버링 인덱스로 바꿔 1.76ms</li></ul>
       </div>
       <div class="way">
-        <h3>원본은 바꾸지 않습니다</h3>
-        <p>원천 데이터는 그대로 보존하고, 정리는 다음 단계에서 규칙으로 합니다. 의심 행은 지우지 않고 검사 결과로 남깁니다.</p>
-        <ul><li>데이터 마트: Bronze 에 합계 행까지 보존, Silver 에서 규칙으로 제외</li><li>SVS: 원본은 sha256 이름의 읽기 전용 파일</li></ul>
+        <h3>원천 데이터 보존</h3>
+        <p>원천 데이터는 그대로 두고, 정리는 다음 단계에서 규칙으로 합니다. 의심 행은 지우지 않고 검사 결과로 남깁니다.</p>
+        <ul><li>데이터 마트: Bronze에 합계 행까지 보존, Silver에서 규칙으로 제외</li><li>SVS: 원본은 sha256 이름의 읽기 전용 파일</li></ul>
       </div>
       <div class="way">
-        <h3>AI 의 답은 한 번 더 거릅니다</h3>
-        <p>모델 출력은 형식 · 범위 · 원문으로 다시 확인하고, 높은 성능은 단순한 기준과 비교해 의심합니다.</p>
-        <ul><li>나화: 성분 분류는 enum 으로 제한, 두 사용자 결과가 일치해야 공용 값</li><li>딥러닝: 정확도 98% 를 글 길이 규칙 87.5% 와 비교</li></ul>
+        <h3>AI 출력 검증</h3>
+        <p>모델 출력은 형식, 범위, 원문으로 다시 확인하고, 높은 성능은 기준선과 비교해 어디서 나오는지 찾습니다.</p>
+        <ul><li>나화: 성분 분류는 enum으로 제한, 두 사용자 결과가 일치해야 공용 값</li><li>딥러닝: 정확도 98%를 글 길이 규칙 87.5%와 비교</li></ul>
       </div>
     </div>
   </section>
@@ -295,7 +350,7 @@ footer a { color: var(--ink-2); }
   <section id="about">
     <div class="sec-head"><h2>배경</h2></div>
     <div class="bg">
-      <p>피아노를 전공했고, 물류팀(분류 · 포장 · 출고) · 고객센터 실습 · 음악학원 강사로 일했습니다. 2026년 9월부터 AI+X 부트캠프에서 개발을 배우며 위 프로젝트를 만들었습니다. 개발에는 AI 코딩 에이전트(Claude Code)를 쓰고, 결과는 테스트 · 측정 · 결정 기록으로 직접 검증합니다.</p>
+      <p>피아노를 전공했고, 물류팀(분류, 포장, 출고), 고객센터 실습, 음악학원 강사로 일했습니다. 2026년 9월부터 AI+X 부트캠프에서 개발을 배우며 위 프로젝트를 기획하고 이끌었습니다. 고객센터에서 사용자의 불편을 직접 듣던 경험이, 테스터 의견을 받아 앱을 고치는 일로 이어졌습니다.</p>
       <dl>
         <dt>교육</dt><dd>기업맞춤형 AI+X 융복합 인재 양성 과정 (2026.09 ~ 2027.02, 수료 예정)</dd>
         <dt>학력</dt><dd>수원대학교 음악대학 피아노과 졸업 (2025.08)</dd>
@@ -308,3 +363,4 @@ footer a { color: var(--ink-2); }
   <footer><span>조안나 포트폴리오 · 연락처는 제출한 이력서에 있습니다</span><a href="#name">맨 위로</a></footer>
 </div>
 </html>
+<script src="/static/portfolio/projects.js" defer></script>
