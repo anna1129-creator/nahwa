@@ -298,6 +298,32 @@ details.appendix .tbl-wrap { margin-top: 14px; }
   .timeline li::before { left: 72px; }
   .timeline .when { font-size: 20px; }
 }
+
+.toolbox{margin-top:18px;padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)}
+.tb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:12px}
+.tb-head b{font-size:19px}
+.tb-head span{font-size:13px;opacity:.72}
+.tb-cols{display:grid;grid-template-columns:1.35fr 1fr .8fr;gap:12px}
+.tb{background:rgba(255,255,255,.75);border-radius:14px;padding:12px 14px}
+.tb.change{background:#FFF3D6}
+.tb h4{margin:0 0 8px;font-size:15px}
+.tb h4 small{display:block;font-size:12px;font-weight:500;opacity:.75;margin-top:2px}
+.tb ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.tb li{display:grid;gap:1px;font-size:13.5px;line-height:1.45}
+.tb li b{font-size:14px}
+.tb li span{opacity:.78}
+@media (max-width:860px){.tb-cols{grid-template-columns:1fr}}
+
+.role3{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.role3>div{padding:16px 18px;border-radius:18px;background:var(--glass-strong);box-shadow:var(--shadow)}
+.role3>div:first-child{background:var(--butter)}
+.role3 b{display:block;color:var(--brown-dark);font-size:16px;margin-bottom:8px}
+.role3 ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.55;color:var(--ink)}
+.quotes{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.quotes figure{margin:0;padding:16px 18px;border-left:4px solid var(--honey);background:var(--glass-strong);border-radius:0 18px 18px 0}
+.quotes blockquote{margin:0;color:var(--ink);font-size:15px;line-height:1.6}
+.quotes figcaption{margin-top:8px;font-size:13px;line-height:1.55;color:var(--ink-soft)}
+@media (max-width:860px){.role3,.quotes{grid-template-columns:1fr}}
 </style>
 
 <div class="backdrop" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
@@ -320,12 +346,12 @@ details.appendix .tbl-wrap { margin-top: 14px; }
       <div>
         <div class="eyebrow">나만의 화장대 · nawha</div>
         <h1>나화<small>nahwa</small></h1>
-        <p class="lede">나화는 <b>나만의 화장대</b>입니다. 개봉일을 입력하면 화장품의 사용 가능 기간을 알려 주고, 기간이 끝나기 전에 알림을 보냅니다. AI 비서 <b>나화몬</b>에게 말로 요청하면 화장대 정리도 도와줍니다.</p>
-        <p class="who">1인 개발 · 2026.09 ~ 진행 중 · 기획, 화면과 대화 흐름 설계, 프런트엔드, 백엔드, AI, 배포, Google Play 운영과 심사 대응 전담 · 구현은 AI 코딩 에이전트(Claude Code)에 작업 단위로 맡기고 측정, 테스트, 결정 기록으로 검토 · 커밋 240여 개</p>
+        <p class="lede">나화는 <b>나만의 화장대</b>입니다. 개봉일을 입력하면 화장품의 사용 가능 기간을 알려 주고, 기간이 끝나기 전에 알림을 보냅니다. AI 챗봇 비서 <b>나화몬</b>에게 말로 요청하면 화장대 정리도 도와줍니다.</p>
+        <p class="who">1인 개발 · 2026.09 ~ 진행 중 · 기획, 화면과 대화 흐름 설계, 배포, Google Play 운영과 심사 대응을 직접 하고, 코드 작성에는 AI 코딩 도구(Claude Code)를 썼습니다. 결정 기록 55건 · 커밋 240여 개 (<a href="#role">역할 나눔 보기</a>)</p>
         <div class="chips">
           <span class="chip">사진으로 화장품 등록</span>
           <span class="chip">사용기한 알림 (매일 20시 · 하루 1개)</span>
-          <span class="chip">나화몬 AI 에이전트</span>
+          <span class="chip">나화몬 AI 챗봇 비서</span>
           <span class="chip">전성분 기록 · AI 성분 분류</span>
           <span class="chip">나화몬 정원 · 마을</span>
           <span class="chip">Google Play 비공개 테스트</span>
@@ -354,13 +380,64 @@ details.appendix .tbl-wrap { margin-top: 14px; }
       <div class="fact"><b>377</b><span>자동 테스트 (백엔드 355 · 프런트엔드 22)</span></div>
       <div class="fact"><b>96%</b><span>나화몬 채점표 47/49 · 공격 문장 9/9</span></div>
       <div class="fact"><b>57명</b><span>Google Play 비공개 테스트 테스터</span></div>
-      <div class="fact"><b>10</b><span>나화몬 도구 (조회 6 · 변경 3 · 화면 이동 1)</span></div>
+      <div class="fact"><b>10</b><span>나화몬 도구 (아래 표)</span></div>
+    </div>
+    <div class="toolbox">
+      <div class="tb-head"><b>나화몬이 쓰는 도구 10개</b><span>말 한마디를 듣고 필요한 도구를 스스로 골라 씁니다 · 예시 문장은 이해를 돕기 위한 것</span></div>
+      <div class="tb-cols">
+        <div class="tb"><h4>찾아보기 6 <small>바로 실행</small></h4><ul>
+          <li><b>내 화장대 목록</b><span>"뭐부터 써야 해?" → 남은 기간이 짧은 순</span></li>
+          <li><b>조건 검색</b><span>"이번 달에 끝나는 크림" → 브랜드 · 종류 · 남은 날짜로</span></li>
+          <li><b>전성분 보기</b><span>"이 토너 성분 알려 줘"</span></li>
+          <li><b>성분으로 찾기</b><span>"나이아신아마이드 든 거 있어?" → 성분 이름 · 역할로</span></li>
+          <li><b>다 쓴 기록 요약</b><span>다 씀 · 기간 지남 · 안 맞음, 이유별로</span></li>
+          <li><b>안 맞았던 성분 겹침</b><span>안 맞아 버린 제품에 자주 겹친 성분 (진단이 아님을 함께 안내)</span></li>
+        </ul></div>
+        <div class="tb change"><h4>바꾸기 3 <small>확인 창 → 사용자가 누른 뒤 실행 → 10분 안에 되돌리기</small></h4><ul>
+          <li><b>등록</b><span>"어제 연 토너 등록해 줘" → 개봉일 · 사용기간(6M 등)</span></li>
+          <li><b>삭제</b><span>"토너 다 썼어" → 다 쓴 이유까지 기록</span></li>
+          <li><b>수정</b><span>"개봉일을 11월 1일로 바꿔 줘"</span></li>
+        </ul></div>
+        <div class="tb"><h4>화면 이동 1</h4><ul>
+          <li><b>화면 열기 단추</b><span>"정원 가고 싶어" → 정원 · 사진 등록 · 알림 등 정해 둔 8곳으로만 가는 단추</span></li>
+        </ul></div>
+      </div>
     </div>
   </header>
 
+  <section id="role" class="glass">
+    <div class="sec">
+      <div class="sec-head"><h2>역할 나눔</h2><span class="tag">설계와 판단은 직접, 코드 작성은 AI 도구로</span></div>
+      <p class="intro">AI 코딩 도구(Claude Code)는 정한 내용을 코드로 옮기는 데 썼습니다. 무엇을 만들지, 왜 그렇게 정했는지는 결정 기록 55건으로 남겼습니다.</p>
+      <div class="role3">
+        <div><b>제가 정한 것</b><ul>
+          <li>웹보다 앱이 주인공. 화면과 기능을 폰 기준으로 판단</li>
+          <li>돈이 들지 않게 AI 무료 사용 한도 안에서 운영</li>
+          <li>AI가 데이터를 바꾸기 전에는 반드시 사용자가 확인 창을 누르게 하는 절차</li>
+          <li>AI 응답을 기다리는 동안 다른 요청이 막히지 않게 서버를 비동기 구조(FastAPI + React)로 바꾸기</li>
+          <li>알림은 저녁 8시, 하루 1개만</li>
+          <li>다 쓴 화장품이 꽃으로 피는 정원과 화장품 통 모양 집, 이웃 캐릭터 이름</li>
+        </ul></div>
+        <div><b>AI 코딩 도구가 한 것</b><ul>
+          <li>정한 내용대로 서버와 화면 코드 작성</li>
+          <li>테스트 코드와 측정 스크립트 초안 작성</li>
+        </ul></div>
+        <div><b>받아들인 기준</b><ul>
+          <li>자동 테스트 377개 통과</li>
+          <li>AI 비서 채점표 49문제를 다시 돌려 정답률 확인</li>
+          <li>테스터 57명의 실제 사용 의견</li>
+        </ul></div>
+      </div>
+      <div class="quotes">
+        <figure><blockquote>"카드라는 말이 한국어로 어색한데."</blockquote><figcaption>2026.11.19 작업 지시 · 앱 문구, 안내, 개인정보처리방침까지 '카드'를 '확인 창'으로 통일했습니다.</figcaption></figure>
+        <figure><blockquote>"FastAPI와 React는 그걸(비동기) 사용하려고 바꿨는데 …"</blockquote><figcaption>2026.11.11 작업 지시 · 서버 구조를 바꾼 이유를 지키도록 AI 호출과 DB 기록까지 비동기로 바꾸고, 바꾼 뒤 처리 시간을 측정했습니다.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
   <section id="agent" class="glass">
     <div class="sec">
-      <div class="sec-head"><h2>AI 에이전트 나화몬</h2><span class="tag">프레임워크 없이 직접 만든 도구 호출 루프</span></div>
+      <div class="sec-head"><h2>AI 에이전트 나화몬</h2><span class="tag">프레임워크 없이 만든 도구 호출 루프</span></div>
       <p class="intro">나화몬은 말 한마디를 받아 도구 10개(조회 6, 변경 3, 화면 이동 1) 중 필요한 것을 골라 실행합니다. 등록, 삭제, 수정처럼 데이터를 바꾸는 도구는 바로 실행하지 않고 <b>확인 창</b>만 만들고, 사용자가 누른 뒤에만 실행합니다. 수정할 때마다 채점표 49문제를 실제 모델로 다시 실행해 정답률을 측정합니다.</p>
       <div class="grid-3">
         <div class="tile"><h3>도구 10개</h3><p>조회 6, 변경 3, 화면 이동 1. 화면 이동은 정해 둔 8곳 중에서만 단추를 만들고, 조건 검색 도구로 원하는 화장품만 찾습니다.</p></div>
@@ -418,7 +495,7 @@ conn.commit()
 <article class="ts">
           <div>
             <div class="ts-tag">AI 에이전트 평가</div>
-            <h3>채점표를 처음 전부 실행했더니, 오답 4개는 채점표의 오류였습니다</h3>
+            <h3>채점표를 처음으로 전부 돌려 보니, 틀린 4문제는 나화몬이 아니라 채점 기준이 잘못돼 있었습니다</h3>
             <dl>
               <dt>문제</dt><dd>나화몬 채점표 49문제를 만들어 두고 실제 모델로는 5문제만 실행해, 전체 정답률을 알지 못했습니다. 처음 전체를 실행했을 때는 17번째에서 멈췄습니다.</dd>
               <dt>원인</dt><dd>멈춘 원인은 하루 한도가 아니라 <b>분당 한도</b>였습니다. "오답" 4개는 나화몬이 조건 검색 도구를 올바르게 쓴 경우였는데, 해당 문제들은 그 도구를 추가하기 전에 만들어져 목록 조회만 정답으로 처리하고 있었습니다.</dd>
@@ -615,7 +692,7 @@ conn.commit()
 <article class="ts">
           <div>
             <div class="ts-tag">SQLite · 쓰기 경합</div>
-            <h3>비동기로 바꾸자 이번에는 기록 쓰기가 밀렸습니다</h3>
+            <h3>응답 대기를 비동기로 바꾸자, 이번에는 사용 기록 저장이 밀렸습니다</h3>
             <dl>
               <dt>문제</dt><dd>동시에 200명이 대화하면 사용량 기록 400건을 쓰는 데 70초 넘게 걸렸습니다.</dd>
               <dt>원인</dt><dd>SQLite는 한 번에 하나의 쓰기만 허용합니다. 요청마다 따로 commit 하면서 서로 차례를 기다렸습니다.</dd>
@@ -624,7 +701,7 @@ conn.commit()
           </div>
           <div class="ts-num">
             <div class="metric">
-              <span class="lab">사용량 기록 400건 쓰기 (동시 200명)</span>
+              <span class="lab">사용 기록 400건 저장 (동시 200명)</span>
               <div class="bar before"><span class="k">전</span><span class="track"><span class="fill" style="width:100%"></span></span><span>70.5초</span></div>
               <div class="bar after"><span class="k">후</span><span class="track"><span class="fill" style="width:4.1%"></span></span><span>2.9초</span></div>
             </div>
@@ -734,7 +811,7 @@ conn.commit()
           </a>
           <a class="btn" href="/portfolio">
             <b>조안나 포트폴리오 전체</b>
-            <span>나화 · B2B 데이터 마트 · Science Visual Studio · 딥러닝 텍스트 분류</span>
+            <span>나화 · B2B 데이터 마트 · Science Visual Studio · 딥러닝 미세 조정 학습</span>
           </a>
           <div class="btn off">
             <b>Google Play</b>

@@ -51,7 +51,7 @@ def portfolio():
                         headers={"Cache-Control": "no-cache"})
 
 
-PORTFOLIO_PAGES = ("data", "nahwa", "mart", "dl", "svs", "ai", "fin", "ops")
+PORTFOLIO_PAGES = ("data", "nahwa", "mart", "dl", "svs", "ai", "fin", "ops", "pm", "biz", "scm", "dx", "buy", "acct", "sales", "hr", "entry")
 
 
 @router.get("/portfolio/{name}", include_in_schema=False)

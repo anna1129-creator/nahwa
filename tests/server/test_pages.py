@@ -112,7 +112,10 @@ def test_포트폴리오와_시연_영상은_로그인_없이(app):
     shot = client.get("/static/portfolio/data/assets/service_high.jpg")
     assert shot.status_code == 200
     for name, word in (("nahwa", "나화몬"), ("mart", "데이터 마트"), ("dl", "DistilBERT"), ("svs", "Science Visual Studio"),
-                       ("ai", "AI 서비스 개발"), ("fin", "데이터 · 금융"), ("ops", "관리 · SCM")):
+                       ("ai", "AI 서비스 개발"), ("fin", "데이터 · 금융"), ("ops", "관리 · SCM"),
+                       ("pm", "프로젝트 · 공정 관리"), ("biz", "사무 · 경영지원"), ("scm", "물류 사무"),
+                       ("dx", "데이터 · AI · 디지털 금융"), ("buy", "구매 · 자재 사무"), ("acct", "회계 · 경리 사무"),
+                       ("sales", "영업지원"), ("hr", "인사 · 총무"), ("entry", "데이터 입력 · 관리")):
         sub = client.get(f"/portfolio/{name}")
         assert (sub.status_code, word in sub.text) == (200, True), name
     assert client.get("/portfolio/secret").status_code == 404

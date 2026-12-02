@@ -1,9 +1,10 @@
 (() => {
+  if (document.body && document.body.dataset.job) return;
   const PROJECTS = [
-    { path: "/portfolio/nahwa", name: "나화 · AI 에이전트" },
+    { path: "/portfolio/nahwa", name: "나화 · AI 챗봇 앱" },
     { path: "/portfolio/mart", name: "B2B 데이터 마트" },
     { path: "/portfolio/svs", name: "Science Visual Studio" },
-    { path: "/portfolio/dl", name: "DistilBERT 텍스트 분류" },
+    { path: "/portfolio/dl", name: "DistilBERT 미세 조정" },
     { path: "/portfolio/data", name: "학생 우울 위험 예측" },
   ];
   const here = location.pathname.replace(/\/+$/, "") || "/portfolio";
@@ -89,4 +90,11 @@
   const root = document.documentElement;
   const sp = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
   root.style.scrollPaddingTop = sp + H + 8 + "px";
+})();
+
+(() => {
+  const s = document.createElement("script");
+  s.src = "/static/portfolio/bgm/bgm.js";
+  s.defer = true;
+  document.head.appendChild(s);
 })();
