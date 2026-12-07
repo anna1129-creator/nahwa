@@ -111,11 +111,21 @@ def test_포트폴리오와_시연_영상은_로그인_없이(app):
     assert "데이터 리서치 포트폴리오" in data.text
     shot = client.get("/static/portfolio/data/assets/service_high.jpg")
     assert shot.status_code == 200
-    for name, word in (("nahwa", "나화몬"), ("mart", "데이터 마트"), ("dl", "DistilBERT"), ("svs", "Science Visual Studio"),
-                       ("ai", "AI 서비스 개발"), ("fin", "데이터 · 금융"), ("ops", "관리 · SCM"),
-                       ("pm", "프로젝트 · 공정 관리"), ("biz", "사무 · 경영지원"), ("scm", "물류 사무"),
-                       ("dx", "데이터 · AI · 디지털 금융"), ("buy", "구매 · 자재 사무"), ("acct", "회계 · 경리 사무"),
-                       ("sales", "영업지원"), ("hr", "인사 · 총무"), ("entry", "데이터 입력 · 관리")):
+    for name, word in (("nahwa", "나화몬"), ("mart", "데이터 마트"), ("dl", "DistilBERT"), ("svs", "Science Visual Studio")):
         sub = client.get(f"/portfolio/{name}")
         assert (sub.status_code, word in sub.text) == (200, True), name
     assert client.get("/portfolio/secret").status_code == 404
+
+
+def test_포트폴리오_하위_페이지는_저장소_밖_폴더를_먼저_본다(app, tmp_path, monkeypatch):
+    (tmp_path / "sample").mkdir()
+    (tmp_path / "sample" / "index.html").write_text("밖에 둔 페이지", encoding="utf-8")
+    (tmp_path / "nahwa").mkdir()
+    (tmp_path / "nahwa" / "index.html").write_text("밖에 둔 나화", encoding="utf-8")
+    monkeypatch.setenv("PORTFOLIO_DIR", str(tmp_path))
+    client = guest(app)
+    assert client.get("/portfolio/sample").text == "밖에 둔 페이지"
+    assert client.get("/portfolio/nahwa").text == "밖에 둔 나화"
+    assert client.get("/portfolio/data").status_code == 200
+    for bad in ("_print", "Sample", "reel", "..%2Fapp"):
+        assert client.get(f"/portfolio/{bad}").status_code == 404, bad

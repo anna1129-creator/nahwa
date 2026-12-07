@@ -14,6 +14,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = os.path.join(ROOT, "static")
 APP_INDEX = os.path.join(STATIC, "app", "index.html")
 
+
+def portfolio_dirs():
+    """포트폴리오 하위 페이지를 찾는 폴더. 저장소 밖 폴더(PORTFOLIO_DIR, 기본은 저장소 옆 nahwa_portfolio)를 먼저 본다"""
+    outside = os.getenv("PORTFOLIO_DIR") or os.path.join(os.path.dirname(ROOT), "nahwa_portfolio")
+    return outside, os.path.join(STATIC, "portfolio")
+
 # 로그인 쿠키에 서명하는 열쇠. Flask 때 이름(FLASK_SECRET_KEY)도 읽어서, 바꿔도 로그인이 풀리지 않는다
 SECRET_KEY = os.getenv("SECRET_KEY") or os.getenv("FLASK_SECRET_KEY") or ""
 SESSION_LIFETIME = timedelta(days=365)

@@ -3,6 +3,7 @@
 그 밖에 서비스 워커(sw.js), 앱 연결 확인(assetlinks.json), 그림 · CSS · JS(/static) 를 보낸다
 """
 import os
+import re
 
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, RedirectResponse
@@ -51,15 +52,14 @@ def portfolio():
                         headers={"Cache-Control": "no-cache"})
 
 
-PORTFOLIO_PAGES = ("data", "nahwa", "mart", "dl", "svs", "ai", "fin", "ops", "pm", "biz", "scm", "dx", "buy", "acct", "sales", "hr", "entry")
-
-
 @router.get("/portfolio/{name}", include_in_schema=False)
 def portfolio_page(name: str):
-    if name not in PORTFOLIO_PAGES:
-        return error("없는 화면이에요.", 404)
-    return FileResponse(os.path.join(settings.STATIC, "portfolio", name, "index.html"), media_type="text/html",
-                        headers={"Cache-Control": "no-cache"})
+    if re.fullmatch(r"[a-z]+", name):
+        for folder in settings.portfolio_dirs():
+            page = os.path.join(folder, name, "index.html")
+            if os.path.isfile(page):
+                return FileResponse(page, media_type="text/html", headers={"Cache-Control": "no-cache"})
+    return error("없는 화면이에요.", 404)
 
 
 @router.get("/sw.js", include_in_schema=False)

@@ -27,6 +27,7 @@ photos/
 !static/icon-source.jpg
 !.github/readme/**
 !static/portfolio/**
+static/portfolio/_print/
 
 
 # 에디터·OS
