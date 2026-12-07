@@ -13,9 +13,10 @@ def make_db():
 
 def test_정한_횟수까지만_셈():
     conn = make_db()
-    assert [quota.take(conn, 1, "2026-11-18", 3) for _ in range(4)] == [True, True, True, False]
-    assert quota.used(conn, 1, "2026-11-18") == 3
-    assert quota.take(conn, 2, "2026-11-18", 3) is True
+    today = date(2026, 11, 18)
+    assert [quota.take(conn, 1, str(today), 3, today) for _ in range(4)] == [True, True, True, False]
+    assert quota.used(conn, 1, str(today)) == 3
+    assert quota.take(conn, 2, str(today), 3, today) is True
 
 
 def test_일주일_지난_날짜는_지우고_둘러보기_줄은_남김():
