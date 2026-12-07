@@ -104,6 +104,8 @@ flowchart LR
 
 나화몬은 Gemini 의 Function Calling 으로 화장대 도구 10개 중 필요한 것을 골라 호출합니다. 도구 실행 결과를 다시 모델에 전달하는 루프([`ai/agent/loop.py`](ai/agent/loop.py))에 확인 창 · 횟수 제한 · 실행 기록 같은 서비스 규칙을 함께 넣었습니다.
 
+**LangChain 같은 에이전트 프레임워크 대신 SDK 를 쓴 이유** 모델이 Gemini 하나, 도구가 10개라 SDK 의 Function Calling 으로 충분했습니다. 대신 변경 도구는 확인 창만 만들기, 하루 대화 횟수 제한, 20초를 넘기면 다음 모델로 전환, 대화마다 도구 · 시간 · 토큰 기록 같은 서비스 규칙을 루프 안에서 직접 다뤄야 했고, 무료 등급이라 호출 횟수를 정확히 세야 했습니다. 여러 모델을 섞거나 문서 검색(RAG), 여러 단계로 나뉜 에이전트가 필요하면 LangChain · LangGraph 를 쓰는 것이 맞다고 봅니다.
+
 ```python
 for rounds in range(1, MAX_ROUNDS + 1):          # 최대 5회
     response = await ask(contents)               # 모델에 질문 (비동기)
