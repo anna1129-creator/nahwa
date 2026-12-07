@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="나화: 도구를 호출하는 AI 에이전트, LLM 무료 등급 운영, 실제 사용자 운영 지표, Google Play 비공개 테스트 운영까지 혼자 만든 기록">
+<meta name="description" content="나화: 도구를 호출하는 AI 에이전트, LLM 무료 등급 운영, 실제 사용자 운영 지표, Google Play 정식 출시와 운영까지 혼자 만든 기록">
 <meta property="og:title" content="나화 개발 포트폴리오">
 <meta property="og:description" content="개봉일을 기억하는 화장대 비서 · 1인 개발 · AI 에이전트 나화몬">
 <meta property="og:image" content="https://nahwa.pythonanywhere.com/static/portfolio/nahwa_demo_poster.jpg">
@@ -347,14 +347,14 @@ details.appendix .tbl-wrap { margin-top: 14px; }
         <div class="eyebrow">나만의 화장대 · nawha</div>
         <h1>나화<small>nahwa</small></h1>
         <p class="lede">나화는 <b>나만의 화장대</b>입니다. 개봉일을 입력하면 화장품의 사용 가능 기간을 알려 주고, 기간이 끝나기 전에 알림을 보냅니다. AI 챗봇 비서 <b>나화몬</b>에게 말로 요청하면 화장대 정리도 도와줍니다.</p>
-        <p class="who">1인 개발 · 2026.09 ~ 진행 중 · 기획, 화면과 대화 흐름 설계, 배포, Google Play 운영과 심사 대응을 직접 하고, 코드 작성에는 AI 코딩 도구(Claude Code)를 썼습니다. 결정 기록 55건 · 커밋 240여 개 (<a href="#role">역할 나눔 보기</a>)</p>
+        <p class="who">1인 개발 · 2026.09 ~ 운영 중 · 기획, 설계, 배포, Google Play 출시와 운영을 맡았고, 구현에는 AI 코딩 도구(Claude Code)를 함께 사용했습니다. 결정 기록 55건 · 커밋 250여 개 (<a href="#role">역할 나눔 보기</a>)</p>
         <div class="chips">
           <span class="chip">사진으로 화장품 등록</span>
           <span class="chip">사용기한 알림 (매일 20시 · 하루 1개)</span>
           <span class="chip">나화몬 AI 챗봇 비서</span>
           <span class="chip">전성분 기록 · AI 성분 분류</span>
           <span class="chip">나화몬 정원 · 마을</span>
-          <span class="chip">Google Play 비공개 테스트</span>
+          <span class="chip">Google Play 출시</span>
         </div>
       </div>
       <div class="stage" aria-hidden="true">
@@ -377,9 +377,9 @@ details.appendix .tbl-wrap { margin-top: 14px; }
       </div>
     </div>
     <div class="facts">
-      <div class="fact"><b>377</b><span>자동 테스트 (백엔드 355 · 프런트엔드 22)</span></div>
+      <div class="fact"><b>382</b><span>자동 테스트 (백엔드 360 · 프런트엔드 22)</span></div>
       <div class="fact"><b>96%</b><span>나화몬 채점표 47/49 · 공격 문장 9/9</span></div>
-      <div class="fact"><b>57명</b><span>Google Play 비공개 테스트 테스터</span></div>
+      <div class="fact"><b>57명</b><span>출시 전 비공개 테스트 참여 테스터</span></div>
       <div class="fact"><b>10</b><span>나화몬 도구 (아래 표)</span></div>
     </div>
     <div class="toolbox">
@@ -407,37 +407,33 @@ details.appendix .tbl-wrap { margin-top: 14px; }
 
   <section id="role" class="glass">
     <div class="sec">
-      <div class="sec-head"><h2>역할 나눔</h2><span class="tag">설계와 판단은 직접, 코드 작성은 AI 도구로</span></div>
-      <p class="intro">AI 코딩 도구(Claude Code)는 정한 내용을 코드로 옮기는 데 썼습니다. 무엇을 만들지, 왜 그렇게 정했는지는 결정 기록 55건으로 남겼습니다.</p>
+      <div class="sec-head"><h2>역할 나눔</h2><span class="tag">기획 · 설계 · 검증은 직접, 구현은 AI 코딩 도구와 함께</span></div>
+      <p class="intro">구현에는 AI 코딩 도구(Claude Code)를 활용했습니다. 무엇을 만들지와 그렇게 정한 이유는 결정 기록 55건으로 남기고, 결과는 테스트와 측정으로 확인했습니다.</p>
       <div class="role3">
-        <div><b>제가 정한 것</b><ul>
-          <li>웹보다 앱이 주인공. 화면과 기능을 폰 기준으로 판단</li>
-          <li>돈이 들지 않게 AI 무료 사용 한도 안에서 운영</li>
+        <div><b>직접 결정한 것</b><ul>
+          <li>모바일 앱 우선. 화면과 기능을 폰 기준으로 설계</li>
+          <li>AI 무료 등급 안에서 비용 0원으로 운영</li>
           <li>AI가 데이터를 바꾸기 전에는 반드시 사용자가 확인 창을 누르게 하는 절차</li>
-          <li>AI 응답을 기다리는 동안 다른 요청이 막히지 않게 서버를 비동기 구조(FastAPI + React)로 바꾸기</li>
+          <li>AI 응답을 기다리는 동안 다른 요청이 막히지 않도록 Flask에서 FastAPI(비동기)로 전환</li>
           <li>알림은 저녁 8시, 하루 1개만</li>
-          <li>다 쓴 화장품이 꽃으로 피는 정원과 화장품 통 모양 집, 이웃 캐릭터 이름</li>
+          <li>재방문을 위한 정원 · 마을 콘텐츠 기획</li>
         </ul></div>
-        <div><b>AI 코딩 도구가 한 것</b><ul>
-          <li>정한 내용대로 서버와 화면 코드 작성</li>
-          <li>테스트 코드와 측정 스크립트 초안 작성</li>
+        <div><b>AI 코딩 도구 활용</b><ul>
+          <li>설계에 맞춘 서버 · 화면 코드 구현</li>
+          <li>테스트 코드와 측정 스크립트 작성</li>
         </ul></div>
-        <div><b>받아들인 기준</b><ul>
-          <li>자동 테스트 377개 통과</li>
+        <div><b>검증 기준</b><ul>
+          <li>자동 테스트 382개 통과</li>
           <li>AI 비서 채점표 49문제를 다시 돌려 정답률 확인</li>
           <li>테스터 57명의 실제 사용 의견</li>
         </ul></div>
-      </div>
-      <div class="quotes">
-        <figure><blockquote>"카드라는 말이 한국어로 어색한데."</blockquote><figcaption>2026.11.19 작업 지시 · 앱 문구, 안내, 개인정보처리방침까지 '카드'를 '확인 창'으로 통일했습니다.</figcaption></figure>
-        <figure><blockquote>"FastAPI와 React는 그걸(비동기) 사용하려고 바꿨는데 …"</blockquote><figcaption>2026.11.11 작업 지시 · 서버 구조를 바꾼 이유를 지키도록 AI 호출과 DB 기록까지 비동기로 바꾸고, 바꾼 뒤 처리 시간을 측정했습니다.</figcaption></figure>
       </div>
     </div>
   </section>
 
   <section id="agent" class="glass">
     <div class="sec">
-      <div class="sec-head"><h2>AI 에이전트 나화몬</h2><span class="tag">프레임워크 없이 만든 도구 호출 루프</span></div>
+      <div class="sec-head"><h2>AI 에이전트 나화몬</h2><span class="tag">Gemini Function Calling 기반 도구 호출</span></div>
       <p class="intro">나화몬은 말 한마디를 받아 도구 10개(조회 6, 변경 3, 화면 이동 1) 중 필요한 것을 골라 실행합니다. 등록, 삭제, 수정처럼 데이터를 바꾸는 도구는 바로 실행하지 않고 <b>확인 창</b>만 만들고, 사용자가 누른 뒤에만 실행합니다. 수정할 때마다 채점표 49문제를 실제 모델로 다시 실행해 정답률을 측정합니다.</p>
       <div class="grid-3">
         <div class="tile"><h3>도구 10개</h3><p>조회 6, 변경 3, 화면 이동 1. 화면 이동은 정해 둔 8곳 중에서만 단추를 만들고, 조건 검색 도구로 원하는 화장품만 찾습니다.</p></div>
@@ -447,7 +443,7 @@ details.appendix .tbl-wrap { margin-top: 14px; }
       <div class="codes">
 <div class="snip">
           <span class="file">ai/agent/loop.py</span>
-          <h3>프레임워크 없이 구현한 에이전트 루프</h3>
+          <h3>도구 호출 루프 (Function Calling)</h3>
           <p>도구 실행 결과를 대화에 붙여 다시 질문하고, 텍스트로 답하면 종료합니다. 5회를 넘기면 중단합니다.</p>
 <pre class="code"><span class="k">for</span> rounds <span class="k">in</span> range(1, MAX_ROUNDS + 1):
     response = <span class="k">await</span> ask(contents)
@@ -763,13 +759,14 @@ conn.commit()
 
   <section id="release" class="glass">
     <div class="sec">
-      <div class="sec-head"><h2>안드로이드 앱</h2><span class="tag">TWA · Google Play 비공개 테스트</span></div>
-      <p class="intro">같은 React 화면을 웹과 안드로이드 앱이 함께 씁니다. 앱은 웹 화면을 주소창 없이 여는 TWA로 만들고, 서버의 <code>/.well-known/assetlinks.json</code>으로 앱과 도메인이 같은 개발자의 것임을 증명합니다. 개발자 계정(nawha)을 만들고 Google Play 비공개 테스트 트랙에 올려 테스터 57명과 운영하고 있습니다.</p>
+      <div class="sec-head"><h2>안드로이드 앱</h2><span class="tag">TWA · Google Play 출시</span></div>
+      <p class="intro">같은 React 화면을 웹과 안드로이드 앱이 함께 씁니다. 앱은 웹 화면을 주소창 없이 여는 TWA로 만들고, 서버의 <code>/.well-known/assetlinks.json</code>으로 앱과 도메인이 같은 개발자의 것임을 증명합니다. 개발자 계정(nawha)을 만들고 Google Play 비공개 테스트 트랙에서 테스터 57명과 운영한 뒤, 2026년 12월 정식 출시했습니다.</p>
       <ol class="timeline">
         <li><span class="when">10월 초</span><span class="what"><b>개발자 계정, 첫 심사</b>Play Console 개발자 계정(nawha)을 만들고, 비공개 테스트 트랙에 첫 버전을 올려 심사를 받았습니다. 개인정보 처리방침 페이지를 만들고 앱 정보를 등록했습니다.</span></li>
-        <li><span class="when">10.29</span><span class="what"><b>프로덕션 신청 → 10.31 반려</b>테스터 참여 부족과 "업데이트로 의견을 반영하지 않았다"는 사유였습니다. 아래 트러블슈팅에 원인과 조치를 적었습니다.</span></li>
+        <li><span class="when">10.29</span><span class="what"><b>출시 신청 → 10.31 반려</b>테스터 참여 부족과 "업데이트로 의견을 반영하지 않았다"는 사유였습니다. 아래 트러블슈팅에 원인과 조치를 적었습니다.</span></li>
         <li><span class="when">11월</span><span class="what"><b>1.1.1 → 1.2.0</b>앱 버전을 웹 배포와 따로 관리하기 시작했습니다. 큰 기능을 웹에 배포할 때 앱 버전도 함께 올리고 출시 노트에 변경 사항을 남깁니다. 앱 실행일을 브라우저 방문과 따로 집계합니다.</span></li>
-        <li><span class="when">11월 말</span><span class="what"><b>프로덕션 재신청, 심사 중</b>테스터 의견을 반영한 1.2.0으로 프로덕션 접근을 다시 신청했습니다. 아이폰은 앱스토어 비용(연 99달러) 대신 Safari 홈 화면 추가로 쓰게 했습니다.</span></li>
+        <li><span class="when">11월 말</span><span class="what"><b>출시 재신청</b>테스터 의견을 반영한 1.2.0으로 다시 신청했습니다. 아이폰은 앱스토어 비용(연 99달러) 대신 Safari 홈 화면 추가로 쓰게 했습니다.</span></li>
+        <li><span class="when">12월</span><span class="what"><b>Google Play 정식 출시</b>12월 2일 출시 승인을 받고, 1.2.0을 Google Play에 정식 출시했습니다.</span></li>
       </ol>
       <div class="grid-3">
         <div class="tile"><h3>알림</h3><p>Web Push(VAPID)로 사용기한이 다가오는 화장품을 매일 20시 하루 1개만 알립니다. 예약 작업이 비밀 키를 붙여 발송 주소를 부릅니다.</p></div>
@@ -780,7 +777,7 @@ conn.commit()
 <article class="ts">
           <div>
             <div class="ts-tag">Google Play 운영</div>
-            <h3>프로덕션 심사에서 "앱 업데이트가 없다"는 이유로 반려됐습니다</h3>
+            <h3>출시 심사에서 "앱 업데이트가 없다"는 이유로 반려됐습니다</h3>
             <dl>
               <dt>문제</dt><dd>2026.10.29 신청, 10.31 반려. 사유는 테스터 참여 부족과, 업데이트로 의견을 반영하지 않았다는 것이었습니다.</dd>
               <dt>원인</dt><dd>화면은 서버 배포로 계속 바뀌었지만 Play 앱 버전은 처음 올린 그대로라, 구글에는 업데이트가 0회로 보였습니다. 브라우저, 아이폰 사용은 앱 참여로 집계되지 않았습니다.</dd>
@@ -789,7 +786,7 @@ conn.commit()
           </div>
           <div class="ts-num">
             <div class="lesson"><b>배운 것</b>웹 배포만으로는 Play에서 업데이트로 잡히지 않았습니다. 그 뒤로는 지표마다 앱과 브라우저 중 어디서 집계되는지부터 확인합니다.</div>
-            <span class="cond">현재: 11/18 웹 배포와 함께 1.2.0을 비공개 테스트에 배포, 11월 말 프로덕션 재신청, 심사 중.</span>
+            <span class="cond">결과: 11/18 웹 배포와 함께 1.2.0을 비공개 테스트에 배포, 11월 말 재신청, 12/2 승인, 2026년 12월 Google Play 정식 출시.</span>
           </div>
         </article>
       </div>
@@ -813,10 +810,10 @@ conn.commit()
             <b>조안나 포트폴리오 전체</b>
             <span>나화 · B2B 데이터 마트 · Science Visual Studio · 딥러닝 미세 조정 학습</span>
           </a>
-          <div class="btn off">
-            <b>Google Play</b>
-            <span>비공개 테스트 중 · 테스터 57명 · 프로덕션 심사 중</span>
-          </div>
+          <a class="btn" href="https://play.google.com/store/apps/details?id=com.nawha.nahwa" target="_blank" rel="noopener">
+            <b>Google Play에서 받기</b>
+            <span>2026.12 정식 출시</span>
+          </a>
         </div>
       </div>
     </div>
