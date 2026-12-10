@@ -62,7 +62,7 @@ a{color:inherit}img,video{display:block;max-width:100%}
 .wt.panel{grid-column:span 3;grid-row:span 2;background:#0E1520;border:1px solid rgba(255,255,255,.08);padding:16px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
 .wt.panel::after{display:none}.wt.panel:hover{transform:none;box-shadow:none}
 .panel .ph{font:600 12px/1 var(--mono);letter-spacing:.16em;color:var(--gold)}
-.panel dl{margin:0;display:grid;grid-template-columns:62px minmax(0,1fr);gap:7px 10px;font-size:13px;line-height:1.45}
+.panel dl{margin:0;display:grid;grid-template-columns:72px minmax(0,1fr);gap:7px 10px;font-size:13px;line-height:1.45}
 .panel dt{color:#8F8979;font-weight:700;font-size:12px;padding-top:1px;white-space:nowrap}
 .panel dd{margin:0;color:#E6E0D3}
 .panel .can{display:flex;flex-wrap:wrap;gap:5px}
@@ -204,7 +204,7 @@ footer a{color:#D6D0C3}
   </div>
   <div class="wrap wall">
     <a class="wt p2 phone" href="/portfolio/nahwa"><div class="wm"><img class="poster" src="/static/portfolio/reel/nahwa_agent.jpg" alt=""><video data-auto data-src="/static/portfolio/reel/nahwa_agent.mp4" muted loop playsinline preload="none" poster="/static/portfolio/reel/nahwa_agent.jpg"></video><span class="live"><i></i>LIVE APP</span></div><div class="wl"><b>AI 에이전트 나화몬</b><span>말 한마디로 화장대 정리 · 확인을 누른 뒤에만 실행</span><em class="go">자세히 보기 →</em></div></a>
-    <a class="wt s1" href="/portfolio/svs"><div class="wm"><img class="poster" src="/static/portfolio/reel/svs_process.jpg" alt=""><video data-auto data-src="/static/portfolio/reel/svs_process.mp4" muted loop playsinline preload="none" poster="/static/portfolio/reel/svs_process.jpg"></video><span class="live"><i></i>RENDERED</span></div><div class="wl"><b>Science Visual Studio</b><span>JACS 2024 논문 데이터를 값 그대로 3D 영상으로</span><em class="go">자세히 보기 →</em></div></a>
+    <a class="wt s1" href="/portfolio/svs"><div class="wm"><img class="poster" src="/static/portfolio/reel/svs_ai_a.jpg" alt=""><video data-auto data-src="/static/portfolio/reel/svs_ai_a.mp4" data-alt="/static/portfolio/reel/svs_ai_b.mp4" muted playsinline preload="none" poster="/static/portfolio/reel/svs_ai_a.jpg"></video><span class="live"><i></i>AI VIDEO</span></div><div class="wl"><b>Science Visual Studio</b><span>논문 속 나노입자를 AI 영상으로 설명 · 측정값 아님</span><em class="go">자세히 보기 →</em></div></a>
     <div class="wt panel"><div class="prof"><div class="pid"><b>조안나</b></div><dl class="pdl"><dt>자격</dt><dd>ADsP 데이터분석 준전문가 · SQLD SQL 개발자</dd><dt>경력</dt><dd>㈜디지털포토 물류팀 (1년 7개월) · ㈜유베이스 카카오뱅크 비대면 계좌 인증 (야간팀, 2025.11 ~ 2026.01)</dd><dt>어학</dt><dd>TOEIC Speaking IH (150) · 2025.06.08</dd><dt>개발</dt><dd>나화 1인 개발 · 운영 (Google Play 출시) · 팀 ERP DB 설계</dd></dl></div><div class="ph">한눈에 보기</div><dl><dt>할 수 있는 일</dt><dd class="can"><span>LLM 서비스 운영</span><span>DB 설계 · SQL</span><span>데이터 품질 · 대사</span><span>업무 자동화</span><span>3D 과학 시각화</span></dd><dt>AI</dt><dd>Gemini API · Function calling · Claude Code · PyTorch</dd><dt>백엔드</dt><dd>Python · FastAPI · SQLAlchemy · pytest</dd><dt>데이터</dt><dd>MySQL · SQL · pandas · 엑셀</dd><dt>프런트엔드</dt><dd>React · TypeScript · Three.js · Blender</dd><dt>운영</dt><dd>Linux 배포 · Google Play · Git</dd></dl><div class="pn"><div><b>57명</b><span>직접 만든 앱 나화를 써 본 테스터</span></div><div><b>49문항 중 47</b><span>AI 에이전트 평가 문항 통과</span></div><div><b>1.94배</b><span>팀 엑셀에서 찾은 과대 집계된 주문 수량</span></div></div></div>
     <a class="wt x1 sheet" href="/portfolio/ops"><div class="wm"><img class="still" src="/static/portfolio/reel/excel_stock.png" alt=""><span class="live still-b">EXCEL</span></div><div class="wl"><b>엑셀 자동화 템플릿</b><span>입고 · 판매만 적으면 재고와 재주문 알림까지 자동 (예시 데이터)</span><em class="go">자세히 보기 →</em></div></a>
     <a class="wt x2" href="/portfolio/mart"><div class="wm"><img class="still" src="/static/portfolio/reel/team_dashboard.jpg" alt=""><span class="live still-b">TEAM</span></div><div class="wl"><b>팀 · 뷰티 B2B 수요예측 ERP</b><span>재고 · 수요 예측 대시보드 화면 설계 · DB 설계 담당</span><em class="go">자세히 보기 →</em></div></a>
@@ -269,7 +269,13 @@ footer a{color:#D6D0C3}
     if (x.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
     else v.pause();
   }), { threshold: .35 });
-  vids.forEach(v => vo.observe(v));
+  vids.forEach(v => {
+    vo.observe(v);
+    if (v.dataset.alt) v.addEventListener('ended', () => {
+      const next = v.dataset.alt; v.dataset.alt = v.dataset.src; v.dataset.src = next;
+      v.src = next; v.play().catch(() => {});
+    });
+  });
 })();
 </script>
 <script src="/static/portfolio/projects.js" defer></script>
