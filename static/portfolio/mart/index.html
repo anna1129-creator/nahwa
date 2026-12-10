@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="뷰티 B2B 실제 거래 데이터로 Bronze → Silver → Gold 마트를 설계하고 기존 엑셀 집계와 한 줄씩 대조해 부풀려진 주문 지표와 빠진 0인 주를 찾은 기록">
+<meta name="description" content="뷰티 B2B 실제 거래 데이터로 Bronze → Silver → Gold 마트를 설계하고 기존 엑셀 집계와 한 줄씩 대조해 과대 집계된 주문 지표와 빠진 0인 주를 찾은 기록">
 <meta property="og:title" content="B2B 거래 데이터 마트 · 조안나 포트폴리오">
 <link rel="icon" href="/static/icon-192.png">
 <title>B2B 거래 데이터 마트 · 조안나 포트폴리오</title>
@@ -59,7 +59,7 @@ h1 { margin: 12px 0 0; font-size: clamp(30px, 4.6vw, 44px); line-height: 1.22; l
 .meta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
 .tag { font: 500 12.5px/1 var(--mono); padding: 6px 9px; border-radius: 6px; background: var(--sheet); border: 1px solid var(--line); color: var(--ink-2); }
 .stats { margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.stat { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 14px; }
+.stat { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 16px 16px 14px; }
 .stat b { display: block; font: 600 28px/1.1 var(--mono); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .stat span { display: block; margin-top: 6px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
 
@@ -71,7 +71,7 @@ p { margin: 0; max-width: 72ch; }
 .sub { color: var(--ink-2); font-size: 14.5px; }
 
 .lineage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; align-items: stretch; }
-.layer { position: relative; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; }
+.layer { position: relative; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 10px; align-content: start; }
 .layer + .layer { margin-left: 22px; }
 .layer + .layer::before { content: ""; position: absolute; left: -22px; top: 50%; width: 22px; height: 2px; background: var(--teal); }
 .layer + .layer::after { content: ""; position: absolute; left: -7px; top: calc(50% - 5px); border: 6px solid transparent; border-left-color: var(--teal); }
@@ -82,7 +82,7 @@ p { margin: 0; max-width: 72ch; }
 .layer.mine { border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); box-shadow: 0 0 0 3px var(--teal-soft); }
 .legend { font-size: 13px; color: var(--ink-3); }
 
-.tbl { overflow-x: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; }
+.tbl { overflow-x: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 10px 14px; vertical-align: top; border-bottom: 1px solid var(--line-2); }
 thead th { font: 600 12px/1.3 var(--mono); letter-spacing: .04em; color: var(--ink-3); background: #FAFBFA; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -91,7 +91,7 @@ td.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabula
 td code, p code, li code { font: 12.5px/1.5 var(--mono); background: var(--teal-soft); color: var(--teal); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
 .wide table { min-width: 720px; }
 
-.badge { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1 var(--sans); padding: 5px 8px; border-radius: 999px; white-space: nowrap; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1 var(--sans); padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
 .badge.ok { background: var(--good-soft); color: var(--good); }
 .badge.ck { background: var(--check-soft); color: var(--check); }
 .badge svg { width: 12px; height: 12px; }
@@ -99,7 +99,7 @@ td code, p code, li code { font: 12.5px/1.5 var(--mono); background: var(--teal-
 .dq-sum { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; color: var(--ink-2); }
 
 .finds { display: grid; gap: 14px; }
-.find { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 22px; }
+.find { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 22px; }
 .find .lab { grid-column: 1 / -1; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .find .lab b { font-size: 18px; }
 .find .lab span { font: 500 12px/1 var(--mono); color: var(--ink-3); }
@@ -110,22 +110,22 @@ td code, p code, li code { font: 12.5px/1.5 var(--mono); background: var(--teal-
 .find dd { margin: 0; }
 
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
+.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
 .card h3 { margin: 0; font-size: 16px; }
 .card ul { margin: 0; padding-left: 18px; font-size: 14.5px; display: grid; gap: 4px; }
 
-pre.sql { margin: 0; overflow-x: auto; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 16px 18px; font: 13px/1.65 var(--mono); tab-size: 4; }
+pre.sql { margin: 0; overflow-x: auto; background: var(--code-bg); color: var(--code-ink); border-radius: 6px; padding: 16px 18px; font: 13px/1.65 var(--mono); tab-size: 4; }
 pre.sql .c { color: #7FA79A; }
 pre.sql .k { color: #8BE3CC; }
 pre.sql .s { color: #F2C98B; }
 .file { font: 500 12px/1 var(--mono); color: var(--ink-3); }
 
 figure { margin: 0; display: grid; gap: 8px; }
-figure img { width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+figure img { width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
 figcaption { font-size: 13px; color: var(--ink-3); }
 
 .next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.next a { display: grid; gap: 4px; padding: 16px 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); }
+.next a { display: grid; gap: 4px; padding: 16px 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; text-decoration: none; color: var(--ink); }
 .next a:hover, .next a:focus-visible { border-color: var(--teal); outline: none; }
 .next a span { font: 500 12px/1 var(--mono); color: var(--ink-3); }
 .next a b { font-size: 16px; }
@@ -152,7 +152,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 .mv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
-.mv-card { margin: 0; padding: 14px 14px 12px; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; }
+.mv-card { margin: 0; padding: 14px 14px 12px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
 .mv-card figcaption { display: grid; gap: 2px; margin-bottom: 8px; font-size: 13px; }
 .mv-card figcaption span { font-size: 12px; opacity: .72; }
 .mv-card svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
@@ -173,7 +173,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
     <nav aria-label="다른 프로젝트">
       <a href="/portfolio/nahwa">나화 · AI 에이전트</a>
       <a href="/portfolio/svs">Science Visual Studio</a>
-      <a href="/portfolio/dl">딥러닝 · 미세 조정 학습</a>
+      <a href="/portfolio/dl">딥러닝 · 파인튜닝 학습</a>
     </nav>
   </div>
 </header>
@@ -181,7 +181,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
 <div class="wrap">
   <aside class="toc" aria-label="목차">
     <span>CONTENTS</span>
-    <a href="#flow">1. 원천에서 Gold까지</a>
+    <a href="#flow">1. 소스에서 Gold까지</a>
     <a href="#catalog">2. 질문별 분석 표</a>
     <a href="#metric">3. 지표 정의 표준</a>
     <a href="#dq">4. 숫자 확인 검사 목록</a>
@@ -196,7 +196,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
     <header>
       <div class="kicker">Data Mart · Data Quality · MySQL 8</div>
       <h1>팀이 쓰던 엑셀 집계를 처음부터 다시 계산해 보니, 주문 수량이 실제의 1.94배로 잡혀 있었습니다</h1>
-      <p class="lede">팀 프로젝트(뷰티 B2B 수요예측 ERP)에서 DB 설계를 맡았습니다. 같은 프로젝트의 정제 엑셀을 원천으로 Bronze → Silver → Gold 마트를 직접 설계했고, 정제 노트, 기존 주별 집계와 한 줄씩 대조했습니다. 그 과정에서 <b>같은 이름에 두 가지 뜻이 섞인 지표</b>와 <b>예측 데이터에서 빠진 0인 주</b>를 찾았습니다.</p>
+      <p class="lede">팀 프로젝트(뷰티 B2B 수요예측 ERP)에서 DB 설계를 맡았습니다. 같은 프로젝트의 정제 엑셀을 소스로 Bronze → Silver → Gold 마트를 직접 설계했고, 정제 노트, 기존 주별 집계와 한 줄씩 대조했습니다. 그 과정에서 <b>같은 이름에 두 가지 뜻이 섞인 지표</b>와 <b>예측 데이터에서 빠진 0인 주</b>를 찾았습니다.</p>
       <div class="meta">
         <span class="tag">2026.11</span>
         <span class="tag">운영 DB: 팀 담당 · 마트: 개인 확장</span>
@@ -205,7 +205,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
       </div>
       <div class="stats">
         <div class="stat"><b>3,764행</b><span>실제 B2B 거래 (2023.01 ~ 2026.12)</span></div>
-        <div class="stat"><b>1.94×</b><span>입고 줄이 섞여 부풀려져 있던 주문 수량</span></div>
+        <div class="stat"><b>1.94×</b><span>입고 줄이 섞여 과대 집계된 주문 수량</span></div>
         <div class="stat"><b>81.6%</b><span>예측 데이터에서 아예 빠져 있던 "주문 0인 주"</span></div>
         <div class="stat"><b>1,764행</b><span>기존 주별 집계를 새 마트에서 한 줄도 틀리지 않게 재현</span></div>
       </div>
@@ -248,8 +248,8 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
     </header>
 
     <section id="flow">
-      <h2><span class="no">01</span>원천에서 Gold까지</h2>
-      <p>원천 한 줄은 "매입처 + 입고수량"(입고) 또는 "판매처 + 주문, 판매수량"(판매) 중 하나입니다. Silver에서 두 종류를 다른 테이블로 나눠, 같은 칸 이름(주문수량)이 다른 뜻으로 섞이지 않게 했습니다. 명령 한 줄로 처음부터 다시 만들 수 있게 구성했습니다.</p>
+      <h2><span class="no">01</span>소스에서 Gold까지</h2>
+      <p>소스 한 줄은 "매입처 + 입고수량"(입고) 또는 "판매처 + 주문, 판매수량"(판매) 중 하나입니다. Silver에서 두 종류를 다른 테이블로 나눠, 같은 컬럼 이름(주문수량)이 다른 뜻으로 섞이지 않게 했습니다. 명령 한 줄로 처음부터 다시 만들 수 있게 구성했습니다.</p>
       <div class="lineage">
         <div class="layer">
           <div class="name">Source</div>
@@ -258,7 +258,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
         </div>
         <div class="layer mine">
           <div class="name">Bronze</div>
-          <div class="title">원천 그대로 적재</div>
+          <div class="title">소스 그대로 적재</div>
           <ul><li>행 번호 보존</li><li>날짜도 글자 그대로 (VARCHAR)</li><li>정제 노트 숫자 → <code>ref_expected</code></li></ul>
         </div>
         <div class="layer mine">
@@ -322,7 +322,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
         <table>
           <thead><tr><th>#</th><th>영역</th><th>검사</th><th>기대</th><th>실제</th><th>결과</th></tr></thead>
           <tbody>
-            <tr><td class="n">1</td><td class="area">완전성</td><td>원천 시트 안의 합계 행</td><td class="n">0</td><td class="n">1</td><td><span class="badge ck">확인</span></td></tr>
+            <tr><td class="n">1</td><td class="area">완전성</td><td>소스 시트 안의 합계 행</td><td class="n">0</td><td class="n">1</td><td><span class="badge ck">확인</span></td></tr>
             <tr><td class="n">2</td><td class="area">완전성</td><td>거래 행 수 = 정제 노트</td><td class="n">3,764</td><td class="n">3,764</td><td><span class="badge ok">통과</span></td></tr>
             <tr><td class="n">3</td><td class="area">완전성</td><td>입고 행 + 판매 행 = 거래 행</td><td class="n">3,764</td><td class="n">3,764</td><td><span class="badge ok">통과</span></td></tr>
             <tr><td class="n">4</td><td class="area">유일성</td><td>매입처 · 판매처가 둘 다 있거나 둘 다 없는 행</td><td class="n">0</td><td class="n">0</td><td><span class="badge ok">통과</span></td></tr>
@@ -331,7 +331,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
             <tr><td class="n">7</td><td class="area">정의</td><td>정제 노트 총 주문수량 = 판매 주문수량</td><td class="n" colspan="2">1.94배 차이</td><td><span class="badge ck">확인</span></td></tr>
             <tr><td class="n">8</td><td class="area">정의</td><td>정제 노트 총 주문수량 = 입고 줄 주문 + 판매 주문</td><td class="n" colspan="2">일치</td><td><span class="badge ok">통과</span></td></tr>
             <tr><td class="n">9</td><td class="area">유일성</td><td>고유 상품 수 = 정제 노트</td><td class="n">278</td><td class="n">278</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">10</td><td class="area">표준</td><td>원천에서 브랜드 표기가 2가지 이상인 상품</td><td class="n">0</td><td class="n">1</td><td><span class="badge ck">확인</span></td></tr>
+            <tr><td class="n">10</td><td class="area">표준</td><td>소스에서 브랜드 표기가 2가지 이상인 상품</td><td class="n">0</td><td class="n">1</td><td><span class="badge ck">확인</span></td></tr>
             <tr><td class="n">11</td><td class="area">표준</td><td>Silver에서 카테고리 · 브랜드가 2개 이상인 상품</td><td class="n">0</td><td class="n">0</td><td><span class="badge ok">통과</span></td></tr>
             <tr><td class="n">12</td><td class="area">유일성</td><td>일별 마트 (날짜, 상품) 중복</td><td class="n">0</td><td class="n">0</td><td><span class="badge ok">통과</span></td></tr>
             <tr><td class="n">13</td><td class="area">대조</td><td>주별 마트 행 수 = 팀 주별 집계</td><td class="n">1,764</td><td class="n">1,764</td><td><span class="badge ok">통과</span></td></tr>
@@ -377,17 +377,17 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
           <div class="big">2×<small>그대로 합쳤을 때 모든 합계가 커지는 배율</small></div>
           <dl>
             <dt>발견</dt><dd>거래 시트와 주별 집계 시트 모두 맨 아래에 합계 행이 데이터처럼 들어 있었습니다.</dd>
-            <dt>기준</dt><dd>원천은 지우지 않고 보존하며, 정리는 다음 계층에서 규칙으로 합니다.</dd>
+            <dt>기준</dt><dd>소스는 지우지 않고 보존하며, 정리는 다음 레이어에서 규칙으로 합니다.</dd>
             <dt>적용</dt><dd>Bronze에는 그대로 두고, Silver에서 "날짜 형식이 아닌 행 제외" 규칙을 적용했습니다.</dd>
             <dt>결과</dt><dd>행 수, 합계가 정제 노트와 일치합니다 (검사 2, 5, 6).</dd>
           </dl>
         </article>
         <article class="find">
-          <div class="lab"><b>표기 흔들림과 MySQL 정렬 규칙</b><span>검사 10 · 11</span></div>
+          <div class="lab"><b>표기 불일치와 MySQL collation</b><span>검사 10 · 11</span></div>
           <div class="big">1개<small>대소문자만 다른 브랜드 표기가 섞인 상품</small></div>
           <dl>
-            <dt>발견</dt><dd>같은 상품의 브랜드가 대문자와 소문자 두 가지로 적혀 있었습니다. MySQL 기본 정렬 규칙(<code>utf8mb4_0900_ai_ci</code>)은 대소문자를 같게 봐서, 이 문제를 검사가 찾지 못하고 조용히 묶어 버립니다.</dd>
-            <dt>적용</dt><dd>Bronze 테이블을 <code>utf8mb4_bin</code>으로 받아 원천의 차이를 그대로 보존하고, Silver에서 대문자로 통일했습니다.</dd>
+            <dt>발견</dt><dd>같은 상품의 브랜드가 대문자와 소문자 두 가지로 적혀 있었습니다. MySQL 기본 collation(<code>utf8mb4_0900_ai_ci</code>)은 대소문자를 같게 봐서, 이 문제를 검사가 찾지 못하고 조용히 묶어 버립니다.</dd>
+            <dt>적용</dt><dd>Bronze 테이블을 <code>utf8mb4_bin</code>으로 받아 소스의 차이를 그대로 보존하고, Silver에서 대문자로 통일했습니다.</dd>
             <dt>결과</dt><dd>상품마다 카테고리, 브랜드가 하나씩만 남습니다.</dd>
           </dl>
         </article>
@@ -405,7 +405,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
           <div class="big">5행<small>주문일보다 2일 먼저 출고 3행 · 파일 작성일 뒤 날짜 2행</small></div>
           <dl>
             <dt>기준</dt><dd>의심 행은 지우지 않고 검사 결과로 남깁니다.</dd>
-            <dt>적용</dt><dd>Bronze에 원천 행 번호를 보존해 원천 담당이 바로 찾을 수 있게 했습니다.</dd>
+            <dt>적용</dt><dd>Bronze에 소스 행 번호를 보존해 소스 담당이 바로 찾을 수 있게 했습니다.</dd>
           </dl>
         </article>
       </div>
@@ -413,10 +413,10 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
 
     <section id="dedupe">
       <h2><span class="no">06</span>중복 정리 · 생명주기 기준</h2>
-      <p>팀의 주별 집계 1,764행, 지표 6개를 <b>일별 마트에서 다시 만들어 한 행도 다르지 않음</b>을 확인했습니다(검사 13, 14). 주별 집계를 원천에서 따로 만들 이유가 없다는 근거입니다.</p>
+      <p>팀의 주별 집계 1,764행, 지표 6개를 <b>일별 마트에서 다시 만들어 한 행도 다르지 않음</b>을 확인했습니다(검사 13, 14). 주별 집계를 소스에서 따로 만들 이유가 없다는 근거입니다.</p>
       <div class="two">
-        <div class="card"><h3>지금</h3><ul><li>원천 → 주별 집계 (엑셀에서 따로 계산)</li><li>일별 · 월별이 필요하면 또 따로 만들어야 함</li><li>지표 정의가 집계마다 흩어짐</li></ul></div>
-        <div class="card"><h3>제안</h3><ul><li>원천 → Silver → <b>일별 마트 1개</b></li><li>주별 · 월별 · 재고는 모두 일별에서 파생</li><li>지표 정의는 카탈로그 한 곳에만</li></ul></div>
+        <div class="card"><h3>지금</h3><ul><li>소스 → 주별 집계 (엑셀에서 따로 계산)</li><li>일별 · 월별이 필요하면 또 따로 만들어야 함</li><li>지표 정의가 집계마다 흩어짐</li></ul></div>
+        <div class="card"><h3>제안</h3><ul><li>소스 → Silver → <b>일별 마트 1개</b></li><li>주별 · 월별 · 재고는 모두 일별에서 파생</li><li>지표 정의는 카탈로그 한 곳에만</li></ul></div>
       </div>
       <div class="tbl">
         <table>
@@ -426,7 +426,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
             <tr><td>통합</td><td>단위와 지표가 같으면 하나로 합칩니다.</td></tr>
             <tr><td>폐기</td><td>다른 마트의 파생으로 재현되면 따로 만든 집계는 없앱니다.</td></tr>
             <tr><td>변경</td><td>지표 정의는 카탈로그에서 먼저 바꾸고 마트에 반영합니다.</td></tr>
-            <tr><td>관리 지표</td><td>원천 대비 행 수 · 합계 일치(정합성), 검사 통과율, 마트별 조회 수(사용률), 파생 마트 수(재사용성)</td></tr>
+            <tr><td>관리 지표</td><td>소스 대비 행 수 · 합계 일치(정합성), 검사 통과율, 마트별 조회 수(사용률), 파생 마트 수(재사용성)</td></tr>
           </tbody>
         </table>
       </div>
@@ -483,7 +483,7 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
 
     <section id="ops">
       <h2><span class="no">08</span>운영 DB 설계 (팀 담당)</h2>
-      <p>같은 프로젝트에서 운영 DB 테이블 10개를 설계했고, 지금 모델과 저장 계층을 단계별로 직접 구현하고 있습니다(발표 12/14). <b>운영 테이블에는 다른 칸에서 구할 수 있는 값을 저장하지 않고, 분석 마트에서는 반대로 미리 계산해 저장</b>하도록 역할을 나눴습니다.</p>
+      <p>같은 프로젝트에서 운영 DB 테이블 10개를 설계했고, 지금 모델과 저장 레이어를 단계별로 직접 구현하고 있습니다(발표 12/14). <b>운영 테이블에는 다른 컬럼에서 구할 수 있는 값을 저장하지 않고, 분석 마트에서는 반대로 미리 계산해 저장</b>하도록 역할을 나눴습니다.</p>
       <figure>
         <img src="/static/portfolio/mart/assets/model.png" width="1545" height="460" alt="운영 DB 테이블 10개(상품 · 입고 · 출고 · 주문 · 주문상세 · 매입처 · 판매처 · 수요 예측 · 사용자 · 사용기록)의 관계를 나타낸 클래스 다이어그램" loading="lazy">
         <figcaption>운영 DB 모델 10개. 주문 / 주문상세 분리, (주문, 상품) UNIQUE, 출고 → 주문상세 FK는 NULL 허용 + UNIQUE</figcaption>
@@ -492,11 +492,11 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
         <table>
           <thead><tr><th>진단</th><th>기준 · 적용</th><th>결과</th></tr></thead>
           <tbody>
-            <tr><td>주문 1행에 상품 1개 → 상품이 여러 개면 주문일 · 판매처가 행마다 반복</td><td>공통 정보는 주문, 상품별 정보는 주문상세로 분리. (주문, 상품) UNIQUE</td><td>반복 칸 제거, 한 주문에 같은 상품 두 줄 불가</td></tr>
-            <tr><td>출고완료수량 = 출고수량, 주문처리일 = 출고일 · 주문일</td><td>운영 테이블은 "다른 칸에서 구할 수 있으면 저장하지 않는다" → 2개 칸 삭제</td><td>값이 어긋날 수 있는 곳 2개 제거</td></tr>
+            <tr><td>주문 1행에 상품 1개 → 상품이 여러 개면 주문일 · 판매처가 행마다 반복</td><td>공통 정보는 주문, 상품별 정보는 주문상세로 분리. (주문, 상품) UNIQUE</td><td>반복 컬럼 제거, 한 주문에 같은 상품 두 줄 불가</td></tr>
+            <tr><td>출고완료수량 = 출고수량, 주문처리일 = 출고일 · 주문일</td><td>운영 테이블은 "다른 컬럼에서 구할 수 있으면 저장하지 않는다" → 2개 컬럼 삭제</td><td>값이 어긋날 수 있는 곳 2개 제거</td></tr>
             <tr><td>판매 외 출고(샘플 · 파손)가 NOT NULL 주문 FK에 막힘</td><td>출고 → 주문상세 FK를 NULL 허용 + UNIQUE (1 : 0..1)</td><td>판매 외 출고 저장 가능, 주문상세 한 줄에 출고 하나</td></tr>
-            <tr><td>외래키 이름 <code>id2 · id3 · id4</code>, 오타 섞임</td><td>명명 규칙 <code>테이블명_id</code>로 통일</td><td>칸 이름만으로 연결 대상이 보임</td></tr>
-            <tr><td>날짜 칸이 date · datetime 섞임</td><td>전부 datetime, 입력이 날짜만이면 0시로 맞춤</td><td>기간 조회 · 결합 기준 하나</td></tr>
+            <tr><td>외래키 이름 <code>id2 · id3 · id4</code>, 오타 섞임</td><td>명명 규칙 <code>테이블명_id</code>로 통일</td><td>컬럼 이름만으로 연결 대상이 보임</td></tr>
+            <tr><td>날짜 컬럼이 date · datetime 섞임</td><td>전부 datetime, 입력이 날짜만이면 0시로 맞춤</td><td>기간 조회 · 결합 기준 하나</td></tr>
           </tbody>
         </table>
       </div>
@@ -509,24 +509,24 @@ footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--
         <div class="card">
           <h3>맡은 일</h3>
           <ul>
-            <li>운영 DB: 요구사항 · 화면 설계를 읽고 테이블 10개 ERD 설계, DB 계층 구현 중 (팀 담당)</li>
-            <li>분석 마트: 원천 → 정리 → 분석용 표 설계, 질문별 표 5개, 기존 집계와 대조하는 검사, MySQL용 SQL (개인 확장)</li>
-            <li>API 담당과 맞출 DB 칸 → 화면 데이터 칸 대응표 정리</li>
+            <li>운영 DB: 요구사항 · 화면 설계를 읽고 테이블 10개 ERD 설계, DB 레이어 구현 중 (팀 담당)</li>
+            <li>분석 마트: 소스 → 정리 → 분석용 표 설계, 질문별 표 5개, 기존 집계와 대조하는 검사, MySQL용 SQL (개인 확장)</li>
+            <li>API 담당과 맞출 DB 컬럼 → 화면 데이터 컬럼 대응표 정리</li>
           </ul>
         </div>
         <div class="card">
           <h3>배운 것</h3>
           <ul>
-            <li>운영 DB에는 다른 칸에서 구할 수 있는 값을 저장하지 않고, 분석 마트에는 미리 계산해 저장하도록 두 곳의 기준을 반대로 잡았습니다.</li>
+            <li>운영 DB에는 다른 컬럼에서 구할 수 있는 값을 저장하지 않고, 분석 마트에는 미리 계산해 저장하도록 두 곳의 기준을 반대로 잡았습니다.</li>
             <li>기존 주별 집계를 일별 마트에서 다시 만들어 1,764행이 일치하는 것을 확인했고, 이 결과를 통합 제안의 근거로 썼습니다.</li>
-            <li>MySQL 기본 정렬 규칙이 대소문자 차이를 같게 봐서 검사가 문제를 놓쳤습니다. 원천 테이블의 정렬 규칙을 utf8mb4_bin으로 정한 뒤에야 차이를 찾았습니다.</li>
+            <li>MySQL 기본 collation이 대소문자 차이를 같게 봐서 검사가 문제를 놓쳤습니다. 소스 테이블의 collation을 utf8mb4_bin으로 정한 뒤에야 차이를 찾았습니다.</li>
           </ul>
         </div>
       </div>
       <div class="next">
         <a href="/portfolio/nahwa"><span>다음 프로젝트</span><b>나화 · AI 에이전트 운영</b></a>
         <a href="/portfolio/svs"><span>다음 프로젝트</span><b>Science Visual Studio</b></a>
-        <a href="/portfolio/dl"><span>다음 프로젝트</span><b>딥러닝 미세 조정 학습 점검</b></a>
+        <a href="/portfolio/dl"><span>다음 프로젝트</span><b>딥러닝 파인튜닝 학습 점검</b></a>
       </div>
     </section>
   </main>

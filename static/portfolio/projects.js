@@ -1,10 +1,10 @@
 (() => {
   if (document.body && document.body.dataset.job) return;
   const PROJECTS = [
-    { path: "/portfolio/nahwa", name: "나화 · AI 챗봇 앱" },
+    { path: "/portfolio/nahwa", name: "나화 · AI 에이전트 앱" },
     { path: "/portfolio/mart", name: "B2B 데이터 마트" },
     { path: "/portfolio/svs", name: "Science Visual Studio" },
-    { path: "/portfolio/dl", name: "DistilBERT 미세 조정" },
+    { path: "/portfolio/dl", name: "DistilBERT 파인튜닝" },
     { path: "/portfolio/data", name: "학생 우울 위험 예측" },
   ];
   const here = location.pathname.replace(/\/+$/, "") || "/portfolio";
