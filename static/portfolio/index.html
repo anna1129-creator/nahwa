@@ -15,7 +15,7 @@
 :root{color-scheme:light;--paper:#FAF8F3;--sheet:#fff;--ink:#161513;--ink-2:#4D4A44;--ink-3:#85817A;--rule:#E4E0D7;
 --night:#0A0F17;--night-2:#111A26;--gold:#D9A441;--nahwa:#B9792E;--nahwa-bg:#FFF1CF;--mart:#0F6E66;--mart-bg:#E2F1EE;
 --svs:#2F86B4;--ops:#B2562C;--ops-bg:#FBE9DF;
---serif:"Noto Serif KR","AppleMyungjo",serif;--sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+--serif:"Noto Serif KR","AppleMyungjo",serif;--sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,"Noto Sans KR","Malgun Gothic",monospace}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 a{color:inherit}img,video{display:block;max-width:100%}
@@ -67,8 +67,8 @@ a{color:inherit}img,video{display:block;max-width:100%}
 .panel dd{margin:0;color:#E6E0D3}
 .panel .can{display:flex;flex-wrap:wrap;gap:5px}
 .panel .can span{padding:2px 7px;border-radius:5px;background:rgba(217,164,65,.14);color:#F0CF8A;font-size:12px;font-weight:700}
-.panel .pn{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
-.panel .pn div{display:grid;gap:5px}.panel .pn b{font:700 17px/1.1 var(--serif);color:#fff}.panel .pn span{font-size:12px;line-height:1.4;color:#A9A394}
+.panel .ph+dl{flex:1;align-content:space-evenly;font-size:14px}
+.panel .ph+dl .can span{font-size:13px;padding:4px 9px}
 .wt.sheet{background:#F3F1EC}.wt.sheet img{object-fit:contain;object-position:top;padding:30px 14px 70px}
 .wt::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,6,10,.92) 0%,rgba(4,6,10,.35) 34%,rgba(4,6,10,0) 56%);z-index:1;pointer-events:none}
 .wt .wl{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:12px 14px 13px;display:grid;gap:3px}
@@ -113,7 +113,7 @@ a{color:inherit}img,video{display:block;max-width:100%}
 .strip .big{margin-top:12px;font:700 clamp(22px,2.4vw,30px)/1.2 var(--serif);letter-spacing:-.02em;color:#fff}
 .strip p{margin:10px 0 0;font-size:14.5px;color:#B8B2A4}
 .strip .go{margin-top:14px;display:inline-block;font-size:14px;font-weight:700;color:var(--acc)}
-.t-ai{--acc:#E2B25A}.t-fin{--acc:#4FC1B2}.t-ops{--acc:#F08A5B}
+.t-ai{--acc:#E2B25A}.t-fin{--acc:#4FC1B2}.t-ops{--acc:#F08A5B}.t-code{--acc:#D9D4C7}
 section{padding:96px 0 0;scroll-margin-top:50px}
 .head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:26px}
 .head h2{margin:0;font:800 clamp(28px,3.4vw,42px)/1.2 var(--serif);letter-spacing:-.03em}
@@ -150,6 +150,8 @@ section{padding:96px 0 0;scroll-margin-top:50px}
 .field div:last-child{border-right:0}
 .field .y{font:600 12.5px/1 var(--mono);color:var(--ink-3)}
 .field b{display:block;margin-top:8px;font:700 17px/1.35 var(--serif)}
+.code{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.code li{display:grid;grid-template-columns:270px minmax(0,1fr) auto;gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid var(--rule)}.code b{display:block;font:700 18px/1.4 var(--serif)}.code span{font-size:13.5px;color:var(--ink-3)}.code p{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0}.code a{color:var(--ink);text-underline-offset:4px}.code .repo{padding:9px 18px;border-radius:6px;background:var(--ink);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+@media (max-width:760px){.code li{grid-template-columns:minmax(0,1fr);gap:10px}.code .repo{justify-self:start}}
 .field p{margin:6px 0 0;font-size:13.5px;color:var(--ink-2)}
 .proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .pf{background:var(--sheet);border:1px solid var(--rule);border-top:4px solid var(--ac);border-radius:6px;padding:22px 22px 24px}
@@ -195,64 +197,65 @@ footer a{color:#D6D0C3}
 .hero .wrap{padding-bottom:44px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero .bgimg{animation:none}.reveal{opacity:1;transform:none;transition:none}
 .tile video{display:none}.card,.tile video,.card .vis img{transition:none}}
+@media(min-width:900px){.field.f3{grid-template-columns:repeat(3,1fr)}.field.f2{grid-template-columns:repeat(2,1fr);border-top:1px solid #d9d6cc}}
 </style>
 
 <header class="show">
   <div class="wrap topbar">
     <div class="me"><b>조안나</b><span>직접 기획하고 실제로 운영해 본 프로젝트</span></div>
-    <nav class="pills" aria-label="분야별 보기"><a class="t-ai" href="/portfolio/ai">AI · 개발</a><a class="t-fin" href="/portfolio/fin">데이터 · 금융</a><a class="t-ops" href="/portfolio/ops">관리 · SCM</a></nav>
+    <nav class="pills" aria-label="분야별 보기"><a class="t-ai" href="/portfolio/ai">AI · 개발</a><a class="t-fin" href="/portfolio/mart">DBE · 데이터</a><a class="t-ops" href="/portfolio/ops">관리 · SCM</a><a class="t-code" href="#code">GitHub 코드</a></nav>
   </div>
   <div class="wrap wall">
     <a class="wt p2 phone" href="/portfolio/nahwa"><div class="wm"><img class="poster" src="/static/portfolio/reel/nahwa_agent.jpg" alt=""><video data-auto data-src="/static/portfolio/reel/nahwa_agent.mp4" muted loop playsinline preload="none" poster="/static/portfolio/reel/nahwa_agent.jpg"></video><span class="live"><i></i>LIVE APP</span></div><div class="wl"><b>AI 에이전트 나화몬</b><span>말 한마디로 화장대 정리 · 확인을 누른 뒤에만 실행</span><em class="go">자세히 보기 →</em></div></a>
-    <a class="wt s1" href="/portfolio/svs"><div class="wm"><img class="poster" src="/static/portfolio/reel/svs_ai_a.jpg" alt=""><video data-auto data-src="/static/portfolio/reel/svs_ai_a.mp4" data-alt="/static/portfolio/reel/svs_ai_b.mp4" muted playsinline preload="none" poster="/static/portfolio/reel/svs_ai_a.jpg"></video><span class="live"><i></i>AI VIDEO</span></div><div class="wl"><b>Science Visual Studio</b><span>논문 속 나노입자를 AI 영상으로 설명 · 측정값 아님</span><em class="go">자세히 보기 →</em></div></a>
-    <div class="wt panel"><div class="prof"><div class="pid"><b>조안나</b></div><dl class="pdl"><dt>자격</dt><dd>ADsP 데이터분석 준전문가 · SQLD SQL 개발자</dd><dt>경력</dt><dd>㈜디지털포토 물류팀 (1년 7개월) · ㈜유베이스 카카오뱅크 비대면 계좌 인증 (야간팀, 2025.11 ~ 2026.01)</dd><dt>어학</dt><dd>TOEIC Speaking IH (150) · 2025.06.08</dd><dt>개발</dt><dd>나화 1인 개발 · 운영 (Google Play 출시) · 팀 ERP DB 설계</dd></dl></div><div class="ph">한눈에 보기</div><dl><dt>할 수 있는 일</dt><dd class="can"><span>LLM 서비스 운영</span><span>DB 설계 · SQL</span><span>데이터 품질 · 대사</span><span>업무 자동화</span><span>3D 과학 시각화</span></dd><dt>AI</dt><dd>Gemini API · Function calling · Claude Code · PyTorch</dd><dt>백엔드</dt><dd>Python · FastAPI · SQLAlchemy · pytest</dd><dt>데이터</dt><dd>MySQL · SQL · pandas · 엑셀</dd><dt>프런트엔드</dt><dd>React · TypeScript · Three.js · Blender</dd><dt>운영</dt><dd>Linux 배포 · Google Play · Git</dd></dl><div class="pn"><div><b>57명</b><span>직접 만든 앱 나화를 써 본 테스터</span></div><div><b>49문항 중 47</b><span>AI 에이전트 평가 문항 통과</span></div><div><b>1.94배</b><span>팀 엑셀에서 찾은 과대 집계된 주문 수량</span></div></div></div>
+    <a class="wt s1" href="/portfolio/svs"><div class="wm"><img class="poster" src="/static/portfolio/reel/svs_ai_a.jpg" alt=""><video data-auto data-src="/static/portfolio/reel/svs_ai_a.mp4" data-alt="/static/portfolio/reel/svs_ai_b.mp4" muted playsinline preload="none" poster="/static/portfolio/reel/svs_ai_a.jpg"></video><span class="live"><i></i>AI VIDEO</span></div><div class="wl"><b>논문을 넣으면, AI가 읽고 영상으로</b><span>전문 문서에 적힌 값과 문장을 근거로 장면을 구성 · SVS</span><em class="go">자세히 보기 →</em></div></a>
+    <div class="wt panel"><div class="prof"><div class="pid"><b>조안나</b></div><dl class="pdl"><dt>자격</dt><dd>ADsP 데이터분석 준전문가 · SQLD SQL 개발자</dd><dt>교육</dt><dd>MBC컴퓨터아카데미 AI+X 융복합 과정 (2026.09 ~ 2027.02 수료 예정) · 삼성전자서비스씨에스 고객응대 교육 및 실습 (2024.06 ~ 08)</dd><dt>어학</dt><dd>TOEIC Speaking IH (150) · 2025.06.08</dd><dt>개발</dt><dd>나화 1인 개발 · 운영 (Google Play 출시) · 팀 ERP DB 설계</dd></dl></div><div class="ph">한눈에 보기</div><dl><dt>할 수 있는 일</dt><dd class="can"><span>LLM 서비스 운영</span><span>DB 설계 · SQL</span><span>데이터 품질 · 대사</span><span>업무 자동화</span><span>3D 과학 시각화</span></dd><dt>AI</dt><dd>Gemini API · Function calling · Claude Code · PyTorch</dd><dt>백엔드</dt><dd>Python · FastAPI · SQLAlchemy · pytest</dd><dt>데이터</dt><dd>MySQL · SQL · pandas · 엑셀</dd><dt>프런트엔드</dt><dd>React · TypeScript · Three.js · Blender</dd><dt>운영</dt><dd>Linux 배포 · Google Play · Git</dd></dl></div>
     <a class="wt x1 sheet" href="/portfolio/ops"><div class="wm"><img class="still" src="/static/portfolio/reel/excel_stock.png" alt=""><span class="live still-b">EXCEL</span></div><div class="wl"><b>엑셀 자동화 템플릿</b><span>입고 · 판매만 적으면 재고와 재주문 알림까지 자동 (예시 데이터)</span><em class="go">자세히 보기 →</em></div></a>
-    <a class="wt x2" href="/portfolio/mart"><div class="wm"><img class="still" src="/static/portfolio/reel/team_dashboard.jpg" alt=""><span class="live still-b">TEAM</span></div><div class="wl"><b>팀 · 뷰티 B2B 수요예측 ERP</b><span>재고 · 수요 예측 대시보드 화면 설계 · DB 설계 담당</span><em class="go">자세히 보기 →</em></div></a>
+    <a class="wt x2 light" href="/portfolio/mart"><div class="wm"><img class="poster" src="/static/portfolio/reel/team_app.jpg" alt=""><video data-auto data-src="/static/portfolio/reel/team_app.mp4" muted loop playsinline preload="none" poster="/static/portfolio/reel/team_app.jpg"></video><span class="live"><i></i>TEAM</span></div><div class="wl"><b>팀 · 화장품 유통 재고 관리</b><span>대시보드 화면 설계와 DB 설계 담당</span><em class="go">자세히 보기 →</em></div></a>
   </div>
   <div class="wrap cue"><span>화면은 자동으로 재생됩니다 · 누르면 프로젝트로</span><a href="#strengths">강점 한눈에 보기 ↓</a></div>
 </header>
 <div class="strip" id="strengths"><div class="wrap">
   <a class="t-ai" href="/portfolio/ai"><div class="lab">AI · 서비스 개발</div><div class="big">직접 운영 중인 LLM 서비스</div><p>직접 만든 AI 에이전트를 테스터 57명이 사용. 평가 문항 49개 중 47개 통과, 응답 시간을 30~160초에서 약 1초로 단축</p><span class="go">운영하는 AI 보기 →</span></a>
-  <a class="t-fin" href="/portfolio/fin"><div class="lab">데이터 · 금융</div><div class="big">끝까지 맞춰 보는 데이터</div><p>기존 집계 1,764행을 한 줄씩 대조해, 1.94배 과대 집계된 지표와 타깃 누수(target leakage)가 있던 열을 찾아냄</p><span class="go">맞는 숫자 보기 →</span></a>
+  <a class="t-fin" href="/portfolio/mart"><div class="lab">DBE · 데이터</div><div class="big">DB 복구, 튜닝, 이전</div><p>지운 데이터 복구, 트랜잭션과 잠금, 인덱스, SQLite에서 MySQL로 옮긴 과정</p><span class="go">DBE 포트폴리오 보기 →</span></a>
   <a class="t-ops" href="/portfolio/ops"><div class="lab">관리 · SCM · 경영지원</div><div class="big">현장을 아는 업무 자동화</div><p>물류팀 1년 7개월 경험을 입고 · 출고 · 재고 DB 설계와 엑셀 자동화 템플릿으로 연결</p><span class="go">현장과 자동화 보기 →</span></a>
 </div></div>
 
 <main class="wrap">
   <section id="work">
     <div class="head reveal"><h2>프로젝트</h2><span>각 페이지는 그 서비스의 화면 디자인을 따릅니다</span></div>
-    <div class="grid4"><a class="card reveal" href="/portfolio/nahwa" style="--bgc:#FFE9B8;--ac:#B9792E"><div class="vis"><img src="/static/portfolio/nahwa_demo_poster.jpg" alt="" loading="lazy" style="object-fit:contain"></div><div class="bd"><span class="tg">AI AGENT · 운영 · 앱 출시</span><h3>나화 · 화장대 비서</h3><p>사진 한 장 등록, 말로 시키는 AI 에이전트. 확인 → 실행 → 되돌리기</p><span class="num">평가셋 47/49 · 테스터 57명</span></div></a><a class="card reveal" href="/portfolio/svs" style="--bgc:#0B1119;--ac:#2F86B4"><div class="vis"><img src="/static/portfolio/svs/assets/hero.jpg" alt="" loading="lazy"></div><div class="bd"><span class="tg">SCIENTIFIC DATA · 3D</span><h3>Science Visual Studio</h3><p>논문 · 실험 데이터를 값 그대로 3D와 영상으로</p><span class="num">테스트 825 + 286</span></div></a><a class="card reveal" href="/portfolio/mart" style="--bgc:#E2F1EE;--ac:#0F6E66"><div class="vis"><svg viewBox="0 0 320 240" width="78%" aria-hidden="true" style="max-width:300px"><g font-family="JetBrains Mono,monospace" font-size="12">
-<rect x="20" y="14" width="280" height="34" rx="8" fill="#fff" stroke="#CFE0D9"/><text x="34" y="36" fill="#0F6E66" font-weight="600">SOURCE</text><text x="286" y="36" fill="#4E5E57" text-anchor="end">3,764행</text>
-<rect x="20" y="70" width="280" height="34" rx="8" fill="#fff" stroke="#0F6E66"/><text x="34" y="92" fill="#0F6E66" font-weight="600">BRONZE</text><text x="286" y="92" fill="#4E5E57" text-anchor="end">소스 그대로</text>
-<rect x="20" y="126" width="280" height="34" rx="8" fill="#fff" stroke="#0F6E66"/><text x="34" y="148" fill="#0F6E66" font-weight="600">SILVER</text><text x="286" y="148" fill="#4E5E57" text-anchor="end">입고 · 판매</text>
-<rect x="20" y="182" width="280" height="34" rx="8" fill="#fff" stroke="#0F6E66"/><text x="34" y="204" fill="#0F6E66" font-weight="600">GOLD</text><text x="286" y="204" fill="#4E5E57" text-anchor="end">마트 5개 · 검사 21</text>
-<g stroke="#0F6E66" stroke-width="2"><line x1="160" y1="48" x2="160" y2="70"/><line x1="160" y1="104" x2="160" y2="126"/><line x1="160" y1="160" x2="160" y2="182"/></g></g></svg></div><div class="bd"><span class="tg">DATA MART · 품질</span><h3>B2B 데이터 마트</h3><p>실제 거래 데이터로 운영 DB와 분석 마트 설계</p><span class="num">기존 집계 1,764행과 대조</span></div></a><a class="card reveal" href="/portfolio/dl" style="--bgc:#F1F3FA;--ac:#2E3A8C"><div class="vis"><svg viewBox="0 0 380 210" width="86%" aria-hidden="true" style="max-width:340px"><line x1="40" x2="360" y1="180" y2="180" stroke="#B7BCC8"/>
-<polyline points="40,30.8 104,149.3 168,165.4 232,174.2 296,178.5 360,179.6" fill="none" stroke="#257de0" stroke-width="3"/>
-<polyline points="40,134.5 104,134.9 168,105.7 232,121.3 296,119.8 360,117.3" fill="none" stroke="#f47230" stroke-width="3" stroke-dasharray="7 5"/></svg></div><div class="bd"><span class="tg">DEEP LEARNING · 점검</span><h3>DistilBERT 파인튜닝</h3><p>정확도 98%가 어디서 나오는지 baseline과 비교</p><span class="num">짧은 글에서 87.2%까지 떨어지는 약점 확인</span></div></a></div>
+    <div class="grid4"><a class="card reveal" href="/portfolio/nahwa" style="--bgc:#FFE9B8;--ac:#B9792E"><div class="vis"><img src="/static/portfolio/nahwa_demo_poster.jpg" alt="" loading="lazy" style="object-fit:contain"></div><div class="bd"><span class="tg">AI AGENT · 운영 · 앱 출시</span><h3>나화 · 화장대 비서</h3><p>사진 한 장 등록, 말로 시키는 AI 에이전트. 확인 → 실행 → 되돌리기</p><span class="num">평가셋 47/49 · 테스터 57명</span></div></a><a class="card reveal" href="/portfolio/svs" style="--bgc:#0B1119;--ac:#2F86B4"><div class="vis"><img src="/static/portfolio/svs/assets/hero.jpg" alt="" loading="lazy"></div><div class="bd"><span class="tg">SCIENTIFIC DATA · 3D</span><h3>SVS · AI 논문 3D 시각화</h3><p>AI가 논문을 읽고, 적힌 값을 근거로 3D와 영상을 만드는 플랫폼</p><span class="num">테스트 970 + 372</span></div></a><a class="card reveal" href="/portfolio/mart" style="--bgc:#E6ECF8;--ac:#2456D6"><div class="vis"><img src="/static/portfolio/reel/card_team.jpg" alt="재고 관리 시스템 대시보드 화면" loading="lazy" style="object-position:left top"></div><div class="bd"><span class="tg">MYSQL · 복구와 튜닝</span><h3>DBE · 데이터 복구와 연결</h3><p>백업과 시점 복구, 트랜잭션과 잠금, 인덱스, SQLite에서 MySQL로 이전</p><span class="num">지운 10,030행 복구</span></div></a><a class="card reveal" href="/portfolio/dl" style="--bgc:#F1F3FA;--ac:#2E3A8C"><div class="vis"><img src="/static/portfolio/reel/card_colab.png" alt="Colab에서 출력한 학습 손실 그래프" loading="lazy" style="object-fit:contain;padding:14px;background:#fff"></div><div class="bd"><span class="tg">AI · 모델 검증</span><h3>AI 모델 학습 · 검증</h3><p>정확도 98%인 모델 두 개를 baseline과 비교해 약점 확인</p><span class="num">설문 모델 AUC 0.995 → 0.705</span></div></a></div>
+  </section>
+
+  <section id="code">
+    <div class="head reveal"><h2>GitHub 코드</h2></div>
+    <ul class="code"><li><div><b>화장품 유통 회사 재고 DB</b><span>팀 프로젝트</span></div><p><a href="https://github.com/jamm-king/AI-X-semi-project-team3/tree/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/models">테이블 모델</a><a href="https://github.com/jamm-king/AI-X-semi-project-team3/blob/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/repositories/outbound.py">출고와 잠금</a><a href="https://github.com/jamm-king/AI-X-semi-project-team3/blob/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/uploads/processor.py">엑셀 업로드</a></p><a class="repo" href="https://github.com/jamm-king/AI-X-semi-project-team3">GitHub 저장소</a></li><li><div><b>나화</b><span>개인 프로젝트</span></div><p><a href="https://github.com/anna1129-creator/nahwa/blob/main/ai/agent/loop.py">AI 에이전트 실행</a><a href="https://github.com/anna1129-creator/nahwa/blob/main/db/schema.py">DB 구조와 변경</a><a href="https://github.com/anna1129-creator/nahwa/tree/main/tests">테스트</a></p><a class="repo" href="https://github.com/anna1129-creator/nahwa">GitHub 저장소</a></li><li><div><b>SVS</b><span>개인 프로젝트</span></div><p><a href="https://github.com/anna1129-creator/Science-visual/blob/main/backend/app/papers/quotes.py">논문 원문 대조</a><a href="https://github.com/anna1129-creator/Science-visual/blob/main/backend/app/storyboard/build.py">영상 장면 구성</a><a href="https://github.com/anna1129-creator/Science-visual/blob/main/backend/app/costs/service.py">비용 승인</a></p><a class="repo" href="https://github.com/anna1129-creator/Science-visual">GitHub 저장소</a></li></ul>
   </section>
 
   <section id="field">
-    <div class="head reveal"><h2>개발 전, 현장에서</h2><span>확인이 빠진 곳에서 실수가 난다는 것을 배운 곳</span></div>
-    <div class="field reveal">
+    <div class="head reveal"><h2>교육과 경력</h2></div>
+    <div class="field f3 reveal">
+      <div><span class="y">2026.09 ~ 2027.02</span><b>MBC컴퓨터아카데미 · 기업맞춤형 AI+X 융복합 인재 양성 과정</b><p>팀 프로젝트에서 MySQL DB 설계와 엑셀 업로드 담당 · 2027.02 수료 예정</p></div>
       <div><span class="y">2025.11 ~ 2026.01</span><b>㈜유베이스 · 카카오뱅크 비대면 계좌 영상통화 인증 (야간팀)</b><p>AI 일치율만 보지 않고, 절차대로 증빙을 다시 확인한 뒤 승인</p></div>
+      <div><span class="y">2024.06 ~ 2024.08</span><b>삼성전자서비스씨에스 · 고객응대 교육 및 실습 (344시간)</b><p>전화 상담, A/S 접수, 전산 입력</p></div>
+    </div>
+    <div class="field f2 reveal">
       <div><span class="y">2024.11 ~ 2026.06</span><b>㈜디지털포토 물류팀 1년 7개월</b><p>분류, 포장, 택배사 연결, 출고 전 불량품 선별 · 계약직 최대 기간을 채워 만기까지 근무</p></div>
       <div><span class="y">2024.10 ~ 2025.10</span><b>음악학원 담임 · 개인 레슨 (프리랜서, 물류팀 근무와 병행)</b><p>수강생 모집과 상담, 월말 평가 보고서. 가장 많았던 달 33명</p></div>
-      <div><span class="y">2024.06 ~ 2024.08</span><b>삼성전자서비스씨에스 실습</b><p>전화 상담, A/S 접수, 전산 입력 344시간</p></div>
     </div>
   </section>
 
 
   <section id="about">
-    <div class="head reveal"><h2>배경</h2></div>
+    <div class="head reveal"><h2>자격</h2></div>
     <div class="facts2 reveal"><dl>
-<dt>교육</dt><dd>기업맞춤형 AI+X 융복합 인재 양성 과정 (2026.09 ~ 2027.02 수료 예정)</dd>
-<dt>자격</dt><dd>ADsP 데이터분석 준전문가 (2026.11) · SQLD SQL 개발자 (2026.12)</dd>
+<dt>자격증</dt><dd>SQLD SQL 개발자 (2026.12)<br>ADsP 데이터분석 준전문가 (2026.11)</dd>
+<dt>어학</dt><dd>TOEIC Speaking IH (150)</dd>
 </dl><dl>
-<dt>더 보기</dt><dd><a href="https://nahwa.pythonanywhere.com/demo" target="_blank" rel="noopener">나화 체험판</a> · <a href="/portfolio/data">데이터 점검 보고서</a></dd>
-<dt>개발 방식</dt><dd>기능, 화면 흐름, 데이터 구조, 완료 기준은 직접 정했고, 코드 작성에는 Claude Code를 썼습니다. 결과는 테스트와 직접 사용으로 확인한 뒤에만 받아들였습니다.</dd>
+<dt>어학연수</dt><dd>미국 텍사스 Carpenter Elementary School 4학년<br>미국 텍사스 Clear Lake Christian School 6학년</dd>
 </dl></div>
   </section>
 </main>
-<footer><div class="wrap"><span>조안나 포트폴리오</span><span><a href="/portfolio">전체 보기</a> · <a href="/portfolio/ai">AI · 개발</a> · <a href="/portfolio/fin">데이터 · 금융</a> · <a href="/portfolio/ops">관리 · SCM</a></span></div></footer>
+<footer><div class="wrap"><span>조안나 포트폴리오</span><span><a href="/portfolio">전체 보기</a> · <a href="/portfolio/ai">AI · 개발</a> · <a href="/portfolio/mart">DBE · 데이터</a> · <a href="/portfolio/ops">관리 · SCM</a></span></div></footer>
 <script>
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

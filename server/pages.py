@@ -52,8 +52,14 @@ def portfolio():
                         headers={"Cache-Control": "no-cache"})
 
 
+MOVED_PORTFOLIOS = dict.fromkeys(("acct", "biz", "buy", "dx", "entry", "hr", "pm", "sales", "scm"), "/portfolio")
+MOVED_PORTFOLIOS["fin"] = "/portfolio/mart"
+
+
 @router.get("/portfolio/{name}", include_in_schema=False)
 def portfolio_page(name: str):
+    if name in MOVED_PORTFOLIOS:
+        return RedirectResponse(MOVED_PORTFOLIOS[name], status_code=302)
     if re.fullmatch(r"[a-z]+", name):
         for folder in settings.portfolio_dirs():
             page = os.path.join(folder, name, "index.html")

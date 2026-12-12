@@ -2,10 +2,10 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="DistilBERT 파인튜닝 학습에서 손실 곡선으로 찾은 과적합 조치와, 정확도 98% 뒤의 글 길이 단서를 점검한 기록">
-<meta property="og:title" content="DistilBERT 파인튜닝 점검 · 조안나 포트폴리오">
+<meta name="description" content="정확도 98%인 설문 모델과 DistilBERT 텍스트 모델에서 타깃 누수, 과적합, 글 길이 단서를 찾은 기록">
+<meta property="og:title" content="AI 모델 학습 · 검증 · 조안나 포트폴리오">
 <link rel="icon" href="/static/icon-192.png">
-<title>DistilBERT 파인튜닝 학습 · 조안나 포트폴리오</title>
+<title>AI 모델 학습 · 검증 · 조안나 포트폴리오</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
@@ -28,7 +28,7 @@
   --code-ink: #E6E8F0;
   --serif: "Noto Serif KR", "AppleMyungjo", serif;
   --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --mono: "JetBrains Mono", ui-monospace, Consolas,"Noto Sans KR","Malgun Gothic",monospace;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -142,25 +142,26 @@ footer { margin-top: 40px; text-align: center; font-size: 13px; color: var(--ink
   <a class="home" href="/portfolio">조안나 포트폴리오</a>
   <nav aria-label="다른 프로젝트">
     <a href="/portfolio/nahwa">나화 · AI 에이전트</a>
-    <a href="/portfolio/mart">B2B 데이터 마트</a>
-    <a href="/portfolio/svs">Science Visual Studio</a>
+    <a href="/portfolio/mart">DBE · 데이터 복구와 연결</a>
+    <a href="/portfolio/svs">SVS · AI 논문 3D 시각화</a>
   </nav>
 </div></div>
 
 <article>
   <div class="head">
-    <div class="label">DEEP LEARNING · NLP · PYTORCH</div>
-    <h1>DistilBERT 파인튜닝 학습: 손실 곡선으로 과적합을 잡고, 정확도 98% 뒤의 약점까지 확인했습니다</h1>
+    <div class="label">AI · 모델 학습과 검증</div>
+    <h1>우울 위험 예측 모델 학습과 검증</h1>
     <p class="byline">2026.11 · 개인 (학원 정시평가 과제 + 과제 이후 점검) · PyTorch · Hugging Face Transformers · Google Colab GPU (Tesla T4)</p>
   </div>
 
   <div class="abstract">
     <b class="t">요약</b>
+    <p>학원 과제로 만든 우울 위험 예측 모델 두 개의 정확도가 모두 98%였습니다. <b>설문 모델(RandomForest)</b>은 '건강 상태' 열 하나를 빼자 AUC가 <b>0.995 → 0.705</b>로 떨어졌습니다. 아래 그림과 2장부터는 <b>텍스트 모델(DistilBERT)</b>입니다.</p>
     <p>Reddit 글 7,650건으로 <b>distilbert-base-uncased</b>를 파인튜닝했습니다. train loss가 0.0007까지 내려가는 동안 validation loss는 올라가는 과적합을 확인하고, 드롭아웃, weight decay, early stopping으로 <b>test loss를 0.0859 → 0.0566</b>으로 낮췄습니다. 이어서 정확도 98.0%를 baseline과 비교해 보니 <b>"29단어를 넘으면 우울" 규칙 하나가 87.5%</b>를 맞혔고, 오답 31건은 모두 짧은 글이었습니다. 그래서 이 모델의 성능은 전체 정확도가 아니라 <b>글 길이별 정확도</b>로 보고합니다.</p>
   </div>
 
   <div class="nums">
-    <div><b>66,955,010</b><span>파인튜닝한 파라미터 수</span></div>
+    <div><b>0.995 → 0.705</b><span>설문 모델 AUC, 건강 상태 열을 뺐을 때</span></div>
     <div><b>0.0859 → 0.0566</b><span>과적합 조치 전후 test loss</span></div>
     <div><b>98.0%</b><span>테스트 1,530건 정확도 (오답 31건)</span></div>
     <div><b>87.2%</b><span>29단어 이하 우울 글에서의 정확도</span></div>
@@ -170,7 +171,7 @@ footer { margin-top: 40px; text-align: center; font-size: 13px; color: var(--ink
       <figcaption><b>모델 흐름</b><span>학습 5,508 · 검증 612 · 테스트 1,530 (층화 분할)</span></figcaption>
       <svg viewBox="0 0 480 100" role="img" aria-label="Reddit 글 7,650건을 최대 128 토큰으로 바꿔 DistilBERT 로 우울과 아님 두 가지로 분류">
         <defs><marker id="dlA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker></defs>
-        <rect x="0" y="20" width="100" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="50.0" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent)">Reddit 글</text><text x="50.0" y="66" text-anchor="middle" font-size="11" fill="var(--ink-2)">7,650건</text><path d="M102 51 h14" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#dlA)"/><rect x="120" y="20" width="100" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="170.0" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent)">토큰화</text><text x="170.0" y="66" text-anchor="middle" font-size="11" fill="var(--ink-2)">최대 128 토큰</text><path d="M222 51 h14" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#dlA)"/><rect x="240" y="20" width="124" height="62" rx="10" fill="var(--accent)" stroke="#fff" stroke-width="1.2"/><text x="302.0" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">DistilBERT</text><text x="302.0" y="66" text-anchor="middle" font-size="11" fill="var(--ink-2)">6,695만 파라미터</text><path d="M366 51 h14" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#dlA)"/><rect x="384" y="20" width="96" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="432.0" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent)">우울 / 아님</text><text x="432.0" y="66" text-anchor="middle" font-size="11" fill="var(--ink-2)">2개 분류</text>
+        <rect x="0" y="20" width="100" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="50.0" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent)">Reddit 글</text><text x="50.0" y="66" text-anchor="middle" font-size="11" fill="var(--ink-2)">7,650건</text><path d="M102 51 h14" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#dlA)"/><rect x="120" y="20" width="100" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="170.0" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent)">토큰화</text><text x="170.0" y="66" text-anchor="middle" font-size="11" fill="var(--ink-2)">최대 128 토큰</text><path d="M222 51 h14" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#dlA)"/><rect x="240" y="20" width="124" height="62" rx="10" fill="var(--accent)" stroke="#fff" stroke-width="1.2"/><text x="302.0" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">DistilBERT</text><text style="fill:#fff" x="302.0" y="66" text-anchor="middle" font-size="11" >6,695만 파라미터</text><path d="M366 51 h14" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#dlA)"/><rect x="384" y="20" width="96" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="432.0" y="46" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent)">우울 / 아님</text><text x="432.0" y="66" text-anchor="middle" font-size="11" fill="var(--ink-2)">2개 분류</text>
       </svg>
     </figure>
     <figure class="dv-card">
@@ -193,8 +194,32 @@ footer { margin-top: 40px; text-align: center; font-size: 13px; color: var(--ink
     </figure>
   </div>
 
+  <section id="survey">
+    <h2><span class="no">01</span>설문 모델의 타깃 누수</h2>
+    <p>대학생 설문 4,464명으로 RandomForest를 학습했고 테스트 정확도는 98%였습니다. 사람의 상태를 이렇게 정확하게 맞히는 것이 이상해 열마다 우울 비율을 확인했습니다. '건강 상태'가 Critical인 634명은 모두 우울, Good인 1,162명은 모두 우울이 아니었습니다.</p>
+    <div class="cols">
+      <figure>
+        <svg viewBox="0 0 430 150" role="img" aria-label="건강 상태별 우울 비율. Critical 100%, Abnormal 54.9%, Normal 4.6%, Good 0%" style="width:100%;height:auto"><text x="0" y="16" font-size="11.5" fill="var(--ink-2)">Critical · 634명</text><rect x="0" y="22" width="360" height="12" rx="3" fill="var(--grid)"/><rect x="0" y="22" width="360.0" height="12" rx="3" fill="var(--series-2)"/><text x="370" y="32" font-size="12" font-weight="700" fill="var(--ink)">100%</text><text x="0" y="52" font-size="11.5" fill="var(--ink-2)">Abnormal · 881명</text><rect x="0" y="58" width="360" height="12" rx="3" fill="var(--grid)"/><rect x="0" y="58" width="197.64" height="12" rx="3" fill="var(--series-2)"/><text x="370" y="68" font-size="12" font-weight="700" fill="var(--ink)">54.9%</text><text x="0" y="88" font-size="11.5" fill="var(--ink-2)">Normal · 1,787명</text><rect x="0" y="94" width="360" height="12" rx="3" fill="var(--grid)"/><rect x="0" y="94" width="16.56" height="12" rx="3" fill="var(--series-1)"/><text x="370" y="104" font-size="12" font-weight="700" fill="var(--ink)">4.6%</text><text x="0" y="124" font-size="11.5" fill="var(--ink-2)">Good · 1,162명</text><rect x="0" y="130" width="360" height="12" rx="3" fill="var(--grid)"/><rect x="0" y="130" width="0.0" height="12" rx="3" fill="var(--series-1)"/><text x="370" y="140" font-size="12" font-weight="700" fill="var(--ink)">0%</text></svg>
+        <figcaption><b>그림 1</b>건강 상태별 우울 비율</figcaption>
+      </figure>
+      <div class="tbl"><table>
+        <thead><tr><th>구성</th><th class="n">AUC</th><th class="n">정확도</th></tr></thead>
+        <tbody>
+          <tr><td>처음 모델</td><td class="n">0.9946</td><td class="n">97.98%</td></tr>
+          <tr class="hl"><td>건강 상태를 뺀 모델</td><td class="n">0.7052</td><td class="n">73.68%</td></tr>
+          <tr><td>건강 상태만 보는 규칙</td><td class="n">—</td><td class="n">89.70%</td></tr>
+          <tr><td>모두 '아님'으로 예측</td><td class="n">—</td><td class="n">73.12%</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="callout">
+      <b class="t">발견과 결정</b>
+      <p>건강 상태를 빼면 모두 '아님'으로 예측한 것과 정확도가 거의 같았습니다. 정답이 입력에 섞인 타깃 누수(target leakage)로 판단하고, 이 모델을 위험 판별에 쓰지 않기로 했습니다. 데이터 출처, 품질 점검, SQL 쿼리 13개는 <a href="/portfolio/data">전체 보고서</a>에 있습니다.</p>
+    </div>
+  </section>
+
   <section id="data">
-    <h2><span class="no">01</span>데이터 준비</h2>
+    <h2><span class="no">02</span>텍스트 모델: 데이터 준비</h2>
     <p>Kaggle의 Reddit 글 7,731건에서 같은 글 81건을 지워 7,650건을 남겼습니다. 지우지 않으면 테스트 글 27건이 학습 데이터에도 들어가 성능이 부풀려집니다. 결측과 라벨이 엇갈린 중복은 0건이었습니다.</p>
     <div class="cols">
       <div class="tbl"><table>
@@ -218,7 +243,7 @@ footer { margin-top: 40px; text-align: center; font-size: 13px; color: var(--ink
   </section>
 
   <section id="overfit">
-    <h2><span class="no">02</span>과적합 진단과 조치</h2>
+    <h2><span class="no">03</span>과적합 진단과 조치</h2>
     <p>먼저 정규화 없이 6 epoch를 고정으로 학습했습니다. train loss는 계속 내려갔지만 validation loss는 2 epoch 뒤부터 올라갔습니다. 분류 머리에 드롭아웃 0.3, weight decay 0.01을 넣고, validation loss가 나빠지면 멈춘 뒤 <b>validation loss가 가장 낮던 상태로 되돌리는</b> early stopping을 직접 구현했습니다.</p>
     <figure>
       <div class="viz" id="lossViz">
@@ -229,10 +254,10 @@ footer { margin-top: 40px; text-align: center; font-size: 13px; color: var(--ink
         </div>
         <div class="tip" id="lossTip" role="status"></div>
       </div>
-      <figcaption><b>그림 1</b>Colab 학습 로그의 epoch 별 손실을 그대로 옮겨 그렸습니다. 두 그래프의 세로축 범위는 같습니다.</figcaption>
+      <figcaption><b>그림 2</b>Colab 학습 로그의 epoch 별 손실을 그대로 옮겨 그렸습니다. 두 그래프의 세로축 범위는 같습니다.</figcaption>
     </figure>
     <details>
-      <summary>그림 1을 표로 보기</summary>
+      <summary>그림 2을 표로 보기</summary>
       <div class="tbl"><table>
         <thead><tr><th>학습</th><th class="n">epoch</th><th class="n">train loss</th><th class="n">validation loss</th><th class="n">검증 정확도</th></tr></thead>
         <tbody id="lossTable"></tbody>
@@ -264,7 +289,7 @@ footer { margin-top: 40px; text-align: center; font-size: 13px; color: var(--ink
   </section>
 
   <section id="eval">
-    <h2><span class="no">03</span>평가</h2>
+    <h2><span class="no">04</span>평가</h2>
     <div class="cols">
       <div class="tbl"><table>
         <thead><tr><th>라벨</th><th class="n">정밀도</th><th class="n">재현율</th><th class="n">F1</th><th class="n">글 수</th></tr></thead>
@@ -276,20 +301,20 @@ footer { margin-top: 40px; text-align: center; font-size: 13px; color: var(--ink
       </table></div>
       <figure>
         <img src="/static/portfolio/data/assets/dl_confusion.png" alt="텍스트 모델 혼동 행렬. 우울 아님을 우울로 7건, 우울을 아님으로 24건 틀림" loading="lazy">
-        <figcaption><b>그림 2</b>Colab 출력 그대로. 오답 31건 중 24건이 우울 글을 놓친 경우입니다.</figcaption>
+        <figcaption><b>그림 3</b>Colab 출력 그대로. 오답 31건 중 24건이 우울 글을 놓친 경우입니다.</figcaption>
       </figure>
     </div>
   </section>
 
   <section id="doubt">
-    <h2><span class="no">04</span>정확도 98%를 의심하기</h2>
+    <h2><span class="no">05</span>정확도 98%를 의심하기</h2>
     <p>틀린 글을 읽어 보니 <q>i ve given up</q>처럼 짧은 글이 많았습니다. 데이터 설명에는 글을 어느 게시판에서 모았는지 나와 있지 않아, 라벨별로 글을 비교하고 같은 테스트 1,530건에서 baseline들과 성능을 비교했습니다.</p>
     <figure>
       <div class="viz bars" id="baseViz">
         <svg id="baseChart" viewBox="0 0 760 250" role="img" aria-label="같은 테스트 1,530건에서 방법별 정확도. 한쪽으로만 예측 50.8%, 단어 규칙 70.5%, 글 길이 규칙 87.5%, TF-IDF 로지스틱 회귀 95.8%, DistilBERT 98.0%"></svg>
         <div class="tip" id="baseTip" role="status"></div>
       </div>
-      <figcaption><b>그림 3</b>같은 테스트 1,530건에서 방법별 정확도. 글 길이 규칙의 기준(29단어)은 학습용 5,508건에서 가장 잘 가르는 길이로 정했습니다.</figcaption>
+      <figcaption><b>그림 4</b>같은 테스트 1,530건에서 방법별 정확도. 글 길이 규칙의 기준(29단어)은 학습용 5,508건에서 가장 잘 가르는 길이로 정했습니다.</figcaption>
     </figure>
     <div class="cols">
       <div class="tbl"><table>
@@ -317,7 +342,7 @@ footer { margin-top: 40px; text-align: center; font-size: 13px; color: var(--ink
   </section>
 
   <section id="serve">
-    <h2><span class="no">05</span>서비스 연결</h2>
+    <h2><span class="no">06</span>서비스 연결</h2>
     <p>저장한 모델을 FastAPI의 <code>POST /predict-text</code>로 연결하고, 설문 예측과 한 화면에서 쓰게 했습니다. 서비스 폴더의 모델로 같은 분할을 다시 예측해 정확도 0.9797, 오답 31건으로 Colab 결과와 같은지 확인했습니다.</p>
     <div class="examples">
       <div class="ex"><b>96.2%</b><div><q>I can't sleep anymore and I feel like a burden to everyone around me.</q><span>우울한 글일 확률</span></div></div>
@@ -328,7 +353,7 @@ footer { margin-top: 40px; text-align: center; font-size: 13px; color: var(--ink
   </section>
 
   <section id="next">
-    <h2><span class="no">06</span>한계와 다음 단계</h2>
+    <h2><span class="no">07</span>한계와 다음 단계</h2>
     <div class="tbl"><table>
       <thead><tr><th>한계</th><th>개선 방향</th></tr></thead>
       <tbody>
@@ -337,11 +362,10 @@ footer { margin-top: 40px; text-align: center; font-size: 13px; color: var(--ink
         <tr><td>영어 글로 학습</td><td>한국어 데이터를 확보하고 국내 표본으로 다시 검증한 뒤에 적용</td></tr>
       </tbody>
     </table></div>
-    <p>같은 과제의 설문 모델(RandomForest)에서는 '건강 상태' 한 열이 정답을 거의 정하는 타깃 누수를 찾았습니다. 데이터 명세, 품질 점검, SQL 검증까지 담은 전체 보고서는 <a href="/portfolio/data">데이터 점검 보고서</a>에 있습니다.</p>
     <div class="next">
       <a href="/portfolio/nahwa"><span>다음 프로젝트</span><b>나화 · AI 에이전트 운영</b></a>
-      <a href="/portfolio/mart"><span>다음 프로젝트</span><b>B2B 거래 데이터 마트</b></a>
-      <a href="/portfolio/svs"><span>다음 프로젝트</span><b>Science Visual Studio</b></a>
+      <a href="/portfolio/mart"><span>다음 프로젝트</span><b>DBE · 데이터 복구와 연결</b></a>
+      <a href="/portfolio/svs"><span>다음 프로젝트</span><b>SVS · AI 논문 3D 시각화</b></a>
     </div>
   </section>
   <footer>조안나 포트폴리오 · <a href="/portfolio">전체 보기</a></footer>

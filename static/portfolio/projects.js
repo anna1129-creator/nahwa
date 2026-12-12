@@ -1,14 +1,13 @@
 (() => {
   if (document.body && document.body.dataset.job) return;
   const PROJECTS = [
+    { path: "/portfolio/mart", name: "DBE · 데이터 복구와 연결" },
     { path: "/portfolio/nahwa", name: "나화 · AI 에이전트 앱" },
-    { path: "/portfolio/mart", name: "B2B 데이터 마트" },
-    { path: "/portfolio/svs", name: "Science Visual Studio" },
-    { path: "/portfolio/dl", name: "DistilBERT 파인튜닝" },
-    { path: "/portfolio/data", name: "학생 우울 위험 예측" },
+    { path: "/portfolio/svs", name: "SVS · AI 논문 3D 시각화" },
+    { path: "/portfolio/dl", name: "AI 모델 학습 · 검증" },
   ];
   const here = location.pathname.replace(/\/+$/, "") || "/portfolio";
-  const index = PROJECTS.findIndex((p) => p.path === here);
+  const index = PROJECTS.findIndex((p) => p.path === (here === "/portfolio/data" ? "/portfolio/dl" : here));
 
   const style = document.createElement("style");
   style.textContent = `

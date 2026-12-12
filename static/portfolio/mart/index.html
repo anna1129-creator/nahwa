@@ -1,536 +1,426 @@
-<!doctype html>
-<html lang="ko">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="뷰티 B2B 실제 거래 데이터로 Bronze → Silver → Gold 마트를 설계하고 기존 엑셀 집계와 한 줄씩 대조해 과대 집계된 주문 지표와 빠진 0인 주를 찾은 기록">
-<meta property="og:title" content="B2B 거래 데이터 마트 · 조안나 포트폴리오">
-<link rel="icon" href="/static/icon-192.png">
-<title>B2B 거래 데이터 마트 · 조안나 포트폴리오</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
-<style>
-pre, code { font-variant-ligatures: none; }
-:root {
-  color-scheme: light;
-  --paper: #F6F8F6;
-  --sheet: #FFFFFF;
-  --ink: #15211C;
-  --ink-2: #4E5E57;
-  --ink-3: #74837C;
-  --line: #DCE4DF;
-  --line-2: #EBF0EC;
-  --teal: #0F6E66;
-  --teal-2: #138A7F;
-  --teal-soft: #E2F1EE;
-  --good: #1B7A3A;
-  --good-soft: #E3F3E7;
-  --check: #9A4E0B;
-  --check-soft: #FCEFDD;
-  --code-bg: #10201B;
-  --code-ink: #DDEFE8;
-  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBE Control Center · 조안나 포트폴리오</title><meta name="description" content="MySQL 백업과 시점 복구, 복제와 Failback, 이전, 모니터링, 장애 보고서를 정리한 데이터베이스 포트폴리오">
+<meta property="og:title" content="DBE Control Center · 조안나 포트폴리오"><meta name="theme-color" content="#FFFFFF"><link rel="icon" href="/static/icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>/* 토큰 */
+:root{
+  --bg:#FFFFFF;--side:#F8F5F0;--surface:#FCFAF7;--line:#E8E2D9;--line2:#CFC5B8;--text:#2A2521;--text2:#6E645A;--body:#4A423B;
+  --accent:#9A5420;--link:#8F4B19;--tint:#F3EADF;--ok:#3E8052;--warn:#D08E17;--bad:#C22F2F;--bar:#85725E;--mute:#EFE9E0;--code:#FAF7F2;
+  --sans:Inter,"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"JetBrains Mono",Consolas,Menlo,"Pretendard Variable",Pretendard,"Malgun Gothic",monospace;
+  --nav-h:44px;--side-w:240px;--head-h:52px;color-scheme:light
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15.5px/1.7 var(--sans); word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
-a { color: var(--teal); }
-.top { position: sticky; top: 0; z-index: 5; background: rgba(246, 248, 246, .92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.top-in { max-width: 1180px; margin: 0 auto; padding: 10px max(16px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 14px; }
-.crumb { font: 500 13px/1 var(--mono); color: var(--ink-3); text-decoration: none; white-space: nowrap; }
-.crumb:hover { color: var(--teal); }
-.crumb b { color: var(--ink); font-weight: 600; }
-.top nav { margin-left: auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.top nav::-webkit-scrollbar { display: none; }
-.top nav a { font-size: 13px; color: var(--ink-2); text-decoration: none; padding: 5px 10px; border-radius: 6px; white-space: nowrap; }
-.top nav a:hover, .top nav a:focus-visible { background: var(--teal-soft); color: var(--teal); outline: none; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + var(--head-h) + 20px)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.65 var(--sans);word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--link);text-underline-offset:3px;text-decoration-color:#D3B08F}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,h4,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
+code{font-size:.9em;color:#5F4530}
 
-.wrap { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 80px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 44px; }
-.toc { position: sticky; top: 64px; align-self: start; padding-top: 40px; display: grid; gap: 2px; }
-.toc span { font: 600 11px/1 var(--mono); letter-spacing: .08em; color: var(--ink-3); margin-bottom: 10px; }
-.toc a { font-size: 13.5px; color: var(--ink-2); text-decoration: none; padding: 5px 10px; border-left: 2px solid var(--line); }
-.toc a:hover { color: var(--teal); border-left-color: var(--teal); }
-main { min-width: 0; padding-top: 40px; display: grid; gap: 56px; }
+/* 사이드바 */
+.side{position:fixed;inset:var(--nav-h) auto 0 0;z-index:30;display:flex;flex-direction:column;width:var(--side-w);padding:0 0 16px;overflow-y:auto;background:var(--side);border-right:1px solid var(--line)}
+.brand{display:block;padding:15px 20px 14px;border-bottom:1px solid var(--line);color:var(--text);font-weight:700;font-size:14px;line-height:1.35;letter-spacing:.02em;text-decoration:none}
+.brand small{display:block;margin-top:2px;color:var(--text2);font-weight:400;font-size:12.5px;letter-spacing:0}
+.side h2{padding:18px 20px 6px;color:#7A6E62;font-weight:600;font-size:12px}
+.side a:not(.brand){display:flex;align-items:center;min-height:34px;padding:5px 20px 5px 17px;border-left:3px solid transparent;color:var(--body);font-size:14px;line-height:1.35;text-decoration:none}
+.side a:not(.brand):hover{color:var(--text);background:#F1EBE2}
+.side a[aria-current]{border-left-color:var(--accent);background:var(--tint);color:var(--text);font-weight:600}
 
-.kicker { font: 600 12px/1 var(--mono); letter-spacing: .08em; color: var(--teal); text-transform: uppercase; }
-h1 { margin: 12px 0 0; font-size: clamp(30px, 4.6vw, 44px); line-height: 1.22; letter-spacing: -.02em; font-weight: 700; text-wrap: balance; }
-.lede { margin: 16px 0 0; font-size: 17px; color: var(--ink-2); max-width: 46em; text-wrap: pretty; }
-.meta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
-.tag { font: 500 12.5px/1 var(--mono); padding: 6px 9px; border-radius: 6px; background: var(--sheet); border: 1px solid var(--line); color: var(--ink-2); }
-.stats { margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.stat { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 16px 16px 14px; }
-.stat b { display: block; font: 600 28px/1.1 var(--mono); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.stat span { display: block; margin-top: 6px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+/* 위쪽 줄 */
+.top{position:fixed;inset:var(--nav-h) 0 auto var(--side-w);z-index:20;display:flex;align-items:center;gap:24px;height:var(--head-h);padding:0 32px;background:var(--bg);border-bottom:1px solid var(--line);font-size:13.5px}
+.crumb{display:flex;gap:8px;min-width:0;color:var(--text2);white-space:nowrap}
+.crumb b{overflow:hidden;color:var(--text);font-weight:600;text-overflow:ellipsis}
+.top .right{display:flex;gap:20px;margin-left:auto;color:var(--text2);white-space:nowrap}
+.menu{display:none}
+.shade{display:none}
 
-section { scroll-margin-top: 70px; display: grid; gap: 18px; }
-h2 { margin: 0; font-size: 26px; letter-spacing: -.01em; display: flex; gap: 12px; align-items: baseline; }
-h2 .no { font: 600 14px/1 var(--mono); color: var(--teal); }
-h3 { margin: 8px 0 0; font-size: 17px; }
-p { margin: 0; max-width: 72ch; }
-.sub { color: var(--ink-2); font-size: 14.5px; }
+/* 프로젝트 사이를 오가는 메뉴(projects.js)와 자리 맞추기 */
+body{padding-top:0!important}
+body .pjnext{max-width:1176px;margin:0 32px 56px calc(var(--side-w) + 32px);padding:0;font-family:var(--sans)}
+body .pjnext a{border-radius:4px;border-color:var(--line2);background:none}
 
-.lineage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; align-items: stretch; }
-.layer { position: relative; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 10px; align-content: start; }
-.layer + .layer { margin-left: 22px; }
-.layer + .layer::before { content: ""; position: absolute; left: -22px; top: 50%; width: 22px; height: 2px; background: var(--teal); }
-.layer + .layer::after { content: ""; position: absolute; left: -7px; top: calc(50% - 5px); border: 6px solid transparent; border-left-color: var(--teal); }
-.layer .name { font: 600 12px/1 var(--mono); letter-spacing: .06em; color: var(--teal); text-transform: uppercase; }
-.layer .title { font-weight: 700; font-size: 16px; }
-.layer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
-.layer code { font: 12px/1.4 var(--mono); color: var(--ink); }
-.layer.mine { border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); box-shadow: 0 0 0 3px var(--teal-soft); }
-.legend { font-size: 13px; color: var(--ink-3); }
+/* 본문 */
+main{max-width:1240px;margin-left:var(--side-w);padding:calc(var(--nav-h) + var(--head-h) + 36px) 32px 40px}
+.page{padding-bottom:48px}
+.page+.page{padding-top:44px;border-top:1px solid var(--line)}
+.page>h1,.page>h2{font-weight:650;font-size:26px;line-height:1.3;letter-spacing:-.015em}
+.page>.desc{max-width:760px;margin-top:6px;color:var(--text2)}
+h3{margin:36px 0 12px;font-weight:650;font-size:17px;line-height:1.45}
+h3 .tag{margin-left:10px;vertical-align:2px}
+h4{font-weight:600;font-size:14.5px}
+.page p.t{max-width:820px;margin:12px 0 0;color:var(--body)}
+.page p.s{max-width:820px;margin:10px 0 0;color:var(--text2);font-size:13.5px}
+.tag{padding:1px 7px;border:1px solid var(--line2);border-radius:3px;color:var(--text2);font:500 11.5px/1.6 var(--mono)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.wide-l{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.wide-r{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.two>div>h3:first-child,.two>div>h4:first-child{margin-top:0}
+.flow+.two,.panel+.two,.two+.two{margin-top:32px}
+.two+h3{margin-top:40px}
+.panel+.scroll,.s+.scroll,.xs+.scroll,.s+.panel,.s+.chart{margin-top:16px}
+.panel h4+svg{margin-top:12px}
+.panel h4{margin-bottom:0}
+h4+.panel{margin-top:10px}
+.mid svg{max-width:860px}
+.small svg{max-width:400px}
+.panel{padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.scroll{overflow-x:auto}
+/* 옆으로 더 있으면 가장자리를 어둡게 */
+div.scroll:not(.panel){background:linear-gradient(90deg,var(--bg) 40%,transparent) left/40px 100% no-repeat local,linear-gradient(270deg,var(--bg) 40%,transparent) right/40px 100% no-repeat local,linear-gradient(90deg,#E6DED3,transparent) left/14px 100% no-repeat scroll,linear-gradient(270deg,#E6DED3,transparent) right/14px 100% no-repeat scroll}
 
-.tbl { overflow-x: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 10px 14px; vertical-align: top; border-bottom: 1px solid var(--line-2); }
-thead th { font: 600 12px/1.3 var(--mono); letter-spacing: .04em; color: var(--ink-3); background: #FAFBFA; border-bottom: 1px solid var(--line); white-space: nowrap; }
-tbody tr:last-child td { border-bottom: 0; }
-td.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-td code, p code, li code { font: 12.5px/1.5 var(--mono); background: var(--teal-soft); color: var(--teal); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
-.wide table { min-width: 720px; }
+/* 표 */
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+th{height:36px;padding:6px 16px 6px 0;border-bottom:1px solid var(--line2);color:var(--text2);font-weight:500;font-size:13px;text-align:left;white-space:nowrap}
+td{height:42px;padding:9px 16px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th:last-child,td:last-child{padding-right:0}
+tbody th{height:42px;padding:9px 16px 9px 0;border-bottom:1px solid var(--line);color:var(--text);font-weight:600;font-size:14px;vertical-align:top}
+td.m{font:13px/1.65 var(--mono);font-variant-ligatures:none}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.keep td,.keep th{white-space:nowrap}
+.st{white-space:nowrap}
+.st::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--c,#A89C8E)}
+.ok{--c:var(--ok)}.warn{--c:var(--warn)}.bad{--c:var(--bad)}
+.st.none::before{background:none;border:1.5px solid #A89C8E}
+em{font-style:normal;font-weight:700}
+em.was{color:var(--link)}
+em.now,.red{color:#B42626}
 
-.badge { display: inline-flex; align-items: center; gap: 5px; font: 600 12px/1 var(--sans); padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
-.badge.ok { background: var(--good-soft); color: var(--good); }
-.badge.ck { background: var(--check-soft); color: var(--check); }
-.badge svg { width: 12px; height: 12px; }
-.area { font: 500 12px/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
-.dq-sum { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; color: var(--ink-2); }
+/* 개요 */
+.intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:end;padding-bottom:8px}
+.intro h1{font-weight:700;font-size:34px;line-height:1.28;letter-spacing:-.025em}
+.intro p{max-width:620px;margin-top:12px;color:var(--body);font-size:16px;line-height:1.7}
+.who{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;padding-left:24px;border-left:1px solid var(--line);font-size:14px}
+.who dt{color:var(--text2)}
+.facts li{display:grid;grid-template-columns:200px minmax(0,1fr) max-content;gap:20px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts li:first-child{border-top:1px solid var(--line2)}
+.facts b{font-weight:600}
+.facts span{color:var(--body)}
+.facts a{font-size:13.5px}
 
-.finds { display: grid; gap: 14px; }
-.find { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 22px; }
-.find .lab { grid-column: 1 / -1; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.find .lab b { font-size: 18px; }
-.find .lab span { font: 500 12px/1 var(--mono); color: var(--ink-3); }
-.find .big { font: 600 34px/1 var(--mono); color: var(--teal); letter-spacing: -.02em; align-self: start; padding-top: 4px; }
-.find .big small { display: block; font: 400 12px/1.4 var(--sans); color: var(--ink-3); margin-top: 8px; letter-spacing: 0; }
-.find dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 14.5px; }
-.find dt { font: 600 12px/1.9 var(--mono); color: var(--ink-3); white-space: nowrap; }
-.find dd { margin: 0; }
+/* 코드 */
+pre{margin:12px 0 0;padding:14px 16px;overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:4px;color:var(--text);font-size:12.8px;line-height:1.7}
+pre b{color:#B42626;font-weight:700}
+pre i{color:#7A6E62;font-style:normal}
+.file{display:block;margin:16px 0 -13px;padding:7px 16px;background:#F4EFE7;border:1px solid var(--line);border-radius:4px 4px 0 0;color:var(--text2);font:12.5px var(--mono)}
 
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
-.card h3 { margin: 0; font-size: 16px; }
-.card ul { margin: 0; padding-left: 18px; font-size: 14.5px; display: grid; gap: 4px; }
+/* 순서 */
+.flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:2px solid #D9C3AC}
+.flow li{position:relative;padding:16px 14px 0 0;font-size:13.5px;line-height:1.5;color:var(--text2)}
+.flow li::before{content:"";position:absolute;top:-7px;left:0;width:8px;height:8px;border:2px solid var(--accent);border-radius:50%;background:var(--bg)}
+.flow li.done::before{background:var(--accent)}
+.flow li.todo::before{border-color:#A89C8E}
+.flow b{display:block;color:var(--text);font-weight:600;font-size:14px}
+.proc{counter-reset:p}
+.proc>li{display:grid;grid-template-columns:28px minmax(0,4fr) minmax(0,7fr);gap:4px 20px;padding:18px 0;border-bottom:1px solid var(--line);counter-increment:p}
+.flow{margin-top:20px}
+.flow+.s{margin-top:16px!important}
+.proc>li:first-child{border-top:1px solid var(--line2)}
+.proc>li::before{content:counter(p);color:var(--link);font:600 14px/1.6 var(--mono)}
+.proc h4+p{margin-top:4px;color:var(--text2);font-size:13.8px}
+.proc pre{margin:0}
+.log li{display:grid;grid-template-columns:72px 18px minmax(0,1fr);align-items:baseline;min-height:34px;font-size:14px}
+.log time{color:var(--text2);font:13px var(--mono);text-align:right}
+.log li::before{content:"";grid-column:2;grid-row:1;justify-self:center;width:8px;height:8px;border-radius:50%;background:var(--c,#B5A797)}
+.log time{grid-column:1;grid-row:1;padding-right:8px}
+.log span{grid-column:3;padding-left:6px}
 
-pre.sql { margin: 0; overflow-x: auto; background: var(--code-bg); color: var(--code-ink); border-radius: 6px; padding: 16px 18px; font: 13px/1.65 var(--mono); tab-size: 4; }
-pre.sql .c { color: #7FA79A; }
-pre.sql .k { color: #8BE3CC; }
-pre.sql .s { color: #F2C98B; }
-.file { font: 500 12px/1 var(--mono); color: var(--ink-3); }
+/* 장애 보고서 */
+.rca{margin-top:36px;padding-top:22px;border-top:1px solid var(--line2)}
+.rca header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.rca header b{color:var(--link);font:600 14px var(--mono)}
+.rca h3{margin:0;font-size:18px}
+.rca header span{margin-left:auto;color:var(--text2);font-size:13.5px}
+.rca dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:9px 20px;margin-top:16px;font-size:14.5px}
+.rca dt{color:var(--text2)}
+.rca dd{max-width:800px;color:var(--text)}
 
-figure { margin: 0; display: grid; gap: 8px; }
-figure img { width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
-figcaption { font-size: 13px; color: var(--ink-3); }
+/* 그림 */
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--sans);fill:var(--text)}
+.node{fill:#FFFFFF;stroke:#BFB3A4}
+.node.main{stroke:var(--accent);stroke-width:1.8}
+.zone{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+.nt{font-weight:600;font-size:13.5px}
+.ns{font-size:12px;fill:var(--text2)!important}
+.nm{font-family:var(--mono)!important;font-size:11.5px;fill:var(--text2)!important}
+.arw{fill:none;stroke:#8F8274;stroke-width:1.5}
+.arw.blue{stroke:var(--accent);stroke-width:2}
+.arw.dash{stroke-dasharray:5 4}
+.lane{font-weight:600;font-size:13px}
+.line{fill:none;stroke:#CBBFB0;stroke-width:2.5}
+.line.on,.stop{fill:none;stroke:var(--accent);stroke-width:3}
+.p{fill:var(--surface);stroke:var(--body);stroke-width:2.5}
+.p.red{fill:var(--bad);stroke:var(--bad)}
+.m{font-size:13px;fill:var(--body)!important;text-anchor:middle}
+.m.red,.s.red,.end.red{fill:#B42626!important;font-weight:600}
+.m.strong{fill:var(--link)!important;font-weight:600}
+.m.left{text-anchor:start;fill:var(--text2)!important}
+.s{font-size:13px;fill:var(--body)!important}
+.s.strong{font-weight:600;fill:var(--text)!important}
+.e{text-anchor:end;font-weight:600}
+.e2{font-weight:600;fill:var(--text)!important}
+.v{fill:var(--bar)}circle.v{fill:var(--ok)}.r{fill:var(--bad)}.bg{fill:var(--mute)}.pale{fill:#E3DACE}
+path.k{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.in{font-weight:600;font-size:12px;fill:#fff!important}
+.wait{fill:none;stroke:#DDB58E;stroke-width:9}
+.end{font-weight:700;font-size:15px}
+.end.good{fill:#2F6A41!important}
+.erd .b{fill:#FFFFFF;stroke:#BFB3A4}
+.erd .h{fill:#4A3B2F}
+.erd text{font-family:var(--mono)}
+.erd .n{fill:#fff!important;font-weight:700;font-size:12.5px}
+.erd .c{font-size:11.8px;fill:var(--text2)!important}
+.erd .c.k{fill:var(--text)!important}
+.erd .g{font-weight:700;font-size:9px;fill:var(--link)!important;text-anchor:end}
+.edge{fill:none;stroke:#A39686;stroke-width:1.3}
+.edge.dash{stroke-dasharray:5 4}
+.dot{fill:#A39686}
+.pin circle{fill:var(--bg);stroke:var(--accent);stroke-width:1.8}
+.pin text{font-weight:700;font-size:12px;fill:var(--link)!important;text-anchor:middle}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px;margin-top:22px;font-size:14px}
+.notes h4{display:flex;gap:9px}
+.notes i{color:var(--link);font:600 14px/1.65 var(--mono)}
+.notes p{margin:5px 0 4px;color:var(--body)}
+.notes a{font:12.5px var(--mono)}
 
-.next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.next a { display: grid; gap: 4px; padding: 16px 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; text-decoration: none; color: var(--ink); }
-.next a:hover, .next a:focus-visible { border-color: var(--teal); outline: none; }
-.next a span { font: 500 12px/1 var(--mono); color: var(--ink-3); }
-.next a b { font-size: 16px; }
-footer { grid-column: 1 / -1; text-align: center; font-size: 13px; color: var(--ink-3); padding-top: 16px; }
+/* 지표 */
+.chart{position:relative;display:grid;grid-template-columns:148px minmax(0,1fr);border-top:1px solid var(--line)}
+.chart:last-of-type{border-bottom:1px solid var(--line)}
+.chart>div:first-child{padding:12px 12px 10px 0}
+.chart h4{font-size:13.5px}
+.chart output{display:block;margin-top:2px;font:600 17px var(--mono)}
+.chart small{display:block;color:var(--text2);font-size:12px}
+.chart svg{height:92px}
+.axis{stroke:var(--line)}
+.ser{fill:none;stroke:#6F5C49;stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lim{stroke:var(--warn);stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.ev{fill:#F3E6D6;opacity:.9}
+.cur{position:absolute;top:0;bottom:0;width:1px;background:#4A423B;pointer-events:none;display:none}
+.xs{display:flex;justify-content:space-between;margin:6px 0 0 148px;color:var(--text2);font:12px var(--mono)}
 
-@media (max-width: 980px) {
-  .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .toc { display: none; }
-  .lineage { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 0; }
-  .layer:nth-child(3) { margin-left: 0; }
-  .layer:nth-child(3)::before, .layer:nth-child(3)::after { display: none; }
+@media screen and (max-width:1279px){main,.top{padding-left:24px;padding-right:24px}.two{gap:24px}}
+@media screen and (max-width:1000px){
+  .side{transform:translateX(-100%);visibility:hidden;transition:transform .18s,visibility .18s}
+  .open .side{transform:none;visibility:visible}
+  .open .shade{position:fixed;inset:0;z-index:25;display:block;background:rgba(42,37,33,.35)}
+  .top{left:0;gap:14px}
+  .menu{display:block;height:36px;padding:0 13px;background:none;border:1px solid var(--line2);border-radius:4px;color:var(--text);font:600 13.5px var(--sans);cursor:pointer}
+  main{margin-left:0}
+  body .pjnext{margin:0 24px 40px}
+  .intro,.two,.wide-l,.wide-r{grid-template-columns:minmax(0,1fr)}
+  .intro{gap:24px}
+  .who{padding-left:0;border-left:0}
+  .notes{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (max-width: 720px) {
-  .top nav { display: none; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lineage { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .layer + .layer { margin-left: 0; }
-  .layer + .layer::before { left: 50%; top: -22px; width: 2px; height: 22px; }
-  .layer + .layer::after { left: calc(50% - 5px); top: -8px; border: 6px solid transparent; border-top-color: var(--teal); border-left-color: transparent; }
-  .layer:nth-child(3)::before, .layer:nth-child(3)::after { display: block; }
-  .find { grid-template-columns: minmax(0, 1fr); }
-  .two, .next { grid-template-columns: minmax(0, 1fr); }
+@media screen and (max-width:640px){
+  main{padding:calc(var(--nav-h) + var(--head-h) + 24px) 16px 32px}
+  body .pjnext{margin:0 16px 32px}
+  .top{padding:0 16px}
+  .crumb span,.crumb i,.top .when,.top .me{display:none}
+  .intro h1{font-size:27px}
+  .intro p{font-size:15px}
+  .page>h2{font-size:23px}
+  .panel{padding:16px 14px}
+  .panel.scroll svg{min-width:640px}
+  .facts li{grid-template-columns:minmax(0,1fr);gap:2px}
+  .proc>li{grid-template-columns:22px minmax(0,1fr);gap:8px 10px}
+  .proc>li>pre,.proc>li>div:last-child:not(:first-child){grid-column:1/-1}
+  .flow{grid-auto-flow:row;border-top:0;border-left:2px solid #D9C3AC;margin-left:5px}
+  .flow li{padding:0 0 12px 18px}
+  .flow li::before{top:6px;left:-7px}
+  .notes{grid-template-columns:minmax(0,1fr)}
+  .rca dl{grid-template-columns:minmax(0,1fr);gap:2px}
+  .rca dd{margin-bottom:10px}
+  .rca header span{margin-left:0}
+  .chart{grid-template-columns:minmax(0,1fr)}
+  .chart>div:first-child{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:10px 0 0}
+  .xs{margin-left:0}
+  .scroll table{min-width:600px}
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
-.mv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
-.mv-card { margin: 0; padding: 14px 14px 12px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
-.mv-card figcaption { display: grid; gap: 2px; margin-bottom: 8px; font-size: 13px; }
-.mv-card figcaption span { font-size: 12px; opacity: .72; }
-.mv-card svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
-.mv-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 8px; font-size: 11.5px; opacity: .85; }
-.mv-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 4px; }
-@media (max-width: 860px) { .mv { grid-template-columns: minmax(0, 1fr); } }
+/* PDF: python console.py --pdf */
+@page{size:A4;margin:13mm 12mm 12mm}
+.pdf{font-size:9.2pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pdf .side,.pdf .top,.pdf .shade{display:none}
+.pdf main{max-width:none;margin:0;padding:0}
+.pdf .page{padding:0}
+.pdf .page+.page{break-before:page;padding:0;border:0}
+.pdf .page>h2{font-size:17pt}
+.pdf .page>.desc{margin-top:1mm}
+.pdf .intro{grid-template-columns:7fr 5fr;gap:8mm;padding:0}
+.pdf .intro h1{font-size:21pt}
+.pdf .intro p{margin-top:2mm;font-size:10pt}
+.pdf .who{padding-left:5mm;font-size:9pt}
+.pdf .urls{display:grid;grid-template-columns:max-content 1fr;gap:.4mm 5mm;margin-top:5mm;font-size:8.8pt}
+.pdf .urls dt{color:var(--text2)}
+.pdf h3{margin:5.5mm 0 2mm;font-size:11.5pt;break-after:avoid}
+.pdf h4{font-size:9.6pt;break-after:avoid}
+.pdf .tag{font-size:7pt}
+.pdf .page p.t{margin-top:2mm}
+.pdf .page p.s{margin-top:1.6mm;font-size:8.3pt}
+.pdf table{font-size:8.5pt;line-height:1.45}
+.pdf th,.pdf tbody th{height:auto;padding:1.3mm 3mm 1.3mm 0;font-size:8.2pt}
+.pdf tbody th{font-size:8.5pt}
+.pdf td{height:auto;padding:1.3mm 3mm 1.3mm 0}
+.pdf td.m{font-size:7.6pt}
+.pdf .keep td,.pdf .keep th{white-space:normal}
+.pdf .keep td.m{white-space:nowrap}
+.pdf tr,.pdf .panel,.pdf pre,.pdf .notes li,.pdf .facts li,.pdf .proc>li,.pdf .chart,.pdf .flow,.pdf .log{break-inside:avoid}
+.pdf div.scroll:not(.panel){background:none}
+.pdf .scroll{overflow:visible}
+.pdf .panel{padding:3.5mm 4mm}
+.pdf .panel+.scroll,.pdf .s+.scroll,.pdf .xs+.scroll,.pdf .s+.panel{margin-top:3mm}
+.pdf .two{gap:6mm}
+.pdf .flow+.two,.pdf .panel+.two,.pdf .two+.two{margin-top:5mm}
+.pdf .mid svg{max-width:150mm}
+.pdf .small svg{max-width:74mm}
+.pdf .facts li{grid-template-columns:38mm 1fr max-content;gap:4mm;padding:1.7mm 0}
+.pdf .facts a{font-size:8.3pt}
+.pdf pre{margin-top:2mm;padding:2.2mm 3mm;overflow:visible;font-size:7.3pt;line-height:1.55;white-space:pre-wrap}
+.pdf .file{margin:3mm 0 -2mm;padding:1mm 3mm;font-size:7.6pt}
+.pdf .flow{margin-top:3mm}
+.pdf .flow li{padding:3mm 2mm 0 0;font-size:8pt}
+.pdf .flow b{font-size:8.6pt}
+.pdf .proc>li{grid-template-columns:5mm 4fr 7fr;gap:1mm 4mm;padding:2.4mm 0}
+.pdf .proc h4+p{font-size:8.4pt}
+.pdf .log li{min-height:0;padding:.7mm 0;grid-template-columns:14mm 5mm 1fr;font-size:8.6pt}
+.pdf .log time{font-size:7.8pt}
+.pdf .notes{gap:3mm 5mm;margin-top:3mm;font-size:8.2pt;line-height:1.5}
+.pdf .notes h4{font-size:8.9pt}
+.pdf .notes a{font-size:7.3pt}
+.pdf .chart{grid-template-columns:32mm 1fr}
+.pdf .chart>div:first-child{padding:1.6mm 2mm 1.2mm 0}
+.pdf .chart h4{font-size:8.6pt}
+.pdf .chart output{margin:0;font-size:10pt}
+.pdf .chart small{font-size:7.4pt}
+.pdf .chart svg{height:16mm}
+.pdf .xs{margin-left:32mm;font-size:7.4pt}
+.pdf .rca{margin-top:5mm;padding-top:3.5mm;break-inside:avoid}
+.pdf .rca h3{font-size:11pt}
+.pdf .rca header b,.pdf .rca header span{font-size:8.6pt}
+.pdf .rca dl{grid-template-columns:20mm 1fr;gap:1mm 4mm;margin-top:2mm;font-size:8.7pt}
+.pdf .rca .panel{max-width:100mm!important;margin-top:2.5mm!important}
+.pdf h3.next{break-before:page;margin-top:0}
+.pdf h3.next+.s+.panel svg{display:block;max-width:158mm;margin:0 auto}
+</style></head><body><svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8F8274"/></marker><marker id="b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#9A5420"/></marker></defs></svg><nav class="side" id="side" aria-label="메뉴"><a class="brand" href="#overview">DBE CONTROL CENTER<small>조안나의 DB 운영 기록</small></a><h2>개요</h2><a href="#overview">Overview</a><h2>구성</h2><a href="#infrastructure">Infrastructure</a><a href="#migration">Migration</a><h2>보호</h2><a href="#backup">Backup &amp; Recovery</a><a href="#ha">HA &amp; DR</a><h2>운영</h2><a href="#monitoring">Monitoring</a><a href="#incident">Incident Management</a><a href="#security">Security &amp; Automation</a></nav><div class="shade"></div>
+<header class="top"><button class="menu" aria-controls="side" aria-expanded="false">메뉴</button><div class="crumb"><span>DBE Control Center</span><i>/</i><b>Overview</b></div>
+<div class="right"><span class="when">실습 기준일 2026-12-12</span><a href="/portfolio#code">GitHub</a><span class="me">조안나</span></div></header>
+<main><section class="page" id="overview" data-name="Overview"><div class="intro"><div><h1>데이터베이스 설계와 운영</h1>
+<p>화장품 유통 회사의 재고 DB를 MySQL로 설계했습니다. 같은 구조를 제 컴퓨터에 띄워 삭제, 잠금, 서버 중단을 일으키고, 복구한 과정과 결과를 이곳에 정리했습니다.</p></div>
+<dl class="who"><dt>주로 다룬 DB</dt><dd>MySQL 8, SQLite</dd><dt>자격</dt><dd>SQLD, ADsP</dd><dt>교육</dt><dd>MBC컴퓨터아카데미 AI+X 과정 (2027.02 수료 예정)</dd></dl></div><h3>기술별 확인 상태</h3><div class="scroll"><table><thead><tr><th scope="col">기술</th><th scope="col">상태</th><th scope="col">해 본 일</th><th scope="col">기록</th></tr></thead><tbody><tr><th scope=row>MySQL</th><td><span class="st ok">실습으로 확인</span></td><td>설계, 시점 복구, 복제와 승격, 잠금, 인덱스, 계정 권한</td><td><a href="#backup">복구</a>, <a href="#ha">승격</a>, <a href="#security">권한</a></td></tr><tr><th scope=row>SQLite</th><td><span class="st ok">앱에서 운영</span></td><td>출시한 앱의 테이블 변경과 인덱스 개선</td><td><a href="#backup">테이블 변경</a>, <a href="#inc4">인덱스</a></td></tr><tr><th scope=row>Migration</th><td><span class="st ok">복사본으로 확인</span></td><td>SQLite에서 MySQL로 254행 이전, 모든 값 대조</td><td><a href="#migration">이전</a></td></tr><tr><th scope=row>Linux</th><td><span class="st warn">학습 중</span></td><td>WSL Ubuntu에 MySQL 8.0 설치. 이 페이지의 실습은 Windows에서 실행</td><td>기록 없음</td></tr><tr><th scope=row>PostgreSQL</th><td><span class="st none">예정</span></td><td>아직 운영해 본 적이 없습니다. 같은 실습을 PostgreSQL로 다시 할 계획입니다</td><td>기록 없음</td></tr></tbody></table></div><h3>확인한 결과</h3><ul class="facts"><li><b>삭제한 데이터 복구</b><span>주문 상품 10,030행을 삭제 직전 상태로 되돌리고 전체 행을 대조</span><a href="#backup">Backup &amp; Recovery</a></li><li><b>서버 중단과 Failback</b><span>복제본을 승격한 뒤 옛 원본을 되돌림. 역할을 바꾸는 동안 저장을 멈춘 시간 0.8초</span><a href="#ha">HA &amp; DR</a></li><li><b>이전 중 바뀐 값 발견</b><span>오류 없이 달라진 값 562개와 빠진 41행을 찾아 수정</span><a href="#migration">Migration</a></li><li><b>동시 출고</b><span>겹친 출고 100번 중 재고가 틀린 횟수가 잠금 전 99번, 잠금 후 0번</span><a href="#monitoring">Monitoring</a></li></ul><h3>프로젝트</h3><div class="scroll"><table><thead><tr><th scope="col">프로젝트</th><th scope="col">DB</th><th scope="col">맡은 일</th><th scope="col">코드</th></tr></thead><tbody><tr><th scope=row>화장품 유통 재고 관리</th><td>MySQL (AWS RDS)</td><td>팀 프로젝트. 테이블 설계, 저장 코드, 엑셀 업로드</td><td><a href="https://github.com/jamm-king/AI-X-semi-project-team3">GitHub</a></td></tr><tr><th scope=row>나화</th><td>SQLite</td><td>개인 프로젝트. Google Play에 출시한 화장품 관리 앱의 설계와 운영</td><td><a href="https://github.com/anna1129-creator/nahwa">GitHub</a></td></tr><tr><th scope=row>SVS</th><td>SQLite, MySQL</td><td>개인 프로젝트. 논문 데이터 시각화 도구의 MySQL 지원과 데이터 이전</td><td><a href="https://github.com/anna1129-creator/Science-visual">GitHub</a></td></tr></tbody></table></div></section><section class="page" id="infrastructure" data-name="Infrastructure"><h2>Infrastructure</h2><p class="desc">팀 프로젝트를 배포한 AWS 구성과, 장애를 재현하려고 만든 실습 구성입니다.</p><h3>배포 구성<span class=tag>AWS</span></h3><div class="panel scroll "><svg viewBox="0 0 864 312" role="img" aria-label="브라우저가 ALB를 거쳐 Nginx와 FastAPI에 연결되고, FastAPI가 RDS MySQL과 S3, CloudWatch, Parameter Store를 사용"><rect x="196" y="14" width="470" height="286" rx="4" class="zone"/><text x="208" y="33" class="ns">VPC, 시드니 리전</text><rect x="8" y="112" width="120" height="48" rx="4" class="node"/><text x="20" y="132" class="nt">브라우저</text><text x="20" y="150" class="ns">HTTP</text><rect x="212" y="112" width="116" height="48" rx="4" class="node"/><text x="224" y="132" class="nt">ALB</text><text x="224" y="150" class="ns">경로별 분배</text><rect x="384" y="56" width="154" height="65" rx="4" class="node"/><text x="396" y="76" class="nt">Nginx</text><text x="396" y="94" class="ns">화면</text><text x="396" y="111" class="nm">ECS Fargate :80</text><rect x="384" y="170" width="154" height="65" rx="4" class="node"/><text x="396" y="190" class="nt">FastAPI</text><text x="396" y="208" class="ns">API, 가용 영역 2곳</text><text x="396" y="225" class="nm">ECS Fargate :8000</text><rect x="560" y="226" width="94" height="65" rx="4" class="node main"/><text x="572" y="246" class="nt">RDS</text><text x="572" y="264" class="ns">MySQL</text><text x="572" y="281" class="nm">Single-AZ</text><rect x="716" y="56" width="140" height="48" rx="4" class="node"/><text x="728" y="76" class="nt">S3</text><text x="728" y="94" class="ns">상품 이미지</text><rect x="716" y="142" width="140" height="48" rx="4" class="node"/><text x="728" y="162" class="nt">CloudWatch</text><text x="728" y="180" class="ns">컨테이너 로그</text><rect x="716" y="228" width="140" height="48" rx="4" class="node"/><text x="728" y="248" class="nt">Parameter Store</text><text x="728" y="266" class="ns">DB 주소와 키</text><path d="M128 136H210" class="arw " marker-end="url(#a)"/><path d="M328 128C356 128 352 88 382 88" class="arw " marker-end="url(#a)"/><path d="M328 144C356 144 352 200 382 200" class="arw " marker-end="url(#a)"/><path d="M462 235V262H558" class="arw blue" marker-end="url(#b)"/><text x="508" y="256" class="ns" text-anchor=middle>3306</text><path d="M538 186C640 186 620 82 714 82" class="arw " marker-end="url(#a)"/><path d="M538 198C640 198 630 166 714 166" class="arw " marker-end="url(#a)"/><path d="M538 210C590 214 640 206 680 226S700 250 714 250" class="arw " marker-end="url(#a)"/></svg></div><p class="t">팀이 함께 배포했고 저는 DB를 맡았습니다. 앱은 가용 영역 두 곳에 있지만 RDS는 Single-AZ라서, DB가 멈추면 두 영역이 모두 영향을 받습니다.</p><h3>실습 구성<span class=tag>LAB</span></h3><div class="panel scroll "><svg viewBox="0 0 790 256" role="img" aria-label="실습 구성. Primary 3399에서 Standby 3398로 GTID 복제하고 백업 저장소와 지표 수집기가 연결됨"><rect x="8" y="96" width="140" height="65" rx="4" class="node"/><text x="20" y="116" class="nt">부하와 장애 재현</text><text x="20" y="134" class="ns">Python</text><text x="20" y="151" class="nm">lab.py, ops.py</text><rect x="252" y="40" width="190" height="65" rx="4" class="node main"/><text x="264" y="60" class="nt">Primary</text><text x="264" y="78" class="ns">쓰기, binlog, GTID</text><text x="264" y="95" class="nm">MySQL 8.4.9 :3399</text><rect x="252" y="178" width="190" height="65" rx="4" class="node"/><text x="264" y="198" class="nt">Standby</text><text x="264" y="216" class="ns">읽기 전용, 승격 대상</text><text x="264" y="233" class="nm">MySQL 8.4.9 :3398</text><rect x="592" y="40" width="190" height="65" rx="4" class="node"/><text x="604" y="60" class="nt">Backup Storage</text><text x="604" y="78" class="ns">전체 백업, 체크섬, 로그</text><text x="604" y="95" class="nm">backups/*.sql.gz</text><rect x="592" y="178" width="190" height="65" rx="4" class="node"/><text x="604" y="198" class="nt">지표 수집</text><text x="604" y="216" class="ns">1초 간격</text><text x="604" y="233" class="nm">ops.json</text><path d="M148 120C200 120 200 72 250 72" class="arw " marker-end="url(#a)"/><text x="192" y="66" class="ns" text-anchor=middle>조회와 저장</text><path d="M346 107V176" class="arw blue" marker-end="url(#b)"/><text x="356" y="146" class="ns">GTID 복제</text><path d="M442 66H590" class="arw " marker-end="url(#a)"/><text x="516" y="58" class="ns" text-anchor=middle>mysqldump</text><path d="M442 92C520 92 530 200 590 200" class="arw dash" marker-end="url(#a)"/><path d="M442 210H590" class="arw dash" marker-end="url(#a)"/></svg></div><p class="s">Primary와 Standby는 한 컴퓨터 안의 두 서버입니다. 장비나 지역이 나뉜 HA 구성은 아닙니다.</p><div class="scroll"><table><thead><tr><th scope="col">노드</th><th scope="col">역할</th><th scope="col">주소</th><th scope="col">설정</th><th scope="col">저장 공간</th></tr></thead><tbody><tr><th scope=row>Primary</th><td>쓰기</td><td class=m>127.0.0.1:3399</td><td>binlog, GTID, <code>enforce_gtid_consistency</code></td><td>데이터 245MB</td></tr><tr><th scope=row>Standby</th><td>읽기 전용</td><td class=m>127.0.0.1:3398</td><td><code>super_read_only</code>, GTID 자동 위치</td><td>Primary와 같은 디스크</td></tr><tr><th scope=row>Backup</th><td>백업 보관</td><td class=m>backups/</td><td>gzip, SHA-256</td><td>파일 하나 약 0.6MB</td></tr></tbody></table></div><h3>재고 DB 설계도</h3><p class="s">팀 프로젝트. 유통 회사 대표가 쓰는 주문, 재고 시스템이고 DB를 맡았습니다. seller는 매입처, buyer는 판매처입니다.</p><div class="panel scroll "><svg viewBox="-10 8 902 462" class="erd" role="img" aria-label="재고 관리 테이블 관계도"><path d="M166 113H196V129H226" class="edge"/><circle cx="166" cy="113" r="2.6" class="dot"/><circle cx="226" cy="129" r="2.6" class="dot"/><path d="M394 69H425V89H456" class="edge"/><circle cx="394" cy="69" r="2.6" class="dot"/><circle cx="456" cy="89" r="2.6" class="dot"/><path d="M632 109H664V109H714" class="edge"/><circle cx="632" cy="109" r="2.6" class="dot"/><circle cx="714" cy="109" r="2.6" class="dot"/><path d="M166 329H196V389H226" class="edge"/><circle cx="166" cy="329" r="2.6" class="dot"/><circle cx="226" cy="389" r="2.6" class="dot"/><path d="M544.0 162L544.0 290" class="edge"/><circle cx="544.0" cy="162" r="2.6" class="dot"/><circle cx="544.0" cy="290" r="2.6" class="dot"/><path d="M632 409H676V169H714" class="edge"/><circle cx="632" cy="409" r="2.6" class="dot"/><circle cx="714" cy="169" r="2.6" class="dot"/><path d="M394 409H425V240H688V149H714" class="edge"/><circle cx="394" cy="409" r="2.6" class="dot"/><circle cx="714" cy="149" r="2.6" class="dot"/><g class="t" data-t="buyer"><rect x="16" y="74" width="150" height="72" rx="3" class="b"/><path d="M16 77a3 3 0 0 1 3-3h144a3 3 0 0 1 3 3v23h-150z" class="h"/><text x="26" y="91.5" class="n">buyer</text><text x="26" y="117" class="c k">id</text><text x="157" y="116.5" class="g">PK</text><text x="26" y="137" class="c k">name</text><text x="157" y="136.5" class="g">UQ</text></g><g class="t" data-t="order"><rect x="226" y="30" width="168" height="112" rx="3" class="b"/><path d="M226 33a3 3 0 0 1 3-3h162a3 3 0 0 1 3 3v23h-168z" class="h"/><text x="236" y="47.5" class="n">order</text><text x="236" y="73" class="c k">id</text><text x="385" y="72.5" class="g">PK</text><text x="236" y="93" class="c k">order_date</text><text x="385" y="92.5" class="g">IX</text><text x="236" y="113" class="c">state</text><text x="236" y="133" class="c k">buyer_id</text><text x="385" y="132.5" class="g">FK</text></g><g class="t" data-t="order_product"><rect x="456" y="30" width="176" height="132" rx="3" class="b"/><path d="M456 33a3 3 0 0 1 3-3h170a3 3 0 0 1 3 3v23h-176z" class="h"/><text x="466" y="47.5" class="n">order_product</text><text x="466" y="73" class="c k">id</text><text x="623" y="72.5" class="g">PK</text><text x="466" y="93" class="c k">order_id</text><text x="623" y="92.5" class="g">FK</text><text x="466" y="113" class="c k">product_id</text><text x="623" y="112.5" class="g">FK</text><text x="466" y="133" class="c">order_qty</text><text x="466" y="153" class="c">state</text></g><g class="t" data-t="product"><rect x="714" y="70" width="150" height="112" rx="3" class="b"/><path d="M714 73a3 3 0 0 1 3-3h144a3 3 0 0 1 3 3v23h-150z" class="h"/><text x="724" y="87.5" class="n">product</text><text x="724" y="113" class="c k">id</text><text x="855" y="112.5" class="g">PK</text><text x="724" y="133" class="c k">product_code</text><text x="855" y="132.5" class="g">UQ</text><text x="724" y="153" class="c k">name</text><text x="855" y="152.5" class="g">UQ</text><text x="724" y="173" class="c">product_qty</text></g><g class="t" data-t="seller"><rect x="16" y="290" width="150" height="72" rx="3" class="b"/><path d="M16 293a3 3 0 0 1 3-3h144a3 3 0 0 1 3 3v23h-150z" class="h"/><text x="26" y="307.5" class="n">seller</text><text x="26" y="333" class="c k">id</text><text x="157" y="332.5" class="g">PK</text><text x="26" y="353" class="c k">name</text><text x="157" y="352.5" class="g">UQ</text></g><g class="t" data-t="inbound"><rect x="226" y="290" width="168" height="132" rx="3" class="b"/><path d="M226 293a3 3 0 0 1 3-3h162a3 3 0 0 1 3 3v23h-168z" class="h"/><text x="236" y="307.5" class="n">inbound</text><text x="236" y="333" class="c k">id</text><text x="385" y="332.5" class="g">PK</text><text x="236" y="353" class="c k">inbound_date</text><text x="385" y="352.5" class="g">IX</text><text x="236" y="373" class="c">inbound_qty</text><text x="236" y="393" class="c k">seller_id</text><text x="385" y="392.5" class="g">FK</text><text x="236" y="413" class="c k">product_id</text><text x="385" y="412.5" class="g">FK</text></g><g class="t" data-t="outbound"><rect x="456" y="290" width="176" height="152" rx="3" class="b"/><path d="M456 293a3 3 0 0 1 3-3h170a3 3 0 0 1 3 3v23h-176z" class="h"/><text x="466" y="307.5" class="n">outbound</text><text x="466" y="333" class="c k">id</text><text x="623" y="332.5" class="g">PK</text><text x="466" y="353" class="c k">outbound_date</text><text x="623" y="352.5" class="g">IX</text><text x="466" y="373" class="c">type</text><text x="466" y="393" class="c">outbound_qty</text><text x="466" y="413" class="c k">product_id</text><text x="623" y="412.5" class="g">FK</text><text x="466" y="433" class="c k">item_id</text><text x="623" y="432.5" class="g">FK UQ</text></g><g class="t" data-t="upload"><rect x="714" y="310" width="150" height="92" rx="3" class="b"/><path d="M714 313a3 3 0 0 1 3-3h144a3 3 0 0 1 3 3v23h-150z" class="h"/><text x="724" y="327.5" class="n">upload</text><text x="724" y="353" class="c k">id</text><text x="855" y="352.5" class="g">PK</text><text x="724" y="373" class="c">file_name</text><text x="724" y="393" class="c k">file_hash</text><text x="855" y="392.5" class="g">UQ</text></g><g class="pin" data-pin="shop-1"><circle cx="310.0" cy="290" r="10.5"/><text x="310.0" y="294">1</text></g><g class="pin" data-pin="shop-2"><circle cx="644" cy="149" r="10.5"/><text x="644" y="153">2</text></g><g class="pin" data-pin="shop-3"><circle cx="444" cy="429" r="10.5"/><text x="444" y="433">3</text></g><g class="pin" data-pin="shop-4"><circle cx="644" cy="369" r="10.5"/><text x="644" y="373">4</text></g><g class="pin" data-pin="shop-5"><circle cx="702" cy="389" r="10.5"/><text x="702" y="393">5</text></g><g class="pin" data-pin="shop-6"><circle cx="876" cy="169" r="10.5"/><text x="876" y="173">6</text></g></svg></div><ol class="notes"><li><h4><i>1</i>입고와 판매를 나눈 이유</h4><p>회사 엑셀은 입고와 판매가 한 시트에 섞여 있고, 한 행에는 매입처나 판매처 중 하나만 적혀 있습니다. 그대로 옮기면 행마다 절반이 비고 '주문수량'이 두 가지 뜻으로 쓰입니다.</p><a href="https://github.com/jamm-king/AI-X-semi-project-team3/blob/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/models/inbound.py#L14-L24">inbound.py 14~24행</a></li><li><h4><i>2</i>상품마다 다른 출고 결과</h4><p>주문 1,070건 중 361건에 상품이 두 개 이상 들어 있었습니다. 처음에는 주문에 상태를 하나만 뒀다가, 상품별 수량과 상태를 order_product로 옮겼습니다.</p><a href="https://github.com/jamm-king/AI-X-semi-project-team3/blob/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/models/order_product.py#L15-L28">order_product.py 15~28행</a></li><li><h4><i>3</i>모자란 수량은 다음 주문으로</h4><p>이 회사는 재고가 모자라면 있는 만큼만 보내고 나머지는 취소합니다. 나중에 재고가 들어와도 지난 주문을 출고 성공으로 바꾸지 않고 새 주문으로 받습니다. 엑셀에도 취소 여부나 이어 보낸 기록이 없습니다. 그래서 주문 상품 하나에 출고는 한 번만 연결하고, 상태는 두 수량을 비교해 정합니다.</p><a href="https://github.com/jamm-king/AI-X-semi-project-team3/blob/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/models/order_product.py#L34-L44">order_product.py 34~44행</a></li><li><h4><i>4</i>주문 없이 나가는 상품</h4><p>샘플이나 파손도 재고에서 빠져야 합니다. 처음 설계는 출고에 주문이 꼭 있어야 해서 저장할 수 없었습니다. 주문 연결에 NULL을 허용하고 type으로 구분합니다.</p><a href="https://github.com/jamm-king/AI-X-semi-project-team3/blob/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/models/outbound.py#L22-L30">outbound.py 22~30행</a></li><li><h4><i>5</i>주문 번호가 없는 엑셀</h4><p>어떤 행들이 한 주문인지 적혀 있지 않아 날짜와 판매처가 같으면 한 주문으로 묶습니다. 같은 날 따로 넣은 주문은 구분할 수 없다는 한계가 있습니다. 같은 파일을 두 번 올리는 실수는 파일의 SHA-256 값으로 막습니다.</p><a href="https://github.com/jamm-king/AI-X-semi-project-team3/blob/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/uploads/processor.py#L220-L254">processor.py 220~254행</a></li><li><h4><i>6</i>재고 수량을 저장한 이유</h4><p>출고할 때 잠그고 확인할 값이 한 행에 있어야 합니다. 대신 입고나 출고를 고치고 지울 때도 같은 transaction에서 재고를 함께 바꿔야 합니다.</p><a href="https://github.com/jamm-king/AI-X-semi-project-team3/blob/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/repositories/outbound.py#L110-L169">outbound.py 110~169행</a></li></ol><h3>나화와 SVS</h3><div class="two "><div><h4>나화 <span class="tag">SQLite</span></h4><div class="panel scroll"><svg viewBox="-10 8 902 462" class="erd" role="img" aria-label="나화 테이블 관계도"><path d="M166 79H196V89H226" class="edge dash"/><circle cx="166" cy="79" r="2.6" class="dot"/><circle cx="226" cy="89" r="2.6" class="dot"/><path d="M402 69H436V69H470" class="edge dash"/><circle cx="402" cy="69" r="2.6" class="dot"/><circle cx="470" cy="69" r="2.6" class="dot"/><path d="M650 89H682V101H714" class="edge dash"/><circle cx="650" cy="89" r="2.6" class="dot"/><circle cx="714" cy="101" r="2.6" class="dot"/><path d="M402 69H436V329H470" class="edge dash"/><circle cx="402" cy="69" r="2.6" class="dot"/><circle cx="470" cy="329" r="2.6" class="dot"/><path d="M91.0 132L91.0 300" class="edge dash"/><circle cx="91.0" cy="132" r="2.6" class="dot"/><circle cx="91.0" cy="300" r="2.6" class="dot"/><path d="M166 79H196V349H226" class="edge dash"/><circle cx="166" cy="79" r="2.6" class="dot"/><circle cx="226" cy="349" r="2.6" class="dot"/><g class="t" data-t="users"><rect x="16" y="40" width="150" height="92" rx="3" class="b"/><path d="M16 43a3 3 0 0 1 3-3h144a3 3 0 0 1 3 3v23h-150z" class="h"/><text x="26" y="57.5" class="n">users</text><text x="26" y="83" class="c k">id</text><text x="157" y="82.5" class="g">PK</text><text x="26" y="103" class="c k">google_sub</text><text x="157" y="102.5" class="g">UQ</text><text x="26" y="123" class="c k">created_at</text><text x="157" y="122.5" class="g">IX</text></g><g class="t" data-t="cosmetics"><rect x="226" y="30" width="176" height="172" rx="3" class="b"/><path d="M226 33a3 3 0 0 1 3-3h170a3 3 0 0 1 3 3v23h-176z" class="h"/><text x="236" y="47.5" class="n">cosmetics</text><text x="236" y="73" class="c k">id</text><text x="393" y="72.5" class="g">PK</text><text x="236" y="93" class="c k">user_id</text><text x="393" y="92.5" class="g">IX</text><text x="236" y="113" class="c">brand</text><text x="236" y="133" class="c">name</text><text x="236" y="153" class="c">open_date</text><text x="236" y="173" class="c">pao_month</text><text x="236" y="193" class="c k">pao_expiry</text><text x="393" y="192.5" class="g">IX</text></g><g class="t" data-t="cosmetic_ingredients"><rect x="470" y="30" width="180" height="112" rx="3" class="b"/><path d="M470 33a3 3 0 0 1 3-3h174a3 3 0 0 1 3 3v23h-180z" class="h"/><text x="480" y="47.5" class="n">cosmetic_ingredients</text><text x="480" y="73" class="c k">cosmetic_id</text><text x="641" y="72.5" class="g">PK</text><text x="480" y="93" class="c k">ingredient_id</text><text x="641" y="92.5" class="g">PK</text><text x="480" y="113" class="c k">user_id</text><text x="641" y="112.5" class="g">IX</text><text x="480" y="133" class="c">position</text></g><g class="t" data-t="ingredients"><rect x="714" y="62" width="150" height="132" rx="3" class="b"/><path d="M714 65a3 3 0 0 1 3-3h144a3 3 0 0 1 3 3v23h-150z" class="h"/><text x="724" y="79.5" class="n">ingredients</text><text x="724" y="105" class="c k">id</text><text x="855" y="104.5" class="g">PK</text><text x="724" y="125" class="c k">name</text><text x="855" y="124.5" class="g">UQ</text><text x="724" y="145" class="c">role</text><text x="724" y="165" class="c">guess</text><text x="724" y="185" class="c">guess_from</text></g><g class="t" data-t="deleted"><rect x="470" y="250" width="180" height="132" rx="3" class="b"/><path d="M470 253a3 3 0 0 1 3-3h174a3 3 0 0 1 3 3v23h-180z" class="h"/><text x="480" y="267.5" class="n">deleted</text><text x="480" y="293" class="c k">id</text><text x="641" y="292.5" class="g">PK</text><text x="480" y="313" class="c k">user_id</text><text x="641" y="312.5" class="g">IX</text><text x="480" y="333" class="c k">cosmetic_id</text><text x="641" y="332.5" class="g">IX</text><text x="480" y="353" class="c">reason</text><text x="480" y="373" class="c">days_open</text></g><g class="t" data-t="chat_cards"><rect x="16" y="300" width="150" height="112" rx="3" class="b"/><path d="M16 303a3 3 0 0 1 3-3h144a3 3 0 0 1 3 3v23h-150z" class="h"/><text x="26" y="317.5" class="n">chat_cards</text><text x="26" y="343" class="c k">kind</text><text x="157" y="342.5" class="g">PK</text><text x="26" y="363" class="c k">nonce</text><text x="157" y="362.5" class="g">PK</text><text x="26" y="383" class="c">user_id</text><text x="26" y="403" class="c k">created_at</text><text x="157" y="402.5" class="g">IX</text></g><g class="t" data-t="chat_quota"><rect x="226" y="310" width="176" height="92" rx="3" class="b"/><path d="M226 313a3 3 0 0 1 3-3h170a3 3 0 0 1 3 3v23h-176z" class="h"/><text x="236" y="327.5" class="n">chat_quota</text><text x="236" y="353" class="c k">user_id</text><text x="393" y="352.5" class="g">PK</text><text x="236" y="373" class="c k">day</text><text x="393" y="372.5" class="g">PK</text><text x="236" y="393" class="c">count</text></g><g class="pin" data-pin="nahwa-1"><circle cx="4" cy="99" r="10.5"/><text x="4" y="103">1</text></g><g class="pin" data-pin="nahwa-2"><circle cx="414" cy="189" r="10.5"/><text x="414" y="193">2</text></g><g class="pin" data-pin="nahwa-3"><circle cx="662" cy="349" r="10.5"/><text x="662" y="353">3</text></g><g class="pin" data-pin="nahwa-4"><circle cx="876" cy="161" r="10.5"/><text x="876" y="165">4</text></g><g class="pin" data-pin="nahwa-5"><circle cx="178" cy="359" r="10.5"/><text x="178" y="363">5</text></g><g class="pin" data-pin="nahwa-6"><circle cx="414" cy="389" r="10.5"/><text x="414" y="393">6</text></g></svg></div><p class="s">혼자 만들어 운영하는 화장품 관리 앱. 테이블 24개 중 7개입니다. 점선은 FK 제약 없이 번호로만 연결한 관계입니다.</p></div><div><h4>SVS <span class="tag">SQLite, MySQL</span></h4><div class="panel scroll"><svg viewBox="-10 8 902 462" class="erd" role="img" aria-label="SVS 테이블 관계도"><path d="M212 69H266V89H320" class="edge dash"/><circle cx="212" cy="69" r="2.6" class="dot"/><circle cx="320" cy="89" r="2.6" class="dot"/><path d="M114.0 162L114.0 270" class="edge dash"/><circle cx="114.0" cy="162" r="2.6" class="dot"/><circle cx="114.0" cy="270" r="2.6" class="dot"/><path d="M212 69H266V309H320" class="edge dash"/><circle cx="212" cy="69" r="2.6" class="dot"/><circle cx="320" cy="309" r="2.6" class="dot"/><path d="M516 69H578V89H640" class="edge dash"/><circle cx="516" cy="69" r="2.6" class="dot"/><circle cx="640" cy="89" r="2.6" class="dot"/><path d="M516 289H578V273H640" class="edge dash"/><circle cx="516" cy="289" r="2.6" class="dot"/><circle cx="640" cy="273" r="2.6" class="dot"/><path d="M516 289H578V413H640" class="edge dash"/><circle cx="516" cy="289" r="2.6" class="dot"/><circle cx="640" cy="413" r="2.6" class="dot"/><g class="t" data-t="projects"><rect x="16" y="30" width="196" height="132" rx="3" class="b"/><path d="M16 33a3 3 0 0 1 3-3h190a3 3 0 0 1 3 3v23h-196z" class="h"/><text x="26" y="47.5" class="n">projects</text><text x="26" y="73" class="c k">id</text><text x="203" y="72.5" class="g">PK</text><text x="26" y="93" class="c">name</text><text x="26" y="113" class="c">scene</text><text x="26" y="133" class="c">scene_revision</text><text x="26" y="153" class="c">updated_at</text></g><g class="t" data-t="project_versions"><rect x="16" y="270" width="196" height="112" rx="3" class="b"/><path d="M16 273a3 3 0 0 1 3-3h190a3 3 0 0 1 3 3v23h-196z" class="h"/><text x="26" y="287.5" class="n">project_versions</text><text x="26" y="313" class="c k">id</text><text x="203" y="312.5" class="g">PK</text><text x="26" y="333" class="c k">project_id</text><text x="203" y="332.5" class="g">IX</text><text x="26" y="353" class="c">number</text><text x="26" y="373" class="c">scene</text></g><g class="t" data-t="datasets"><rect x="320" y="30" width="196" height="132" rx="3" class="b"/><path d="M320 33a3 3 0 0 1 3-3h190a3 3 0 0 1 3 3v23h-196z" class="h"/><text x="330" y="47.5" class="n">datasets</text><text x="330" y="73" class="c k">id</text><text x="507" y="72.5" class="g">PK</text><text x="330" y="93" class="c k">project_id</text><text x="507" y="92.5" class="g">IX</text><text x="330" y="113" class="c">filename</text><text x="330" y="133" class="c k">sha256</text><text x="507" y="132.5" class="g">IX</text><text x="330" y="153" class="c">status</text></g><g class="t" data-t="derivations"><rect x="640" y="30" width="206" height="132" rx="3" class="b"/><path d="M640 33a3 3 0 0 1 3-3h200a3 3 0 0 1 3 3v23h-206z" class="h"/><text x="650" y="47.5" class="n">derivations</text><text x="650" y="73" class="c k">id</text><text x="837" y="72.5" class="g">PK</text><text x="650" y="93" class="c k">dataset_id</text><text x="837" y="92.5" class="g">IX</text><text x="650" y="113" class="c">kind</text><text x="650" y="133" class="c k">params_hash</text><text x="837" y="132.5" class="g">IX</text><text x="650" y="153" class="c">display</text></g><g class="t" data-t="cost_jobs"><rect x="320" y="250" width="196" height="132" rx="3" class="b"/><path d="M320 253a3 3 0 0 1 3-3h190a3 3 0 0 1 3 3v23h-196z" class="h"/><text x="330" y="267.5" class="n">cost_jobs</text><text x="330" y="293" class="c k">id</text><text x="507" y="292.5" class="g">PK</text><text x="330" y="313" class="c k">project_id</text><text x="507" y="312.5" class="g">IX</text><text x="330" y="333" class="c k">idempotency_key</text><text x="507" y="332.5" class="g">UQ</text><text x="330" y="353" class="c">spec_hash</text><text x="330" y="373" class="c">approval_status</text></g><g class="t" data-t="cost_approvals"><rect x="640" y="214" width="206" height="112" rx="3" class="b"/><path d="M640 217a3 3 0 0 1 3-3h200a3 3 0 0 1 3 3v23h-206z" class="h"/><text x="650" y="231.5" class="n">cost_approvals</text><text x="650" y="257" class="c k">id</text><text x="837" y="256.5" class="g">PK</text><text x="650" y="277" class="c k">job_id</text><text x="837" y="276.5" class="g">IX</text><text x="650" y="297" class="c">decision</text><text x="650" y="317" class="c">spec_hash</text></g><g class="t" data-t="cost_entries"><rect x="640" y="354" width="206" height="92" rx="3" class="b"/><path d="M640 357a3 3 0 0 1 3-3h200a3 3 0 0 1 3 3v23h-206z" class="h"/><text x="650" y="371.5" class="n">cost_entries</text><text x="650" y="397" class="c k">id</text><text x="837" y="396.5" class="g">PK</text><text x="650" y="417" class="c k">job_id</text><text x="837" y="416.5" class="g">IX</text><text x="650" y="437" class="c">amount_usd</text></g><g class="pin" data-pin="svs-1"><circle cx="224" cy="129" r="10.5"/><text x="224" y="133">1</text></g><g class="pin" data-pin="svs-2"><circle cx="528" cy="129" r="10.5"/><text x="528" y="133">2</text></g><g class="pin" data-pin="svs-3"><circle cx="858" cy="129" r="10.5"/><text x="858" y="133">3</text></g><g class="pin" data-pin="svs-4"><circle cx="528" cy="349" r="10.5"/><text x="528" y="353">4</text></g></svg></div><p class="s">논문 데이터를 3D로 보여 주는 개인 프로젝트. 테이블 18개 중 7개입니다. 점선은 FK 제약 없이 번호로만 연결한 관계입니다.</p></div></div></section><section class="page" id="migration" data-name="Migration"><h2>Migration</h2><p class="desc">SVS의 SQLite DB를 MySQL 8.4로 옮긴 과정입니다. 쓰던 DB의 복사본으로 진행했고 실제 전환은 하지 않았습니다.</p><h3>진행 상태</h3><ol class="flow"><li class="done"><b>환경 비교</b>타입, 문자 비교 규칙</li><li class="done"><b>그대로 이전</b>오류 없음</li><li class="done"><b>값 대조</b>562개가 다름</li><li class="done"><b>타입 수정 뒤 재이전</b>254행 일치</li><li class="done"><b>전체 테스트</b>두 DB에서 921개 통과</li><li class="todo"><b>전환</b>예정</li></ol><div class="two "><div><h3>Source와 Target</h3><div class="scroll"><table><thead><tr><th scope="col">항목</th><th scope="col">Source</th><th scope="col">Target</th></tr></thead><tbody><tr><th scope=row>DB</th><td>SQLite</td><td>MySQL 8.4.9</td></tr><tr><th scope=row>규모</th><td>테이블 18개, 254행</td><td>같음</td></tr><tr><th scope=row>연결</th><td>파일</td><td>aiomysql, 연결 확인 후 사용</td></tr><tr><th scope=row>문자 비교</th><td>대소문자 구분</td><td><code>utf8mb4_0900_bin</code></td></tr></tbody></table></div></div><div><h3>검증 결과</h3><div class="scroll"><table><thead><tr><th scope="col">검사</th><th scope="col">처음</th><th scope="col">수정 뒤</th></tr></thead><tbody><tr><th scope=row>행 수</th><td><span class="st bad">213 / 254</span></td><td><span class="st ok">254 / 254</span></td></tr><tr><th scope=row>모든 컬럼 값</th><td><span class="st bad">562개 다름</span></td><td><span class="st ok">모두 같음</span></td></tr><tr><th scope=row>앱 테스트</th><td>실행 안 함</td><td><span class="st ok">921개 통과</span></td></tr></tbody></table></div></div></div><h3>Schema Mapping</h3><div class="scroll"><table class=keep><thead><tr><th scope="col">대상</th><th scope="col">처음 타입</th><th scope="col">원본 값</th><th scope="col">MySQL에서 읽은 값</th><th scope="col">바꾼 타입</th><th scope="col" class=n>달라진 값</th></tr></thead><tbody><tr><th scope=row>시각</th><td class=m>DATETIME</td><td class=m>14:29:06<em class="was">.417993</em></td><td class=m>14:29:06</td><td class=m>DATETIME(6)</td><td class=n>480</td></tr><tr><th scope=row>장면 설정</th><td class=m>JSON</td><td class=m>-1203.6857232068<em class="was">699</em></td><td class=m>-1203.6857232068<em class="now">7</em></td><td class=m>LONGTEXT</td><td class=n>80</td></tr><tr><th scope=row>비용</th><td class=m>FLOAT</td><td>소수 7자리 이상</td><td>뒷자리가 달라짐</td><td class=m>DOUBLE</td><td class=n>2</td></tr><tr><th scope=row>비용 테이블 3개</th><td>옮기는 코드에 없음</td><td>41행</td><td><span class="red">0행</span></td><td>모르는 테이블이 있으면 중단</td><td class=n>41행</td></tr></tbody></table></div><p class="s">JSON을 LONGTEXT로 바꾸면 DB가 형식을 검사해 주지 않습니다. JSON 안을 SQL로 찾는 곳이 없고 앱에서 형식을 검사하고 있어, 값을 그대로 지키는 쪽을 골랐습니다.</p><span class="file">backend/app/move_db.py</span><pre>async with source.engine.connect() as old, target.engine.begin() as new:
+    for table in Base.metadata.sorted_tables:
+        rows = await read(old, table)
+        await new.execute(table.insert(), …)
+        if await read(new, table) != rows:
+            raise RuntimeError(f"{table.name}: 옮긴 값이 원래 값과 다릅니다.")</pre><p class="s">모든 테이블을 한 transaction으로 옮기고 하나라도 다르면 되돌립니다. 빈 테이블은 남습니다. MySQL에서 테이블 생성은 rollback되지 않기 때문입니다. <a href="https://github.com/anna1129-creator/Science-visual/blob/main/backend/app/move_db.py">전체 코드</a></p><h3>Cutover와 Rollback 계획<span class=tag>PLAN</span></h3><div class="scroll"><table><thead><tr><th scope="col">단계</th><th scope="col">할 일</th><th scope="col">되돌리는 방법</th></tr></thead><tbody><tr><th scope=row>1. 저장 중지</th><td>SVS 서버를 끄고 SQLite 파일을 복사</td><td>서버를 다시 켬</td></tr><tr><th scope=row>2. 이전</th><td><code>move_db.py</code> 실행, 모든 값 대조</td><td>MySQL DB를 비움</td></tr><tr><th scope=row>3. 전환</th><td><code>DATABASE_URL</code>을 MySQL로 변경 후 시작</td><td>주소를 SQLite로 되돌림</td></tr><tr><th scope=row>4. 확인 기간</th><td>SQLite 파일을 지우지 않고 보관</td><td>전환 뒤 저장한 데이터를 옮기는 방법은 아직 없음</td></tr></tbody></table></div></section><section class="page" id="backup" data-name="Backup & Recovery"><h2>Backup & Recovery</h2><p class="desc">백업 파일이 만들어진 것과 복구되는 것은 다릅니다. 두 가지를 나눠서 확인했습니다.</p><h3>삭제 사고 복구<span class=tag>LAB</span></h3><div class="panel scroll mid"><svg viewBox="0 0 700 226" role="img" aria-label="운영 DB에서 백업 뒤 주문 30건이 들어오고 10030행이 지워졌다. 복구용 서버에 백업을 복원하고 binlog를 DELETE 직전까지 실행한 뒤 지워진 행만 운영 DB로 돌려놓는다"><text x="0" y="22" class="lane">운영 DB</text><text x="0" y="152" class="lane">복구용 서버</text><path d="M70 58H680" class="line"/><path d="M90 188H372" class="line on"/><circle cx="90" cy="58" r="7" class="p "/><text x="90" y="86" class="m ">백업</text><circle cx="225" cy="58" r="7" class="p "/><text x="225" y="86" class="m ">주문 30건</text><circle cx="380" cy="58" r="7" class="p red"/><text x="380" y="86" class="m red">DELETE</text><text x="380" y="104" class="m red">10,030행</text><circle cx="520" cy="58" r="7" class="p "/><text x="520" y="86" class="m ">주문 10건</text><circle cx="90" cy="188" r="7" class="p"/><text x="90" y="216" class="m">백업 복원</text><text x="226" y="216" class="m">binlog 다시 실행</text><path d="M372 178v20" class="stop"/><text x="372" y="216" class="m">삭제 직전에 정지</text><path d="M384 188H640V72" class="line on"/><path d="M633 81l7 -12l7 12" class="line on"/><text x="512" y="178" class="m strong">지워진 10,030행만 돌려놓기</text></svg></div><p class="t">주문 상품 10,030행이 지워지고 그 뒤에도 주문이 들어오는 상황입니다. 운영 DB에 백업을 덮어쓰면 뒤에 들어온 주문까지 잃기 때문에, 다른 서버에서 삭제 직전까지 되살린 뒤 지워진 행만 옮겼습니다.</p><h3>Recovery Procedure</h3><ol class="proc"><li><div><h4>백업 복원</h4><p>복구용 서버에 전체 백업을 넣습니다. 8.1초</p></div><pre>mysql -P 3398 shop &lt; backup.sql</pre></li><li><div><h4>멈출 위치 찾기</h4><p>DELETE가 들어 있는 transaction의 시작 위치입니다. 0.4초</p></div><pre># at <b>2508519</b>
+SET @@SESSION.GTID_NEXT= '…:79'
+BEGIN
+### DELETE FROM `shop`.`order_product`
+### WHERE @1=29561 @2=2957 @3=1 …
+<i>이런 행이 10,030개 이어짐</i></pre></li><li><div><h4>삭제 직전까지 실행</h4><p>백업이 끝난 위치부터 이어서 실행합니다. 1.3초</p></div><pre>mysqlbinlog --skip-gtids --start-position=2489289 \
+  --stop-position=<b>2508519</b> binlog.000001 | mysql -P 3398</pre></li><li><div><h4>지워진 행만 반영</h4><p>복구용 서버에만 있는 10,030행을 운영 DB에 넣습니다. 3.1초</p></div><pre>INSERT INTO order_product (id, order_id, product_id, order_qty, state)
+VALUES …  <i>-- 운영 DB에 없는 id만</i></pre></li><li><div><h4>대조</h4><p>삭제 전과 행 수, 수량 합계, 전체 행의 CRC32 합계가 같았습니다.</p></div><pre>SELECT COUNT(*), SUM(order_qty),
+       SUM(CRC32(CONCAT_WS('#', id, order_id, product_id, order_qty, state)))
+FROM order_product;</pre></li></ol><p class="s">출고와 연결된 행이라 보통은 외래키가 이 삭제를 막습니다. 실습에서는 외래키 검사를 끄고 지웠습니다. 운영에서는 삭제 뒤에 수정된 주문과 재고까지 확인한 다음 반영해야 합니다.</p><h3>RPO와 RTO 측정<span class=tag>LAB</span></h3><div class="scroll"><table><thead><tr><th scope="col">상황</th><th scope="col">RPO (잃은 데이터)</th><th scope="col">RTO (복구 시간)</th><th scope="col">측정 조건</th></tr></thead><tbody><tr><th scope=row>실수로 삭제</th><td>0행</td><td>12.9초</td><td>명령 실행 시간의 합. 발견하고 판단하는 시간은 뺌</td></tr><tr><th scope=row>원본 중단, 복제 정상</th><td>0건</td><td>4.32~7.57초</td><td>강제 종료부터 새 원본에 다시 저장될 때까지, 6번</td></tr><tr><th scope=row>원본 중단, 복제가 먼저 끊김</th><td>비동기 596건, 반동기 0건</td><td>조건마다 달라 기준으로 쓰지 않음</td><td>1초 먼저 끊긴 경우, 방식마다 3번</td></tr></tbody></table></div><h3>Backup History<span class=tag>LAB</span></h3><div class="scroll"><table class=keep><thead><tr><th scope="col">실행 시각</th><th scope="col">종류</th><th scope="col" class=n>크기</th><th scope="col" class=n>걸린 시간</th><th scope="col">백업</th><th scope="col">검증</th></tr></thead><tbody><tr><th scope=row>18:59:24</th><td>전체, 논리</td><td class=n>566 KB</td><td class=n>1.7초</td><td><span class="st ok">성공</span></td><td><span class="st bad">체크섬 불일치(일부러 훼손)</span></td></tr><tr><th scope=row>18:59:29</th><td>전체, 논리</td><td class=n>566 KB</td><td class=n>1.6초</td><td><span class="st ok">성공</span></td><td><span class="st ok">통과</span></td></tr><tr><th scope=row>18:59:33</th><td>전체, 논리</td><td class=n>566 KB</td><td class=n>1.5초</td><td><span class="st ok">성공</span></td><td><span class="st ok">통과, 복원 시험 6.0초</span></td></tr><tr><th scope=row>18:59:39</th><td>전체, 논리</td><td class=n></td><td class=n></td><td><span class="st bad">3번 시도 후 실패</span></td><td>서버를 끈 상태에서 실행</td></tr></tbody></table></div><p class="s">2026-12-12에 backup.sh를 직접 실행한 기록입니다. 매일 자동으로 실행되는 백업은 아직 없습니다.</p><h3>Backup Policy</h3><div class="scroll"><table><thead><tr><th scope="col">항목</th><th scope="col">지금</th><th scope="col">남은 일</th></tr></thead><tbody><tr><th scope=row>전체 백업</th><td><code>mysqldump</code>, 프로시저와 이벤트 포함</td><td>매일 실행하도록 등록</td></tr><tr><th scope=row>변경분</th><td>binlog로 시점 복구</td><td>binlog를 다른 장비로 복사</td></tr><tr><th scope=row>검증</th><td>체크섬, 압축 검사, 마지막 줄 확인, 복원 시험</td><td>복원 시험을 매주 실행</td></tr><tr><th scope=row>보관</th><td>14일이 지난 파일 정리</td><td>다른 위치에 한 벌 더 보관, 암호화</td></tr><tr><th scope=row>물리 백업</th><td>해 보지 않음</td><td>XtraBackup과 시간 비교</td></tr></tbody></table></div><h3>운영 중인 앱의 테이블 변경</h3><ol class="flow"><li class="done"><b>백업</b>나화를 켜 둔 채 복사</li><li class="done"><b>복사본에서 먼저 변경</b>0단계에서 9단계로, 32ms</li><li class="done"><b>화면 요청 234건</b>모두 정상</li><li class="done"><b>운영 DB 변경</b>테이블 20개의 행 수 그대로</li></ol><p class="s">한 단계라도 실패하면 모두 rollback됩니다. <a href="https://github.com/anna1129-creator/nahwa/blob/9518d96d702aac67801999ec3059dc809f049e3f/db/schema.py#L299-L313">schema.py 299~313행</a></p></section><section class="page" id="ha" data-name="HA & DR"><h2>HA & DR</h2><p class="desc">원본 서버가 꺼졌을 때 복제본으로 이어 쓰고, 옛 원본을 안전하게 되돌리는 과정입니다.</p><h3>Failover와 Failback<span class=tag>LAB</span></h3><div class="panel scroll mid"><svg viewBox="0 0 836 90" role="img" aria-label="정상, 승격, 되돌리기, 원래 역할의 네 상태에서 두 서버의 역할 변화"><text x="0" y="14" class="nt">1. 정상</text><rect x="0" y="30" width="84" height="52" rx="4" class="node main"/><text x="10" y="51" class="nt">Primary</text><text x="10" y="70" class="nm">:3399</text><rect x="100" y="30" width="84" height="52" rx="4" class="node"/><text x="110" y="51" class="nt">Standby</text><text x="110" y="70" class="nm">:3398</text><path d="M84 56H98" class="arw blue" marker-end="url(#b)"/><text x="216" y="14" class="nt">2. 승격</text><rect x="216" y="30" width="84" height="52" rx="4" class="node" stroke-dasharray="4" opacity=".6"/><text x="226" y="51" class="nt red">꺼짐</text><text x="226" y="70" class="nm">:3399</text><rect x="316" y="30" width="84" height="52" rx="4" class="node main"/><text x="326" y="51" class="nt">Primary</text><text x="326" y="70" class="nm">:3398</text><text x="432" y="14" class="nt">3. 되돌리기</text><rect x="432" y="30" width="84" height="52" rx="4" class="node"/><text x="442" y="51" class="nt">Standby</text><text x="442" y="70" class="nm">:3399</text><rect x="532" y="30" width="84" height="52" rx="4" class="node main"/><text x="542" y="51" class="nt">Primary</text><text x="542" y="70" class="nm">:3398</text><path d="M532 56H518" class="arw blue" marker-end="url(#b)"/><text x="648" y="14" class="nt">4. 원래 역할</text><rect x="648" y="30" width="84" height="52" rx="4" class="node main"/><text x="658" y="51" class="nt">Primary</text><text x="658" y="70" class="nm">:3399</text><rect x="748" y="30" width="84" height="52" rx="4" class="node"/><text x="758" y="51" class="nt">Standby</text><text x="758" y="70" class="nm">:3398</text><path d="M732 56H746" class="arw blue" marker-end="url(#b)"/></svg></div><div class="two wide-l"><div><h3>실행 기록</h3><ol class="log"><li class=bad><time>1.0s</time><span>원본(3399) 강제 종료</span></li><li><time>3.4s</time><span>복제본(3398)을 새 원본으로 승격</span></li><li><time>6.2s</time><span>새 원본에 주문 20건 저장</span></li><li><time>11.3s</time><span>옛 원본을 읽기 전용으로 시작</span></li><li><time>11.8s</time><span>옛 원본에만 있는 transaction 확인: 없음</span></li><li><time>12.6s</time><span>옛 원본이 밀린 변경을 모두 따라잡음</span></li><li><time>12.7s</time><span>새 원본의 저장을 멈춤</span></li><li><time>13.5s</time><span>역할을 원래대로 되돌림</span></li><li class=ok><time>14.6s</time><span>두 서버의 주문 행 수와 CRC32 합계 비교</span></li></ol></div><div><h3>확인한 것</h3><div class="scroll"><table><thead><tr><th scope="col">항목</th><th scope="col">결과</th></tr></thead><tbody><tr><th scope=row>옛 원본에만 있는 변경</th><td><span class="st ok">없음</span></td></tr><tr><th scope=row>두 서버의 주문 3,985행</th><td><span class="st ok">CRC32 합계 일치</span></td></tr><tr><th scope=row>역할을 바꾸는 동안 저장 중지</th><td>0.8초</td></tr></tbody></table></div><p class="s">옛 원본에만 있는 변경이 남아 있으면 그대로 복제본으로 붙일 수 없습니다. 이때는 남은 변경을 따로 확인하고 새로 복제해야 합니다.</p></div></div><h3>복제 방식에 따라 잃는 기록<span class=tag>LAB</span></h3><div class="two wide-r"><div><div class="panel small"><svg viewBox="0 0 300 106" role="img" aria-label="비동기 1,629건 중 596건 사라짐, 반동기 1,497건 중 0건 사라짐"><text x="0" y="18" class="s">비동기</text><rect x="0" y="26" width="188.2" height="16" class="v"><title>남은 기록 1,033건</title></rect><rect x="190.2" y="26" width="109.8" height="16" class="r"><title>사라진 기록 596건</title></rect><text x="300" y="18" class="s e red">1,629건 중 596건 사라짐</text><text x="0" y="76" class="s">반동기</text><rect x="0" y="84" width="275.7" height="16" class="v"><title>남은 기록 1,497건</title></rect><text x="300" y="76" class="s e">1,497건 중 0건 사라짐</text></svg></div></div><div><p class="t">복제 연결이 1초 먼저 끊기고 원본이 꺼진 상황을 방식마다 3번 반복했습니다. 비동기는 복제본이 받았는지 확인하지 않고 저장 완료로 답합니다.</p><p class="t">반동기는 받은 뒤에 답해서 잃지 않았습니다. 대신 복제본에 문제가 생기면 저장도 기다립니다. 기본 설정은 10초 동안 답이 없으면 비동기로 바뀌어서, 실습에서는 60초로 늘렸습니다.</p></div></div><h3>재시작 뒤의 연결<span class=tag>LAB</span></h3><div class="two wide-r"><div><div class="panel small"><svg viewBox="0 0 300 106" role="img" aria-label="요청 5건 중 기본 설정은 5건, 연결 확인은 0건 실패"><text x="0" y="18" class="s">기본 설정</text><text x="300" y="18" class="s e red">모두 실패</text><circle cx="11" cy="37" r="10.5" class="r"/><path d="M7 33l8 8m0 -8l-8 8" class="k"/><circle cx="43" cy="37" r="10.5" class="r"/><path d="M39 33l8 8m0 -8l-8 8" class="k"/><circle cx="75" cy="37" r="10.5" class="r"/><path d="M71 33l8 8m0 -8l-8 8" class="k"/><circle cx="107" cy="37" r="10.5" class="r"/><path d="M103 33l8 8m0 -8l-8 8" class="k"/><circle cx="139" cy="37" r="10.5" class="r"/><path d="M135 33l8 8m0 -8l-8 8" class="k"/><text x="0" y="76" class="s">쓰기 전에 연결 확인</text><text x="300" y="76" class="s e">모두 성공</text><circle cx="11" cy="95" r="10.5" class="v"/><path d="M6.5 95l3.5 4l6 -8" class="k"/><circle cx="43" cy="95" r="10.5" class="v"/><path d="M38.5 95l3.5 4l6 -8" class="k"/><circle cx="75" cy="95" r="10.5" class="v"/><path d="M70.5 95l3.5 4l6 -8" class="k"/><circle cx="107" cy="95" r="10.5" class="v"/><path d="M102.5 95l3.5 4l6 -8" class="k"/><circle cx="139" cy="95" r="10.5" class="v"/><path d="M134.5 95l3.5 4l6 -8" class="k"/></svg></div></div><div><p class="t">서버가 만들어 둔 연결은 DB가 재시작하면 끊어집니다. 쓰기 전에 확인하고, 끊어졌으면 새로 연결하도록 했습니다. 처리 중에 끊긴 요청은 여전히 실패합니다. <a href="https://github.com/jamm-king/AI-X-semi-project-team3/blob/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/db.py#L45-L50">db.py 45~50행</a></p></div></div><h3>HA와 DR</h3><div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col">HA</th><th scope="col">DR</th></tr></thead><tbody><tr><th scope=row>막으려는 것</th><td>서버 한 대의 고장</td><td>지역 전체의 장애, 실수로 지운 데이터</td></tr><tr><th scope=row>방법</th><td>복제본 승격</td><td>다른 위치의 백업과 시점 복구</td></tr><tr><th scope=row>해 본 것</th><td>승격, Failback, 방식별 유실 비교</td><td>다른 서버에서 시점 복구</td></tr><tr><th scope=row>하지 않은 것</th><td>장비가 나뉜 구성, 자동 감시 도구</td><td>다른 지역으로 보낸 백업</td></tr></tbody></table></div><p class="s">응답이 세 번 없으면 승격하도록 만든 실습 코드는 네트워크만 끊긴 상황을 구분하지 못합니다. 실제로 쓰려면 옛 원본의 저장을 먼저 막는 장치가 필요합니다.</p></section><section class="page" id="monitoring" data-name="Monitoring"><h2>Monitoring</h2><p class="desc">조회와 저장을 계속 보내면서 잠금, 복제 지연, 연결 급증을 일으키고 1초마다 기록했습니다.</p><h3>장애를 일으킨 90초<span class=tag>LAB</span></h3><p class="s"><span class="at"></span></p><div class="chart" data-key="qps" data-unit="회/초" data-rest="411회/초"><div><h4>처리량</h4><output>411회/초</output><small>평소 값</small></div><div><svg viewBox="0 0 900 92" preserveAspectRatio="none" role="img" aria-label="qps 변화"><rect x="194" y="0" width="102" height="92" class="ev"/><rect x="450" y="0" width="123" height="92" class="ev"/><rect x="706" y="0" width="102" height="92" class="ev"/><path d="M0 86H900" class="axis"/><path d="M0.0 26.5L10.2 24.7L20.5 32.2L30.7 26.2L40.9 22.2L51.1 22.0L61.4 22.6L71.6 22.6L81.8 33.0L92.0 45.5L102.3 32.8L112.5 30.9L122.7 27.0L133.0 42.9L143.2 23.8L153.4 21.6L163.6 27.5L173.9 23.9L184.1 27.5L194.3 26.8L204.5 76.5L214.8 85.7L225.0 85.7L235.2 85.7L245.5 85.7L255.7 85.7L265.9 85.7L276.1 85.7L286.4 85.7L296.6 85.7L306.8 31.9L317.0 23.6L327.3 22.0L337.5 22.0L347.7 28.8L358.0 27.5L368.2 28.3L378.4 26.4L388.6 29.1L398.9 27.0L409.1 25.8L419.3 26.7L429.5 18.1L439.8 25.8L450.0 20.5L460.2 28.6L470.5 20.6L480.7 21.2L490.9 26.5L501.1 21.9L511.4 26.1L521.6 19.2L531.8 25.7L542.0 23.5L552.3 20.5L562.5 31.9L572.7 22.2L583.0 27.3L593.2 26.0L603.4 24.7L613.6 24.7L623.9 25.5L634.1 23.1L644.3 24.2L654.5 24.5L664.8 28.8L675.0 25.2L685.2 27.5L695.5 24.9L705.7 31.2L715.9 66.5L726.1 60.2L736.4 57.1L746.6 59.2L756.8 63.0L767.0 65.9L777.3 58.7L787.5 62.3L797.7 49.0L808.0 30.6L818.2 22.3L828.4 23.6L838.6 23.8L848.9 36.2L859.1 28.3L869.3 32.8L879.5 28.7L889.8 26.0L900.0 25.7" class="ser"/></svg></div><span class="cur"></span></div><div class="chart" data-key="p95" data-unit="ms" data-rest="9.1ms"><div><h4>응답 시간 p95</h4><output>9.1ms</output><small>빈 곳은 응답 없음</small></div><div><svg viewBox="0 0 900 92" preserveAspectRatio="none" role="img" aria-label="p95 변화"><rect x="194" y="0" width="102" height="92" class="ev"/><rect x="450" y="0" width="123" height="92" class="ev"/><rect x="706" y="0" width="102" height="92" class="ev"/><path d="M0 86H900" class="axis"/><path d="M0.0 82.6L10.2 82.9L20.5 73.8L30.7 83.0L40.9 82.9L51.1 83.1L61.4 82.8L71.6 83.4L81.8 72.4L92.0 57.8L102.3 80.0L112.5 82.1L122.7 74.0L133.0 72.3L143.2 82.1L153.4 83.3L163.6 83.2L173.9 82.9L184.1 82.1L194.3 82.7L204.5 45.9M306.8 82.7L317.0 83.3L327.3 83.1L337.5 83.1L347.7 82.7L358.0 80.3L368.2 82.1L378.4 83.4L388.6 83.5L398.9 81.0L409.1 82.8L419.3 83.1L429.5 83.1L439.8 83.4L450.0 82.7L460.2 82.7L470.5 83.4L480.7 83.2L490.9 83.4L501.1 83.5L511.4 83.2L521.6 83.3L531.8 83.1L542.0 83.3L552.3 83.1L562.5 83.0L572.7 82.8L583.0 83.3L593.2 82.9L603.4 81.8L613.6 83.0L623.9 82.7L634.1 82.8L644.3 83.1L654.5 82.7L664.8 82.7L675.0 82.6L685.2 82.2L695.5 82.4L705.7 80.8L715.9 39.7L726.1 18.1L736.4 47.0L746.6 41.8L756.8 50.3L767.0 55.4L777.3 59.3L787.5 59.4L797.7 61.8L808.0 82.4L818.2 83.4L828.4 83.1L838.6 82.9L848.9 80.4L859.1 81.1L869.3 79.8L879.5 78.3L889.8 82.0L900.0 72.8" class="ser"/></svg></div><span class="cur"></span></div><div class="chart" data-key="lock" data-unit="개" data-rest="0개"><div><h4>잠금 대기</h4><output>0개</output><small>알림 기준 3개</small></div><div><svg viewBox="0 0 900 92" preserveAspectRatio="none" role="img" aria-label="lock 변화"><rect x="194" y="0" width="102" height="92" class="ev"/><rect x="450" y="0" width="123" height="92" class="ev"/><rect x="706" y="0" width="102" height="92" class="ev"/><path d="M0 86H900" class="axis"/><path d="M0.0 86.0L10.2 86.0L20.5 86.0L30.7 86.0L40.9 86.0L51.1 86.0L61.4 86.0L71.6 86.0L81.8 86.0L92.0 86.0L102.3 86.0L112.5 86.0L122.7 86.0L133.0 86.0L143.2 86.0L153.4 86.0L163.6 86.0L173.9 86.0L184.1 86.0L194.3 86.0L204.5 18.1L214.8 18.1L225.0 18.1L235.2 18.1L245.5 18.1L255.7 18.1L265.9 18.1L276.1 18.1L286.4 18.1L296.6 18.1L306.8 86.0L317.0 86.0L327.3 86.0L337.5 86.0L347.7 86.0L358.0 86.0L368.2 86.0L378.4 86.0L388.6 86.0L398.9 86.0L409.1 86.0L419.3 86.0L429.5 86.0L439.8 86.0L450.0 86.0L460.2 86.0L470.5 86.0L480.7 86.0L490.9 86.0L501.1 86.0L511.4 86.0L521.6 86.0L531.8 86.0L542.0 86.0L552.3 86.0L562.5 86.0L572.7 86.0L583.0 86.0L593.2 86.0L603.4 86.0L613.6 86.0L623.9 86.0L634.1 86.0L644.3 86.0L654.5 86.0L664.8 86.0L675.0 86.0L685.2 86.0L695.5 86.0L705.7 86.0L715.9 86.0L726.1 86.0L736.4 86.0L746.6 86.0L756.8 86.0L767.0 86.0L777.3 86.0L787.5 86.0L797.7 86.0L808.0 86.0L818.2 86.0L828.4 86.0L838.6 86.0L848.9 86.0L859.1 86.0L869.3 86.0L879.5 86.0L889.8 86.0L900.0 86.0" class="ser"/><path d="M0 52.1H900" class="lim"/></svg></div><span class="cur"></span></div><div class="chart" data-key="lag" data-unit="초" data-rest="0.0초"><div><h4>복제 지연</h4><output>0.0초</output><small>알림 기준 5초</small></div><div><svg viewBox="0 0 900 92" preserveAspectRatio="none" role="img" aria-label="lag 변화"><rect x="194" y="0" width="102" height="92" class="ev"/><rect x="450" y="0" width="123" height="92" class="ev"/><rect x="706" y="0" width="102" height="92" class="ev"/><path d="M0 86H900" class="axis"/><path d="M0.0 86.0L10.2 86.0L20.5 86.0L30.7 80.4L40.9 86.0L51.1 86.0L61.4 86.0L71.6 86.0L81.8 80.4L92.0 80.4L102.3 86.0L112.5 80.4L122.7 79.8L133.0 80.4L143.2 86.0L153.4 80.4L163.6 80.4L173.9 80.4L184.1 86.0L194.3 86.0L204.5 86.0L214.8 86.0L225.0 86.0L235.2 86.0L245.5 86.0L255.7 86.0L265.9 86.0L276.1 86.0L286.4 86.0L296.6 86.0L306.8 86.0L317.0 86.0L327.3 86.0L337.5 86.0L347.7 86.0L358.0 86.0L368.2 86.0L378.4 86.0L388.6 86.0L398.9 80.4L409.1 86.0L419.3 86.0L429.5 86.0L439.8 86.0L450.0 85.4L460.2 80.4L470.5 74.8L480.7 69.2L490.9 63.6L501.1 58.0L511.4 52.4L521.6 46.7L531.8 41.1L542.0 35.5L552.3 29.9L562.5 24.3L572.7 18.1L583.0 29.9L593.2 46.7L603.4 63.6L613.6 80.4L623.9 86.0L634.1 86.0L644.3 86.0L654.5 80.4L664.8 86.0L675.0 86.0L685.2 80.4L695.5 86.0L705.7 86.0L715.9 86.0L726.1 85.4L736.4 86.0L746.6 86.0L756.8 85.4L767.0 86.0L777.3 86.0L787.5 85.4L797.7 86.0L808.0 86.0L818.2 86.0L828.4 80.4L838.6 80.4L848.9 86.0L859.1 80.4L869.3 86.0L879.5 80.4L889.8 86.0L900.0 85.4" class="ser"/><path d="M0 58.0H900" class="lim"/></svg></div><span class="cur"></span></div><div class="chart" data-key="conn" data-unit="개" data-rest="8개"><div><h4>연결 수</h4><output>8개</output><small>알림 기준 50개</small></div><div><svg viewBox="0 0 900 92" preserveAspectRatio="none" role="img" aria-label="conn 변화"><rect x="194" y="0" width="102" height="92" class="ev"/><rect x="450" y="0" width="123" height="92" class="ev"/><rect x="706" y="0" width="102" height="92" class="ev"/><path d="M0 86H900" class="axis"/><path d="M0.0 78.0L10.2 78.0L20.5 78.0L30.7 78.0L40.9 78.0L51.1 78.0L61.4 78.0L71.6 78.0L81.8 78.0L92.0 78.0L102.3 78.0L112.5 78.0L122.7 78.0L133.0 78.0L143.2 78.0L153.4 78.0L163.6 78.0L173.9 78.0L184.1 78.0L194.3 78.0L204.5 77.0L214.8 77.0L225.0 77.0L235.2 77.0L245.5 77.0L255.7 77.0L265.9 77.0L276.1 77.0L286.4 77.0L296.6 77.0L306.8 78.0L317.0 78.0L327.3 78.0L337.5 78.0L347.7 78.0L358.0 78.0L368.2 78.0L378.4 78.0L388.6 78.0L398.9 78.0L409.1 78.0L419.3 78.0L429.5 78.0L439.8 78.0L450.0 78.0L460.2 78.0L470.5 78.0L480.7 78.0L490.9 78.0L501.1 78.0L511.4 78.0L521.6 78.0L531.8 78.0L542.0 78.0L552.3 78.0L562.5 78.0L572.7 78.0L583.0 78.0L593.2 78.0L603.4 78.0L613.6 78.0L623.9 78.0L634.1 78.0L644.3 78.0L654.5 78.0L664.8 78.0L675.0 78.0L685.2 78.0L695.5 78.0L705.7 78.0L715.9 73.0L726.1 69.0L736.4 62.1L746.6 57.1L756.8 50.1L767.0 42.1L777.3 33.1L787.5 24.1L797.7 18.1L808.0 18.1L818.2 18.1L828.4 18.1L838.6 18.1L848.9 18.1L859.1 18.1L869.3 18.1L879.5 18.1L889.8 18.1L900.0 78.0" class="ser"/><path d="M0 36.1H900" class="lim"/></svg></div><span class="cur"></span></div><div class="chart" data-key="cpu" data-unit="%" data-rest="8.2%"><div><h4>CPU</h4><output>8.2%</output><small>mysqld, 전체 코어</small></div><div><svg viewBox="0 0 900 92" preserveAspectRatio="none" role="img" aria-label="cpu 변화"><rect x="194" y="0" width="102" height="92" class="ev"/><rect x="450" y="0" width="123" height="92" class="ev"/><rect x="706" y="0" width="102" height="92" class="ev"/><path d="M0 86H900" class="axis"/><path d="M0.0 76.0L10.2 76.3L20.5 74.7L30.7 71.7L40.9 73.2L51.1 71.7L61.4 67.8L71.6 65.0L81.8 63.5L92.0 34.8L102.3 25.1L112.5 52.5L122.7 56.0L133.0 78.6L143.2 75.0L153.4 62.7L163.6 55.5L173.9 34.0L184.1 53.7L194.3 41.2L204.5 81.1L214.8 86.0L225.0 86.0L235.2 86.0L245.5 86.0L255.7 86.0L265.9 86.0L276.1 86.0L286.4 86.0L296.6 86.0L306.8 74.7L317.0 70.1L327.3 63.2L337.5 67.6L347.7 61.9L358.0 62.7L368.2 61.9L378.4 66.0L388.6 70.9L398.9 56.3L409.1 52.5L419.3 74.2L429.5 65.8L439.8 74.2L450.0 73.2L460.2 65.3L470.5 74.7L480.7 71.7L490.9 70.1L501.1 69.1L511.4 70.1L521.6 72.2L531.8 74.0L542.0 74.0L552.3 70.9L562.5 63.5L572.7 71.9L583.0 56.6L593.2 69.1L603.4 64.0L613.6 58.9L623.9 54.8L634.1 58.9L644.3 63.5L654.5 37.1L664.8 37.1L675.0 43.5L685.2 23.5L695.5 35.6L705.7 28.6L715.9 74.5L726.1 58.1L736.4 65.3L746.6 67.1L756.8 66.0L767.0 61.9L777.3 80.4L787.5 63.2L797.7 65.3L808.0 62.7L818.2 69.9L828.4 71.9L838.6 78.8L848.9 27.6L859.1 29.2L869.3 26.8L879.5 23.5L889.8 22.0L900.0 18.1" class="ser"/></svg></div><span class="cur"></span></div><div class="xs"><span>0초</span><span>30초</span><span>60초</span><span>90초</span></div><div class="scroll"><table><thead><tr><th scope="col">시점</th><th scope="col">일으킨 일</th><th scope="col">지표에 나타난 모습</th><th scope="col">알림 조건</th><th scope="col" class=n>알림까지</th></tr></thead><tbody><tr><th scope=row>20초</th><td>transaction 하나가 상품 5개를 10초 동안 잠금</td><td>처리량이 초당 411회에서 2회로 멈춤</td><td>잠금 대기 3개 이상이 3초 지속</td><td class=n>3초</td></tr><tr><th scope=row>45초</th><td>복제본이 변경을 반영하지 않음</td><td>지연이 12초까지 증가. 원본은 정상으로 보임</td><td>지연 5초 초과</td><td class=n>6초</td></tr><tr><th scope=row>70초</th><td>연결 60개 추가</td><td>연결을 만드는 동안 응답 시간이 늘어남</td><td>연결 50개 초과</td><td class=n>7초</td></tr></tbody></table></div><p class="s">2026-12-12 19:02, 개인 컴퓨터의 MySQL 8.4. 요청을 보내는 작업 6개, 조회 70%와 저장 30%입니다. 메모리 505MB, 데이터 245MB, binlog 4.8MB, buffer pool 적중률 100.0%. Prometheus와 Grafana는 아직 쓰지 않았고, 알림까지의 시간은 기록한 값에 조건을 적용해 계산했습니다.</p><h3>잠금이 없을 때와 있을 때<span class=tag>LAB</span></h3><div class="two "><div><div class="panel "><h4>잠금 없음</h4><svg viewBox="0 0 400 262" role="img" aria-label="잠금이 없는 경우: 13개 출고, 남은 재고 4개"><text x="14" y="16" class="lane">요청 A, 7개 출고</text><text x="214" y="16" class="lane">요청 B, 6개 출고</text><path d="M20 32V222M220 32V222" class="line"/><circle cx="20" cy="52" r="6" class="p "/><text x="35" y="56.5" class="s ">재고 10 읽음</text><circle cx="220" cy="92" r="6" class="p "/><text x="235" y="96.5" class="s ">재고 10 읽음</text><circle cx="20" cy="132" r="6" class="p "/><text x="35" y="136.5" class="s ">7개를 빼고 3 저장</text><circle cx="220" cy="172" r="6" class="p red"/><text x="235" y="176.5" class="s red">6개를 빼고 4 저장</text><text x="14" y="252" class="end red">13개 출고, 남은 재고 4개</text></svg></div></div><div><div class="panel "><h4>상품 행 잠금</h4><svg viewBox="0 0 400 262" role="img" aria-label="상품 행을 잠근 경우: 7개 출고, 남은 재고 3개"><text x="14" y="16" class="lane">요청 A, 7개 출고</text><text x="214" y="16" class="lane">요청 B, 6개 출고</text><path d="M20 32V222M220 32V222" class="line"/><path d="M220 92V160" class="wait"/><circle cx="20" cy="52" r="6" class="p "/><text x="35" y="56.5" class="s ">행을 잠그고 재고 10 읽음</text><circle cx="220" cy="92" r="6" class="p "/><text x="235" y="96.5" class="s ">잠금이 풀릴 때까지 대기</text><circle cx="20" cy="132" r="6" class="p "/><text x="35" y="136.5" class="s ">3으로 저장하고 COMMIT</text><circle cx="220" cy="168" r="6" class="p "/><text x="235" y="172.5" class="s ">재고 3 읽음</text><circle cx="220" cy="208" r="6" class="p "/><text x="235" y="212.5" class="s ">6개보다 적어 ROLLBACK</text><text x="14" y="252" class="end good">7개 출고, 남은 재고 3개</text></svg></div></div></div><div class="two "><div><div class="panel small"><h4>같은 상황을 100번 반복</h4><svg viewBox="0 0 300 98" role="img" aria-label="100번 중 재고가 틀린 횟수. 잠금 없음 99번, 상품 행 잠금 0번"><text x="0" y="11" class="s">잠금 없음</text><rect x="0" y="22" width="5.4" height="8" class="r"/><rect x="7" y="22" width="5.4" height="8" class="r"/><rect x="14" y="22" width="5.4" height="8" class="r"/><rect x="21" y="22" width="5.4" height="8" class="r"/><rect x="28" y="22" width="5.4" height="8" class="r"/><rect x="35" y="22" width="5.4" height="8" class="r"/><rect x="42" y="22" width="5.4" height="8" class="r"/><rect x="49" y="22" width="5.4" height="8" class="r"/><rect x="56" y="22" width="5.4" height="8" class="r"/><rect x="63" y="22" width="5.4" height="8" class="r"/><rect x="70" y="22" width="5.4" height="8" class="r"/><rect x="77" y="22" width="5.4" height="8" class="r"/><rect x="84" y="22" width="5.4" height="8" class="r"/><rect x="91" y="22" width="5.4" height="8" class="r"/><rect x="98" y="22" width="5.4" height="8" class="r"/><rect x="105" y="22" width="5.4" height="8" class="r"/><rect x="112" y="22" width="5.4" height="8" class="r"/><rect x="119" y="22" width="5.4" height="8" class="r"/><rect x="126" y="22" width="5.4" height="8" class="r"/><rect x="133" y="22" width="5.4" height="8" class="r"/><rect x="0" y="32" width="5.4" height="8" class="r"/><rect x="7" y="32" width="5.4" height="8" class="r"/><rect x="14" y="32" width="5.4" height="8" class="r"/><rect x="21" y="32" width="5.4" height="8" class="r"/><rect x="28" y="32" width="5.4" height="8" class="r"/><rect x="35" y="32" width="5.4" height="8" class="r"/><rect x="42" y="32" width="5.4" height="8" class="r"/><rect x="49" y="32" width="5.4" height="8" class="r"/><rect x="56" y="32" width="5.4" height="8" class="r"/><rect x="63" y="32" width="5.4" height="8" class="r"/><rect x="70" y="32" width="5.4" height="8" class="r"/><rect x="77" y="32" width="5.4" height="8" class="r"/><rect x="84" y="32" width="5.4" height="8" class="r"/><rect x="91" y="32" width="5.4" height="8" class="r"/><rect x="98" y="32" width="5.4" height="8" class="r"/><rect x="105" y="32" width="5.4" height="8" class="r"/><rect x="112" y="32" width="5.4" height="8" class="r"/><rect x="119" y="32" width="5.4" height="8" class="r"/><rect x="126" y="32" width="5.4" height="8" class="r"/><rect x="133" y="32" width="5.4" height="8" class="r"/><rect x="0" y="42" width="5.4" height="8" class="r"/><rect x="7" y="42" width="5.4" height="8" class="r"/><rect x="14" y="42" width="5.4" height="8" class="r"/><rect x="21" y="42" width="5.4" height="8" class="r"/><rect x="28" y="42" width="5.4" height="8" class="r"/><rect x="35" y="42" width="5.4" height="8" class="r"/><rect x="42" y="42" width="5.4" height="8" class="r"/><rect x="49" y="42" width="5.4" height="8" class="r"/><rect x="56" y="42" width="5.4" height="8" class="r"/><rect x="63" y="42" width="5.4" height="8" class="r"/><rect x="70" y="42" width="5.4" height="8" class="r"/><rect x="77" y="42" width="5.4" height="8" class="r"/><rect x="84" y="42" width="5.4" height="8" class="r"/><rect x="91" y="42" width="5.4" height="8" class="r"/><rect x="98" y="42" width="5.4" height="8" class="r"/><rect x="105" y="42" width="5.4" height="8" class="r"/><rect x="112" y="42" width="5.4" height="8" class="r"/><rect x="119" y="42" width="5.4" height="8" class="r"/><rect x="126" y="42" width="5.4" height="8" class="r"/><rect x="133" y="42" width="5.4" height="8" class="r"/><rect x="0" y="52" width="5.4" height="8" class="r"/><rect x="7" y="52" width="5.4" height="8" class="r"/><rect x="14" y="52" width="5.4" height="8" class="r"/><rect x="21" y="52" width="5.4" height="8" class="r"/><rect x="28" y="52" width="5.4" height="8" class="r"/><rect x="35" y="52" width="5.4" height="8" class="r"/><rect x="42" y="52" width="5.4" height="8" class="r"/><rect x="49" y="52" width="5.4" height="8" class="r"/><rect x="56" y="52" width="5.4" height="8" class="r"/><rect x="63" y="52" width="5.4" height="8" class="r"/><rect x="70" y="52" width="5.4" height="8" class="r"/><rect x="77" y="52" width="5.4" height="8" class="r"/><rect x="84" y="52" width="5.4" height="8" class="r"/><rect x="91" y="52" width="5.4" height="8" class="r"/><rect x="98" y="52" width="5.4" height="8" class="r"/><rect x="105" y="52" width="5.4" height="8" class="r"/><rect x="112" y="52" width="5.4" height="8" class="r"/><rect x="119" y="52" width="5.4" height="8" class="r"/><rect x="126" y="52" width="5.4" height="8" class="r"/><rect x="133" y="52" width="5.4" height="8" class="r"/><rect x="0" y="62" width="5.4" height="8" class="r"/><rect x="7" y="62" width="5.4" height="8" class="r"/><rect x="14" y="62" width="5.4" height="8" class="r"/><rect x="21" y="62" width="5.4" height="8" class="r"/><rect x="28" y="62" width="5.4" height="8" class="r"/><rect x="35" y="62" width="5.4" height="8" class="r"/><rect x="42" y="62" width="5.4" height="8" class="r"/><rect x="49" y="62" width="5.4" height="8" class="r"/><rect x="56" y="62" width="5.4" height="8" class="r"/><rect x="63" y="62" width="5.4" height="8" class="r"/><rect x="70" y="62" width="5.4" height="8" class="r"/><rect x="77" y="62" width="5.4" height="8" class="r"/><rect x="84" y="62" width="5.4" height="8" class="r"/><rect x="91" y="62" width="5.4" height="8" class="r"/><rect x="98" y="62" width="5.4" height="8" class="r"/><rect x="105" y="62" width="5.4" height="8" class="r"/><rect x="112" y="62" width="5.4" height="8" class="r"/><rect x="119" y="62" width="5.4" height="8" class="r"/><rect x="126" y="62" width="5.4" height="8" class="r"/><rect x="133" y="62" width="5.4" height="8" class="v"/><text x="0" y="90" class="s red">재고 틀림 99번</text><text x="160" y="11" class="s">상품 행 잠금</text><rect x="160" y="22" width="5.4" height="8" class="v"/><rect x="167" y="22" width="5.4" height="8" class="v"/><rect x="174" y="22" width="5.4" height="8" class="v"/><rect x="181" y="22" width="5.4" height="8" class="v"/><rect x="188" y="22" width="5.4" height="8" class="v"/><rect x="195" y="22" width="5.4" height="8" class="v"/><rect x="202" y="22" width="5.4" height="8" class="v"/><rect x="209" y="22" width="5.4" height="8" class="v"/><rect x="216" y="22" width="5.4" height="8" class="v"/><rect x="223" y="22" width="5.4" height="8" class="v"/><rect x="230" y="22" width="5.4" height="8" class="v"/><rect x="237" y="22" width="5.4" height="8" class="v"/><rect x="244" y="22" width="5.4" height="8" class="v"/><rect x="251" y="22" width="5.4" height="8" class="v"/><rect x="258" y="22" width="5.4" height="8" class="v"/><rect x="265" y="22" width="5.4" height="8" class="v"/><rect x="272" y="22" width="5.4" height="8" class="v"/><rect x="279" y="22" width="5.4" height="8" class="v"/><rect x="286" y="22" width="5.4" height="8" class="v"/><rect x="293" y="22" width="5.4" height="8" class="v"/><rect x="160" y="32" width="5.4" height="8" class="v"/><rect x="167" y="32" width="5.4" height="8" class="v"/><rect x="174" y="32" width="5.4" height="8" class="v"/><rect x="181" y="32" width="5.4" height="8" class="v"/><rect x="188" y="32" width="5.4" height="8" class="v"/><rect x="195" y="32" width="5.4" height="8" class="v"/><rect x="202" y="32" width="5.4" height="8" class="v"/><rect x="209" y="32" width="5.4" height="8" class="v"/><rect x="216" y="32" width="5.4" height="8" class="v"/><rect x="223" y="32" width="5.4" height="8" class="v"/><rect x="230" y="32" width="5.4" height="8" class="v"/><rect x="237" y="32" width="5.4" height="8" class="v"/><rect x="244" y="32" width="5.4" height="8" class="v"/><rect x="251" y="32" width="5.4" height="8" class="v"/><rect x="258" y="32" width="5.4" height="8" class="v"/><rect x="265" y="32" width="5.4" height="8" class="v"/><rect x="272" y="32" width="5.4" height="8" class="v"/><rect x="279" y="32" width="5.4" height="8" class="v"/><rect x="286" y="32" width="5.4" height="8" class="v"/><rect x="293" y="32" width="5.4" height="8" class="v"/><rect x="160" y="42" width="5.4" height="8" class="v"/><rect x="167" y="42" width="5.4" height="8" class="v"/><rect x="174" y="42" width="5.4" height="8" class="v"/><rect x="181" y="42" width="5.4" height="8" class="v"/><rect x="188" y="42" width="5.4" height="8" class="v"/><rect x="195" y="42" width="5.4" height="8" class="v"/><rect x="202" y="42" width="5.4" height="8" class="v"/><rect x="209" y="42" width="5.4" height="8" class="v"/><rect x="216" y="42" width="5.4" height="8" class="v"/><rect x="223" y="42" width="5.4" height="8" class="v"/><rect x="230" y="42" width="5.4" height="8" class="v"/><rect x="237" y="42" width="5.4" height="8" class="v"/><rect x="244" y="42" width="5.4" height="8" class="v"/><rect x="251" y="42" width="5.4" height="8" class="v"/><rect x="258" y="42" width="5.4" height="8" class="v"/><rect x="265" y="42" width="5.4" height="8" class="v"/><rect x="272" y="42" width="5.4" height="8" class="v"/><rect x="279" y="42" width="5.4" height="8" class="v"/><rect x="286" y="42" width="5.4" height="8" class="v"/><rect x="293" y="42" width="5.4" height="8" class="v"/><rect x="160" y="52" width="5.4" height="8" class="v"/><rect x="167" y="52" width="5.4" height="8" class="v"/><rect x="174" y="52" width="5.4" height="8" class="v"/><rect x="181" y="52" width="5.4" height="8" class="v"/><rect x="188" y="52" width="5.4" height="8" class="v"/><rect x="195" y="52" width="5.4" height="8" class="v"/><rect x="202" y="52" width="5.4" height="8" class="v"/><rect x="209" y="52" width="5.4" height="8" class="v"/><rect x="216" y="52" width="5.4" height="8" class="v"/><rect x="223" y="52" width="5.4" height="8" class="v"/><rect x="230" y="52" width="5.4" height="8" class="v"/><rect x="237" y="52" width="5.4" height="8" class="v"/><rect x="244" y="52" width="5.4" height="8" class="v"/><rect x="251" y="52" width="5.4" height="8" class="v"/><rect x="258" y="52" width="5.4" height="8" class="v"/><rect x="265" y="52" width="5.4" height="8" class="v"/><rect x="272" y="52" width="5.4" height="8" class="v"/><rect x="279" y="52" width="5.4" height="8" class="v"/><rect x="286" y="52" width="5.4" height="8" class="v"/><rect x="293" y="52" width="5.4" height="8" class="v"/><rect x="160" y="62" width="5.4" height="8" class="v"/><rect x="167" y="62" width="5.4" height="8" class="v"/><rect x="174" y="62" width="5.4" height="8" class="v"/><rect x="181" y="62" width="5.4" height="8" class="v"/><rect x="188" y="62" width="5.4" height="8" class="v"/><rect x="195" y="62" width="5.4" height="8" class="v"/><rect x="202" y="62" width="5.4" height="8" class="v"/><rect x="209" y="62" width="5.4" height="8" class="v"/><rect x="216" y="62" width="5.4" height="8" class="v"/><rect x="223" y="62" width="5.4" height="8" class="v"/><rect x="230" y="62" width="5.4" height="8" class="v"/><rect x="237" y="62" width="5.4" height="8" class="v"/><rect x="244" y="62" width="5.4" height="8" class="v"/><rect x="251" y="62" width="5.4" height="8" class="v"/><rect x="258" y="62" width="5.4" height="8" class="v"/><rect x="265" y="62" width="5.4" height="8" class="v"/><rect x="272" y="62" width="5.4" height="8" class="v"/><rect x="279" y="62" width="5.4" height="8" class="v"/><rect x="286" y="62" width="5.4" height="8" class="v"/><rect x="293" y="62" width="5.4" height="8" class="v"/><text x="160" y="90" class="s">재고 틀림 0번</text></svg></div></div><div><div class="panel small"><h4>상품 두 개를 반대 순서로 요청, 100번</h4><svg viewBox="0 0 300 94" role="img" aria-label="100번 중 deadlock이 요청 순서로는 100번, 번호 순서로는 0번"><text x="0" y="16" class="s">요청한 순서대로 잠금</text><text x="300" y="16" class="s e red">deadlock 100번</text><rect x="0" y="24" width="300" height="14" class="bg"/><rect x="0" y="24" width="300" height="14" class="r"/><text x="0" y="68" class="s">상품 번호 순서로 잠금</text><text x="300" y="68" class="s e">deadlock 0번</text><rect x="0" y="76" width="300" height="14" class="bg"/></svg></div></div></div><p class="t">출고 한 건은 주문 행, 상품 행 순서로 잠그고 재고와 출고 기록, 주문 상태를 한 transaction에서 바꿉니다. 상품이 여러 개면 번호 순서로 잠급니다. 다른 작업과 겹치면 deadlock은 여전히 날 수 있어, 다시 시도하는 처리가 더 필요합니다. <a href="https://github.com/jamm-king/AI-X-semi-project-team3/blob/d0559cc4dbedea773787cac86978703bcb92a62b/backend/app/repositories/outbound.py#L34-L91">outbound.py 34~91행</a></p><h3>느린 집계<span class=tag>LAB</span></h3><div class="panel scroll "><svg viewBox="0 0 886 164" role="img" aria-label="날짜 인덱스는 1110행을 읽고, 복합 인덱스는 111행만 읽음"><text x="0" y="14" class="s">날짜 인덱스: 11월 출고 1,110행을 모두 읽음</text><path d="M8 26h6v6h-6zM16 26h6v6h-6zM24 26h6v6h-6zM32 26h6v6h-6zM40 26h6v6h-6zM48 26h6v6h-6zM56 26h6v6h-6zM64 26h6v6h-6zM72 26h6v6h-6zM88 26h6v6h-6zM96 26h6v6h-6zM104 26h6v6h-6zM112 26h6v6h-6zM120 26h6v6h-6zM128 26h6v6h-6zM136 26h6v6h-6zM144 26h6v6h-6zM152 26h6v6h-6zM168 26h6v6h-6zM176 26h6v6h-6zM184 26h6v6h-6zM192 26h6v6h-6zM200 26h6v6h-6zM208 26h6v6h-6zM216 26h6v6h-6zM224 26h6v6h-6zM232 26h6v6h-6zM248 26h6v6h-6zM256 26h6v6h-6zM264 26h6v6h-6zM272 26h6v6h-6zM280 26h6v6h-6zM288 26h6v6h-6zM296 26h6v6h-6zM304 26h6v6h-6zM312 26h6v6h-6zM328 26h6v6h-6zM336 26h6v6h-6zM344 26h6v6h-6zM352 26h6v6h-6zM360 26h6v6h-6zM368 26h6v6h-6zM376 26h6v6h-6zM384 26h6v6h-6zM392 26h6v6h-6zM408 26h6v6h-6zM416 26h6v6h-6zM424 26h6v6h-6zM432 26h6v6h-6zM440 26h6v6h-6zM448 26h6v6h-6zM456 26h6v6h-6zM464 26h6v6h-6zM472 26h6v6h-6zM488 26h6v6h-6zM496 26h6v6h-6zM504 26h6v6h-6zM512 26h6v6h-6zM520 26h6v6h-6zM528 26h6v6h-6zM536 26h6v6h-6zM544 26h6v6h-6zM552 26h6v6h-6zM568 26h6v6h-6zM576 26h6v6h-6zM584 26h6v6h-6zM592 26h6v6h-6zM600 26h6v6h-6zM608 26h6v6h-6zM616 26h6v6h-6zM624 26h6v6h-6zM632 26h6v6h-6zM648 26h6v6h-6zM656 26h6v6h-6zM664 26h6v6h-6zM672 26h6v6h-6zM680 26h6v6h-6zM688 26h6v6h-6zM696 26h6v6h-6zM704 26h6v6h-6zM712 26h6v6h-6zM728 26h6v6h-6zM736 26h6v6h-6zM744 26h6v6h-6zM752 26h6v6h-6zM760 26h6v6h-6zM768 26h6v6h-6zM776 26h6v6h-6zM784 26h6v6h-6zM792 26h6v6h-6zM808 26h6v6h-6zM816 26h6v6h-6zM824 26h6v6h-6zM832 26h6v6h-6zM840 26h6v6h-6zM848 26h6v6h-6zM856 26h6v6h-6zM864 26h6v6h-6zM872 26h6v6h-6zM0 34h6v6h-6zM8 34h6v6h-6zM16 34h6v6h-6zM24 34h6v6h-6zM32 34h6v6h-6zM40 34h6v6h-6zM48 34h6v6h-6zM56 34h6v6h-6zM64 34h6v6h-6zM80 34h6v6h-6zM88 34h6v6h-6zM96 34h6v6h-6zM104 34h6v6h-6zM112 34h6v6h-6zM120 34h6v6h-6zM128 34h6v6h-6zM136 34h6v6h-6zM144 34h6v6h-6zM160 34h6v6h-6zM168 34h6v6h-6zM176 34h6v6h-6zM184 34h6v6h-6zM192 34h6v6h-6zM200 34h6v6h-6zM208 34h6v6h-6zM216 34h6v6h-6zM224 34h6v6h-6zM240 34h6v6h-6zM248 34h6v6h-6zM256 34h6v6h-6zM264 34h6v6h-6zM272 34h6v6h-6zM280 34h6v6h-6zM288 34h6v6h-6zM296 34h6v6h-6zM304 34h6v6h-6zM320 34h6v6h-6zM328 34h6v6h-6zM336 34h6v6h-6zM344 34h6v6h-6zM352 34h6v6h-6zM360 34h6v6h-6zM368 34h6v6h-6zM376 34h6v6h-6zM384 34h6v6h-6zM400 34h6v6h-6zM408 34h6v6h-6zM416 34h6v6h-6zM424 34h6v6h-6zM432 34h6v6h-6zM440 34h6v6h-6zM448 34h6v6h-6zM456 34h6v6h-6zM464 34h6v6h-6zM480 34h6v6h-6zM488 34h6v6h-6zM496 34h6v6h-6zM504 34h6v6h-6zM512 34h6v6h-6zM520 34h6v6h-6zM528 34h6v6h-6zM536 34h6v6h-6zM544 34h6v6h-6zM560 34h6v6h-6zM568 34h6v6h-6zM576 34h6v6h-6zM584 34h6v6h-6zM592 34h6v6h-6zM600 34h6v6h-6zM608 34h6v6h-6zM616 34h6v6h-6zM624 34h6v6h-6zM640 34h6v6h-6zM648 34h6v6h-6zM656 34h6v6h-6zM664 34h6v6h-6zM672 34h6v6h-6zM680 34h6v6h-6zM688 34h6v6h-6zM696 34h6v6h-6zM704 34h6v6h-6zM720 34h6v6h-6zM728 34h6v6h-6zM736 34h6v6h-6zM744 34h6v6h-6zM752 34h6v6h-6zM760 34h6v6h-6zM768 34h6v6h-6zM776 34h6v6h-6zM784 34h6v6h-6zM800 34h6v6h-6zM808 34h6v6h-6zM816 34h6v6h-6zM824 34h6v6h-6zM832 34h6v6h-6zM840 34h6v6h-6zM848 34h6v6h-6zM856 34h6v6h-6zM864 34h6v6h-6zM880 34h6v6h-6zM0 42h6v6h-6zM8 42h6v6h-6zM16 42h6v6h-6zM24 42h6v6h-6zM32 42h6v6h-6zM40 42h6v6h-6zM48 42h6v6h-6zM56 42h6v6h-6zM72 42h6v6h-6zM80 42h6v6h-6zM88 42h6v6h-6zM96 42h6v6h-6zM104 42h6v6h-6zM112 42h6v6h-6zM120 42h6v6h-6zM128 42h6v6h-6zM136 42h6v6h-6zM152 42h6v6h-6zM160 42h6v6h-6zM168 42h6v6h-6zM176 42h6v6h-6zM184 42h6v6h-6zM192 42h6v6h-6zM200 42h6v6h-6zM208 42h6v6h-6zM216 42h6v6h-6zM232 42h6v6h-6zM240 42h6v6h-6zM248 42h6v6h-6zM256 42h6v6h-6zM264 42h6v6h-6zM272 42h6v6h-6zM280 42h6v6h-6zM288 42h6v6h-6zM296 42h6v6h-6zM312 42h6v6h-6zM320 42h6v6h-6zM328 42h6v6h-6zM336 42h6v6h-6zM344 42h6v6h-6zM352 42h6v6h-6zM360 42h6v6h-6zM368 42h6v6h-6zM376 42h6v6h-6zM392 42h6v6h-6zM400 42h6v6h-6zM408 42h6v6h-6zM416 42h6v6h-6zM424 42h6v6h-6zM432 42h6v6h-6zM440 42h6v6h-6zM448 42h6v6h-6zM456 42h6v6h-6zM472 42h6v6h-6zM480 42h6v6h-6zM488 42h6v6h-6zM496 42h6v6h-6zM504 42h6v6h-6zM512 42h6v6h-6zM520 42h6v6h-6zM528 42h6v6h-6zM536 42h6v6h-6zM552 42h6v6h-6zM560 42h6v6h-6zM568 42h6v6h-6zM576 42h6v6h-6zM584 42h6v6h-6zM592 42h6v6h-6zM600 42h6v6h-6zM608 42h6v6h-6zM616 42h6v6h-6zM632 42h6v6h-6zM640 42h6v6h-6zM648 42h6v6h-6zM656 42h6v6h-6zM664 42h6v6h-6zM672 42h6v6h-6zM680 42h6v6h-6zM688 42h6v6h-6zM696 42h6v6h-6zM712 42h6v6h-6zM720 42h6v6h-6zM728 42h6v6h-6zM736 42h6v6h-6zM744 42h6v6h-6zM752 42h6v6h-6zM760 42h6v6h-6zM768 42h6v6h-6zM776 42h6v6h-6zM792 42h6v6h-6zM800 42h6v6h-6zM808 42h6v6h-6zM816 42h6v6h-6zM824 42h6v6h-6zM832 42h6v6h-6zM840 42h6v6h-6zM848 42h6v6h-6zM856 42h6v6h-6zM872 42h6v6h-6zM880 42h6v6h-6zM0 50h6v6h-6zM8 50h6v6h-6zM16 50h6v6h-6zM24 50h6v6h-6zM32 50h6v6h-6zM40 50h6v6h-6zM48 50h6v6h-6zM64 50h6v6h-6zM72 50h6v6h-6zM80 50h6v6h-6zM88 50h6v6h-6zM96 50h6v6h-6zM104 50h6v6h-6zM112 50h6v6h-6zM120 50h6v6h-6zM128 50h6v6h-6zM144 50h6v6h-6zM152 50h6v6h-6zM160 50h6v6h-6zM168 50h6v6h-6zM176 50h6v6h-6zM184 50h6v6h-6zM192 50h6v6h-6zM200 50h6v6h-6zM208 50h6v6h-6zM224 50h6v6h-6zM232 50h6v6h-6zM240 50h6v6h-6zM248 50h6v6h-6zM256 50h6v6h-6zM264 50h6v6h-6zM272 50h6v6h-6zM280 50h6v6h-6zM288 50h6v6h-6zM304 50h6v6h-6zM312 50h6v6h-6zM320 50h6v6h-6zM328 50h6v6h-6zM336 50h6v6h-6zM344 50h6v6h-6zM352 50h6v6h-6zM360 50h6v6h-6zM368 50h6v6h-6zM384 50h6v6h-6zM392 50h6v6h-6zM400 50h6v6h-6zM408 50h6v6h-6zM416 50h6v6h-6zM424 50h6v6h-6zM432 50h6v6h-6zM440 50h6v6h-6zM448 50h6v6h-6zM464 50h6v6h-6zM472 50h6v6h-6zM480 50h6v6h-6zM488 50h6v6h-6zM496 50h6v6h-6zM504 50h6v6h-6zM512 50h6v6h-6zM520 50h6v6h-6zM528 50h6v6h-6zM544 50h6v6h-6zM552 50h6v6h-6zM560 50h6v6h-6zM568 50h6v6h-6zM576 50h6v6h-6zM584 50h6v6h-6zM592 50h6v6h-6zM600 50h6v6h-6zM608 50h6v6h-6zM624 50h6v6h-6zM632 50h6v6h-6zM640 50h6v6h-6zM648 50h6v6h-6zM656 50h6v6h-6zM664 50h6v6h-6zM672 50h6v6h-6zM680 50h6v6h-6zM688 50h6v6h-6zM704 50h6v6h-6zM712 50h6v6h-6zM720 50h6v6h-6zM728 50h6v6h-6zM736 50h6v6h-6zM744 50h6v6h-6zM752 50h6v6h-6zM760 50h6v6h-6zM768 50h6v6h-6zM784 50h6v6h-6zM792 50h6v6h-6zM800 50h6v6h-6zM808 50h6v6h-6zM816 50h6v6h-6zM824 50h6v6h-6zM832 50h6v6h-6zM840 50h6v6h-6zM848 50h6v6h-6zM864 50h6v6h-6zM872 50h6v6h-6zM880 50h6v6h-6zM0 58h6v6h-6zM8 58h6v6h-6zM16 58h6v6h-6zM24 58h6v6h-6zM32 58h6v6h-6zM40 58h6v6h-6zM56 58h6v6h-6zM64 58h6v6h-6zM72 58h6v6h-6zM80 58h6v6h-6zM88 58h6v6h-6zM96 58h6v6h-6zM104 58h6v6h-6zM112 58h6v6h-6zM120 58h6v6h-6zM136 58h6v6h-6zM144 58h6v6h-6zM152 58h6v6h-6zM160 58h6v6h-6zM168 58h6v6h-6zM176 58h6v6h-6zM184 58h6v6h-6zM192 58h6v6h-6zM200 58h6v6h-6zM216 58h6v6h-6zM224 58h6v6h-6zM232 58h6v6h-6zM240 58h6v6h-6zM248 58h6v6h-6zM256 58h6v6h-6zM264 58h6v6h-6zM272 58h6v6h-6zM280 58h6v6h-6zM296 58h6v6h-6zM304 58h6v6h-6zM312 58h6v6h-6zM320 58h6v6h-6zM328 58h6v6h-6zM336 58h6v6h-6zM344 58h6v6h-6zM352 58h6v6h-6zM360 58h6v6h-6zM376 58h6v6h-6zM384 58h6v6h-6zM392 58h6v6h-6zM400 58h6v6h-6zM408 58h6v6h-6zM416 58h6v6h-6zM424 58h6v6h-6zM432 58h6v6h-6zM440 58h6v6h-6zM456 58h6v6h-6zM464 58h6v6h-6zM472 58h6v6h-6zM480 58h6v6h-6zM488 58h6v6h-6zM496 58h6v6h-6zM504 58h6v6h-6zM512 58h6v6h-6zM520 58h6v6h-6zM536 58h6v6h-6zM544 58h6v6h-6zM552 58h6v6h-6zM560 58h6v6h-6zM568 58h6v6h-6zM576 58h6v6h-6zM584 58h6v6h-6zM592 58h6v6h-6zM600 58h6v6h-6zM616 58h6v6h-6zM624 58h6v6h-6zM632 58h6v6h-6zM640 58h6v6h-6zM648 58h6v6h-6zM656 58h6v6h-6zM664 58h6v6h-6zM672 58h6v6h-6zM680 58h6v6h-6zM696 58h6v6h-6zM704 58h6v6h-6zM712 58h6v6h-6zM720 58h6v6h-6zM728 58h6v6h-6zM736 58h6v6h-6zM744 58h6v6h-6zM752 58h6v6h-6zM760 58h6v6h-6zM776 58h6v6h-6zM784 58h6v6h-6zM792 58h6v6h-6zM800 58h6v6h-6zM808 58h6v6h-6zM816 58h6v6h-6zM824 58h6v6h-6zM832 58h6v6h-6zM840 58h6v6h-6zM856 58h6v6h-6zM864 58h6v6h-6zM872 58h6v6h-6zM880 58h6v6h-6zM0 66h6v6h-6zM8 66h6v6h-6zM16 66h6v6h-6zM24 66h6v6h-6zM32 66h6v6h-6zM48 66h6v6h-6zM56 66h6v6h-6zM64 66h6v6h-6zM72 66h6v6h-6zM80 66h6v6h-6zM88 66h6v6h-6zM96 66h6v6h-6zM104 66h6v6h-6zM112 66h6v6h-6zM128 66h6v6h-6zM136 66h6v6h-6zM144 66h6v6h-6zM152 66h6v6h-6zM160 66h6v6h-6zM168 66h6v6h-6zM176 66h6v6h-6zM184 66h6v6h-6zM192 66h6v6h-6zM208 66h6v6h-6zM216 66h6v6h-6zM224 66h6v6h-6zM232 66h6v6h-6zM240 66h6v6h-6zM248 66h6v6h-6zM256 66h6v6h-6zM264 66h6v6h-6zM272 66h6v6h-6zM288 66h6v6h-6zM296 66h6v6h-6zM304 66h6v6h-6zM312 66h6v6h-6zM320 66h6v6h-6zM328 66h6v6h-6zM336 66h6v6h-6zM344 66h6v6h-6zM352 66h6v6h-6zM368 66h6v6h-6zM376 66h6v6h-6zM384 66h6v6h-6zM392 66h6v6h-6zM400 66h6v6h-6zM408 66h6v6h-6zM416 66h6v6h-6zM424 66h6v6h-6zM432 66h6v6h-6zM448 66h6v6h-6zM456 66h6v6h-6zM464 66h6v6h-6zM472 66h6v6h-6zM480 66h6v6h-6zM488 66h6v6h-6zM496 66h6v6h-6zM504 66h6v6h-6zM512 66h6v6h-6zM528 66h6v6h-6zM536 66h6v6h-6zM544 66h6v6h-6zM552 66h6v6h-6zM560 66h6v6h-6zM568 66h6v6h-6zM576 66h6v6h-6zM584 66h6v6h-6zM592 66h6v6h-6zM608 66h6v6h-6zM616 66h6v6h-6zM624 66h6v6h-6zM632 66h6v6h-6zM640 66h6v6h-6zM648 66h6v6h-6zM656 66h6v6h-6zM664 66h6v6h-6zM672 66h6v6h-6zM688 66h6v6h-6zM696 66h6v6h-6zM704 66h6v6h-6zM712 66h6v6h-6zM720 66h6v6h-6zM728 66h6v6h-6zM736 66h6v6h-6zM744 66h6v6h-6zM752 66h6v6h-6zM768 66h6v6h-6zM776 66h6v6h-6zM784 66h6v6h-6zM792 66h6v6h-6zM800 66h6v6h-6zM808 66h6v6h-6zM816 66h6v6h-6zM824 66h6v6h-6zM832 66h6v6h-6zM848 66h6v6h-6zM856 66h6v6h-6zM864 66h6v6h-6zM872 66h6v6h-6zM880 66h6v6h-6zM0 74h6v6h-6zM8 74h6v6h-6zM16 74h6v6h-6zM24 74h6v6h-6zM40 74h6v6h-6zM48 74h6v6h-6zM56 74h6v6h-6zM64 74h6v6h-6zM72 74h6v6h-6zM80 74h6v6h-6zM88 74h6v6h-6zM96 74h6v6h-6zM104 74h6v6h-6zM120 74h6v6h-6zM128 74h6v6h-6zM136 74h6v6h-6zM144 74h6v6h-6zM152 74h6v6h-6zM160 74h6v6h-6zM168 74h6v6h-6zM176 74h6v6h-6zM184 74h6v6h-6zM200 74h6v6h-6zM208 74h6v6h-6zM216 74h6v6h-6zM224 74h6v6h-6zM232 74h6v6h-6zM240 74h6v6h-6zM248 74h6v6h-6zM256 74h6v6h-6zM264 74h6v6h-6zM280 74h6v6h-6zM288 74h6v6h-6zM296 74h6v6h-6zM304 74h6v6h-6zM312 74h6v6h-6zM320 74h6v6h-6zM328 74h6v6h-6zM336 74h6v6h-6zM344 74h6v6h-6zM360 74h6v6h-6zM368 74h6v6h-6zM376 74h6v6h-6zM384 74h6v6h-6zM392 74h6v6h-6zM400 74h6v6h-6zM408 74h6v6h-6zM416 74h6v6h-6zM424 74h6v6h-6zM440 74h6v6h-6zM448 74h6v6h-6zM456 74h6v6h-6zM464 74h6v6h-6zM472 74h6v6h-6zM480 74h6v6h-6zM488 74h6v6h-6zM496 74h6v6h-6zM504 74h6v6h-6zM520 74h6v6h-6zM528 74h6v6h-6zM536 74h6v6h-6zM544 74h6v6h-6zM552 74h6v6h-6zM560 74h6v6h-6zM568 74h6v6h-6zM576 74h6v6h-6zM584 74h6v6h-6zM600 74h6v6h-6zM608 74h6v6h-6zM616 74h6v6h-6zM624 74h6v6h-6zM632 74h6v6h-6zM640 74h6v6h-6zM648 74h6v6h-6zM656 74h6v6h-6zM664 74h6v6h-6zM680 74h6v6h-6zM688 74h6v6h-6zM696 74h6v6h-6zM704 74h6v6h-6zM712 74h6v6h-6zM720 74h6v6h-6zM728 74h6v6h-6zM736 74h6v6h-6zM744 74h6v6h-6zM760 74h6v6h-6zM768 74h6v6h-6zM776 74h6v6h-6zM784 74h6v6h-6zM792 74h6v6h-6zM800 74h6v6h-6zM808 74h6v6h-6zM816 74h6v6h-6zM824 74h6v6h-6zM840 74h6v6h-6zM848 74h6v6h-6zM856 74h6v6h-6zM864 74h6v6h-6zM872 74h6v6h-6zM880 74h6v6h-6zM0 82h6v6h-6zM8 82h6v6h-6zM16 82h6v6h-6zM32 82h6v6h-6zM40 82h6v6h-6zM48 82h6v6h-6zM56 82h6v6h-6zM64 82h6v6h-6zM72 82h6v6h-6zM80 82h6v6h-6zM88 82h6v6h-6zM96 82h6v6h-6zM112 82h6v6h-6zM120 82h6v6h-6zM128 82h6v6h-6zM136 82h6v6h-6zM144 82h6v6h-6zM152 82h6v6h-6zM160 82h6v6h-6zM168 82h6v6h-6zM176 82h6v6h-6zM192 82h6v6h-6zM200 82h6v6h-6zM208 82h6v6h-6zM216 82h6v6h-6zM224 82h6v6h-6zM232 82h6v6h-6zM240 82h6v6h-6zM248 82h6v6h-6zM256 82h6v6h-6zM272 82h6v6h-6zM280 82h6v6h-6zM288 82h6v6h-6zM296 82h6v6h-6zM304 82h6v6h-6zM312 82h6v6h-6zM320 82h6v6h-6zM328 82h6v6h-6zM336 82h6v6h-6zM352 82h6v6h-6zM360 82h6v6h-6zM368 82h6v6h-6zM376 82h6v6h-6zM384 82h6v6h-6zM392 82h6v6h-6zM400 82h6v6h-6zM408 82h6v6h-6zM416 82h6v6h-6zM432 82h6v6h-6zM440 82h6v6h-6zM448 82h6v6h-6zM456 82h6v6h-6zM464 82h6v6h-6zM472 82h6v6h-6zM480 82h6v6h-6zM488 82h6v6h-6zM496 82h6v6h-6zM512 82h6v6h-6zM520 82h6v6h-6zM528 82h6v6h-6zM536 82h6v6h-6zM544 82h6v6h-6zM552 82h6v6h-6zM560 82h6v6h-6zM568 82h6v6h-6zM576 82h6v6h-6zM592 82h6v6h-6zM600 82h6v6h-6zM608 82h6v6h-6zM616 82h6v6h-6zM624 82h6v6h-6zM632 82h6v6h-6zM640 82h6v6h-6zM648 82h6v6h-6zM656 82h6v6h-6zM672 82h6v6h-6zM680 82h6v6h-6zM688 82h6v6h-6zM696 82h6v6h-6zM704 82h6v6h-6zM712 82h6v6h-6zM720 82h6v6h-6zM728 82h6v6h-6zM736 82h6v6h-6zM752 82h6v6h-6zM760 82h6v6h-6zM768 82h6v6h-6zM776 82h6v6h-6zM784 82h6v6h-6zM792 82h6v6h-6zM800 82h6v6h-6zM808 82h6v6h-6zM816 82h6v6h-6zM832 82h6v6h-6zM840 82h6v6h-6zM848 82h6v6h-6zM856 82h6v6h-6zM864 82h6v6h-6zM872 82h6v6h-6zM880 82h6v6h-6zM0 90h6v6h-6zM8 90h6v6h-6zM24 90h6v6h-6zM32 90h6v6h-6zM40 90h6v6h-6zM48 90h6v6h-6zM56 90h6v6h-6zM64 90h6v6h-6zM72 90h6v6h-6zM80 90h6v6h-6zM88 90h6v6h-6zM104 90h6v6h-6zM112 90h6v6h-6zM120 90h6v6h-6zM128 90h6v6h-6zM136 90h6v6h-6zM144 90h6v6h-6zM152 90h6v6h-6zM160 90h6v6h-6zM168 90h6v6h-6zM184 90h6v6h-6zM192 90h6v6h-6zM200 90h6v6h-6zM208 90h6v6h-6zM216 90h6v6h-6zM224 90h6v6h-6zM232 90h6v6h-6zM240 90h6v6h-6zM248 90h6v6h-6zM264 90h6v6h-6zM272 90h6v6h-6zM280 90h6v6h-6zM288 90h6v6h-6zM296 90h6v6h-6zM304 90h6v6h-6zM312 90h6v6h-6zM320 90h6v6h-6zM328 90h6v6h-6zM344 90h6v6h-6zM352 90h6v6h-6zM360 90h6v6h-6zM368 90h6v6h-6zM376 90h6v6h-6zM384 90h6v6h-6zM392 90h6v6h-6zM400 90h6v6h-6zM408 90h6v6h-6zM424 90h6v6h-6zM432 90h6v6h-6zM440 90h6v6h-6zM448 90h6v6h-6zM456 90h6v6h-6zM464 90h6v6h-6zM472 90h6v6h-6zM480 90h6v6h-6zM488 90h6v6h-6zM504 90h6v6h-6zM512 90h6v6h-6zM520 90h6v6h-6zM528 90h6v6h-6zM536 90h6v6h-6zM544 90h6v6h-6zM552 90h6v6h-6zM560 90h6v6h-6zM568 90h6v6h-6zM584 90h6v6h-6zM592 90h6v6h-6zM600 90h6v6h-6zM608 90h6v6h-6zM616 90h6v6h-6zM624 90h6v6h-6zM632 90h6v6h-6zM640 90h6v6h-6zM648 90h6v6h-6zM664 90h6v6h-6zM672 90h6v6h-6zM680 90h6v6h-6zM688 90h6v6h-6zM696 90h6v6h-6zM704 90h6v6h-6zM712 90h6v6h-6zM720 90h6v6h-6zM728 90h6v6h-6zM744 90h6v6h-6zM752 90h6v6h-6zM760 90h6v6h-6zM768 90h6v6h-6zM776 90h6v6h-6zM784 90h6v6h-6zM792 90h6v6h-6zM800 90h6v6h-6zM808 90h6v6h-6zM824 90h6v6h-6zM832 90h6v6h-6zM840 90h6v6h-6zM848 90h6v6h-6zM856 90h6v6h-6zM864 90h6v6h-6zM872 90h6v6h-6zM880 90h6v6h-6zM0 98h6v6h-6zM16 98h6v6h-6zM24 98h6v6h-6zM32 98h6v6h-6zM40 98h6v6h-6zM48 98h6v6h-6zM56 98h6v6h-6zM64 98h6v6h-6zM72 98h6v6h-6zM80 98h6v6h-6zM96 98h6v6h-6zM104 98h6v6h-6zM112 98h6v6h-6zM120 98h6v6h-6zM128 98h6v6h-6zM136 98h6v6h-6zM144 98h6v6h-6zM152 98h6v6h-6zM160 98h6v6h-6zM176 98h6v6h-6zM184 98h6v6h-6zM192 98h6v6h-6zM200 98h6v6h-6zM208 98h6v6h-6zM216 98h6v6h-6zM224 98h6v6h-6zM232 98h6v6h-6zM240 98h6v6h-6zM256 98h6v6h-6zM264 98h6v6h-6zM272 98h6v6h-6zM280 98h6v6h-6zM288 98h6v6h-6zM296 98h6v6h-6zM304 98h6v6h-6zM312 98h6v6h-6zM320 98h6v6h-6zM336 98h6v6h-6zM344 98h6v6h-6zM352 98h6v6h-6zM360 98h6v6h-6zM368 98h6v6h-6zM376 98h6v6h-6zM384 98h6v6h-6zM392 98h6v6h-6zM400 98h6v6h-6zM416 98h6v6h-6zM424 98h6v6h-6zM432 98h6v6h-6zM440 98h6v6h-6zM448 98h6v6h-6zM456 98h6v6h-6zM464 98h6v6h-6zM472 98h6v6h-6zM480 98h6v6h-6zM496 98h6v6h-6zM504 98h6v6h-6zM512 98h6v6h-6zM520 98h6v6h-6zM528 98h6v6h-6zM536 98h6v6h-6zM544 98h6v6h-6zM552 98h6v6h-6zM560 98h6v6h-6zM576 98h6v6h-6zM584 98h6v6h-6zM592 98h6v6h-6zM600 98h6v6h-6zM608 98h6v6h-6zM616 98h6v6h-6zM624 98h6v6h-6zM632 98h6v6h-6zM640 98h6v6h-6zM656 98h6v6h-6zM664 98h6v6h-6zM672 98h6v6h-6zM680 98h6v6h-6zM688 98h6v6h-6zM696 98h6v6h-6zM704 98h6v6h-6zM712 98h6v6h-6zM720 98h6v6h-6zM736 98h6v6h-6zM744 98h6v6h-6zM752 98h6v6h-6zM760 98h6v6h-6zM768 98h6v6h-6zM776 98h6v6h-6zM784 98h6v6h-6zM792 98h6v6h-6zM800 98h6v6h-6zM816 98h6v6h-6zM824 98h6v6h-6zM832 98h6v6h-6zM840 98h6v6h-6zM848 98h6v6h-6zM856 98h6v6h-6zM864 98h6v6h-6zM872 98h6v6h-6zM880 98h6v6h-6z" class="pale"/><path d="M0 26h6v6h-6zM80 26h6v6h-6zM160 26h6v6h-6zM240 26h6v6h-6zM320 26h6v6h-6zM400 26h6v6h-6zM480 26h6v6h-6zM560 26h6v6h-6zM640 26h6v6h-6zM720 26h6v6h-6zM800 26h6v6h-6zM880 26h6v6h-6zM72 34h6v6h-6zM152 34h6v6h-6zM232 34h6v6h-6zM312 34h6v6h-6zM392 34h6v6h-6zM472 34h6v6h-6zM552 34h6v6h-6zM632 34h6v6h-6zM712 34h6v6h-6zM792 34h6v6h-6zM872 34h6v6h-6zM64 42h6v6h-6zM144 42h6v6h-6zM224 42h6v6h-6zM304 42h6v6h-6zM384 42h6v6h-6zM464 42h6v6h-6zM544 42h6v6h-6zM624 42h6v6h-6zM704 42h6v6h-6zM784 42h6v6h-6zM864 42h6v6h-6zM56 50h6v6h-6zM136 50h6v6h-6zM216 50h6v6h-6zM296 50h6v6h-6zM376 50h6v6h-6zM456 50h6v6h-6zM536 50h6v6h-6zM616 50h6v6h-6zM696 50h6v6h-6zM776 50h6v6h-6zM856 50h6v6h-6zM48 58h6v6h-6zM128 58h6v6h-6zM208 58h6v6h-6zM288 58h6v6h-6zM368 58h6v6h-6zM448 58h6v6h-6zM528 58h6v6h-6zM608 58h6v6h-6zM688 58h6v6h-6zM768 58h6v6h-6zM848 58h6v6h-6zM40 66h6v6h-6zM120 66h6v6h-6zM200 66h6v6h-6zM280 66h6v6h-6zM360 66h6v6h-6zM440 66h6v6h-6zM520 66h6v6h-6zM600 66h6v6h-6zM680 66h6v6h-6zM760 66h6v6h-6zM840 66h6v6h-6zM32 74h6v6h-6zM112 74h6v6h-6zM192 74h6v6h-6zM272 74h6v6h-6zM352 74h6v6h-6zM432 74h6v6h-6zM512 74h6v6h-6zM592 74h6v6h-6zM672 74h6v6h-6zM752 74h6v6h-6zM832 74h6v6h-6zM24 82h6v6h-6zM104 82h6v6h-6zM184 82h6v6h-6zM264 82h6v6h-6zM344 82h6v6h-6zM424 82h6v6h-6zM504 82h6v6h-6zM584 82h6v6h-6zM664 82h6v6h-6zM744 82h6v6h-6zM824 82h6v6h-6zM16 90h6v6h-6zM96 90h6v6h-6zM176 90h6v6h-6zM256 90h6v6h-6zM336 90h6v6h-6zM416 90h6v6h-6zM496 90h6v6h-6zM576 90h6v6h-6zM656 90h6v6h-6zM736 90h6v6h-6zM816 90h6v6h-6zM8 98h6v6h-6zM88 98h6v6h-6zM168 98h6v6h-6zM248 98h6v6h-6zM328 98h6v6h-6zM408 98h6v6h-6zM488 98h6v6h-6zM568 98h6v6h-6zM648 98h6v6h-6zM728 98h6v6h-6zM808 98h6v6h-6z" class="v"/><text x="0" y="142" class="s">상품과 날짜를 묶은 인덱스: 찾는 상품 111행만 이어서 읽음</text><path d="M0 154h6v6h-6zM8 154h6v6h-6zM16 154h6v6h-6zM24 154h6v6h-6zM32 154h6v6h-6zM40 154h6v6h-6zM48 154h6v6h-6zM56 154h6v6h-6zM64 154h6v6h-6zM72 154h6v6h-6zM80 154h6v6h-6zM88 154h6v6h-6zM96 154h6v6h-6zM104 154h6v6h-6zM112 154h6v6h-6zM120 154h6v6h-6zM128 154h6v6h-6zM136 154h6v6h-6zM144 154h6v6h-6zM152 154h6v6h-6zM160 154h6v6h-6zM168 154h6v6h-6zM176 154h6v6h-6zM184 154h6v6h-6zM192 154h6v6h-6zM200 154h6v6h-6zM208 154h6v6h-6zM216 154h6v6h-6zM224 154h6v6h-6zM232 154h6v6h-6zM240 154h6v6h-6zM248 154h6v6h-6zM256 154h6v6h-6zM264 154h6v6h-6zM272 154h6v6h-6zM280 154h6v6h-6zM288 154h6v6h-6zM296 154h6v6h-6zM304 154h6v6h-6zM312 154h6v6h-6zM320 154h6v6h-6zM328 154h6v6h-6zM336 154h6v6h-6zM344 154h6v6h-6zM352 154h6v6h-6zM360 154h6v6h-6zM368 154h6v6h-6zM376 154h6v6h-6zM384 154h6v6h-6zM392 154h6v6h-6zM400 154h6v6h-6zM408 154h6v6h-6zM416 154h6v6h-6zM424 154h6v6h-6zM432 154h6v6h-6zM440 154h6v6h-6zM448 154h6v6h-6zM456 154h6v6h-6zM464 154h6v6h-6zM472 154h6v6h-6zM480 154h6v6h-6zM488 154h6v6h-6zM496 154h6v6h-6zM504 154h6v6h-6zM512 154h6v6h-6zM520 154h6v6h-6zM528 154h6v6h-6zM536 154h6v6h-6zM544 154h6v6h-6zM552 154h6v6h-6zM560 154h6v6h-6zM568 154h6v6h-6zM576 154h6v6h-6zM584 154h6v6h-6zM592 154h6v6h-6zM600 154h6v6h-6zM608 154h6v6h-6zM616 154h6v6h-6zM624 154h6v6h-6zM632 154h6v6h-6zM640 154h6v6h-6zM648 154h6v6h-6zM656 154h6v6h-6zM664 154h6v6h-6zM672 154h6v6h-6zM680 154h6v6h-6zM688 154h6v6h-6zM696 154h6v6h-6zM704 154h6v6h-6zM712 154h6v6h-6zM720 154h6v6h-6zM728 154h6v6h-6zM736 154h6v6h-6zM744 154h6v6h-6zM752 154h6v6h-6zM760 154h6v6h-6zM768 154h6v6h-6zM776 154h6v6h-6zM784 154h6v6h-6zM792 154h6v6h-6zM800 154h6v6h-6zM808 154h6v6h-6zM816 154h6v6h-6zM824 154h6v6h-6zM832 154h6v6h-6zM840 154h6v6h-6zM848 154h6v6h-6zM856 154h6v6h-6zM864 154h6v6h-6zM872 154h6v6h-6zM880 154h6v6h-6z" class="v"/></svg></div><div class="scroll"><table><thead><tr><th scope="col">EXPLAIN</th><th scope="col">type</th><th scope="col" class=n>rows</th><th scope="col">Extra</th><th scope="col" class=n>중앙값</th></tr></thead><tbody><tr><th scope=row>날짜 인덱스</th><td class=m>range</td><td class=n>1,110</td><td class=m>Using index condition; Using where</td><td class=n>12.06ms</td></tr><tr><th scope=row>상품과 날짜 복합 인덱스</th><td class=m>range</td><td class=n>111</td><td class=m>Using where; Using index</td><td class=n>2.46ms</td></tr></tbody></table></div><pre>CREATE INDEX ix_outbound_product_date
+  ON outbound (product_id, outbound_date, type, outbound_qty);</pre><p class="s">데이터가 메모리에 올라온 상태에서 200번 실행한 중앙값입니다. 출고 종류는 조건에 없는 조회도 있어 날짜 뒤에 뒀습니다. 저장할 때 드는 비용이 늘기 때문에 배포한 DB에는 아직 적용하지 않았습니다.</p></section><section class="page" id="incident" data-name="Incident Management"><h2>Incident Management</h2><p class="desc">일부러 일으킨 장애와 개발 중에 찾은 문제를 같은 양식으로 정리했습니다. 실제 서비스 장애 기록은 아닙니다.</p><h3>목록</h3><div class="scroll"><table><thead><tr><th scope="col">ID</th><th scope="col">내용</th><th scope="col">심각도</th><th scope="col">구분</th><th scope="col">상태</th></tr></thead><tbody><tr><th scope=row><a href="#inc1">INC-01</a></th><td>주문 상품 10,030행 삭제</td><td>SEV 1</td><td>재현 실습</td><td><span class="st ok">복구 확인</span></td></tr><tr><th scope=row><a href="#inc2">INC-02</a></th><td>잠금 대기로 처리 중단</td><td>SEV 2</td><td>재현 실습</td><td><span class="st warn">방지책 일부 남음</span></td></tr><tr><th scope=row><a href="#inc3">INC-03</a></th><td>이전한 DB의 값이 원본과 다름</td><td>SEV 2</td><td>이전 검증 중 발견</td><td><span class="st ok">수정 완료</span></td></tr><tr><th scope=row><a href="#inc4">INC-04</a></th><td>인덱스를 넣은 뒤 집계가 느려짐</td><td>SEV 3</td><td>나화 개발 중 발견</td><td><span class="st ok">수정 완료</span></td></tr><tr><th scope=row><a href="#inc5">INC-05</a></th><td>주문 수량이 1.94배로 집계됨</td><td>SEV 3</td><td>데이터 점검 중 발견</td><td><span class="st ok">원인 분리</span></td></tr></tbody></table></div><p class="s">SEV 1은 데이터를 잃거나 서비스 전체가 멈춘 경우, SEV 2는 일부 기능이 멈추거나 잘못된 값을 보여 주는 경우, SEV 3은 느려지거나 보고용 숫자가 틀린 경우로 나눴습니다.</p><article class="rca" id="inc1"><header><b>INC-01</b><h3>주문 상품 삭제</h3><span>SEV 1, 재현 실습</span></header><dl><dt>탐지</dt><dd>삭제 뒤 행 수가 줄어든 것을 확인. 자동 탐지는 없었습니다.</dd><dt>영향</dt><dd>전체 39,590행 중 10,030행. 삭제 뒤에도 주문 10건이 새로 들어왔습니다.</dd><dt>원인</dt><dd>조건을 잘못 넣은 DELETE. 실습 계정이 모든 권한을 가진 root였고 외래키 검사를 끌 수 있었습니다.</dd><dt>복구</dt><dd>다른 서버에서 백업과 binlog로 삭제 직전까지 되살린 뒤 지워진 행만 반영. 명령 실행에 12.9초. <a href="#backup">절차</a></dd><dt>재발 방지</dt><dd>앱과 사람의 계정을 나누고 필요한 권한만 부여. <a href="#security">확인 결과</a>. 대량 삭제 전 건수를 먼저 조회하는 절차가 필요합니다.</dd></dl></article><article class="rca" id="inc2"><header><b>INC-02</b><h3>잠금 대기로 처리 중단</h3><span>SEV 2, 재현 실습</span></header><dl><dt>탐지</dt><dd>잠금 대기 수가 기준을 넘음. 시작하고 3초 뒤</dd><dt>영향</dt><dd>초당 411회이던 처리가 2회로 떨어져 10초 동안 거의 멈췄습니다. CPU도 0%에 가까워 서버가 한가해 보였습니다.</dd><dt>원인</dt><dd>상품 5개를 잠근 transaction이 끝나지 않음. 요청을 보내는 작업 6개가 차례로 잠긴 상품에 걸려 모두 기다렸습니다.</dd><dt>복구</dt><dd>잠금을 잡고 있던 transaction이 끝나자 1초 안에 원래 처리량으로 돌아왔습니다.</dd><dt>재발 방지</dt><dd>transaction 안에서 외부 호출이나 사용자 입력을 기다리지 않기. 오래 열린 transaction 알림과 <code>innodb_lock_wait_timeout</code> 조정은 남은 일입니다.</dd></dl><pre><i>-- 누가 누구를 막고 있는지 확인하는 조회</i>
+SELECT waiting_pid, blocking_pid, wait_age, locked_table
+FROM sys.innodb_lock_waits;</pre></article><article class="rca" id="inc3"><header><b>INC-03</b><h3>이전한 DB의 값이 원본과 다름</h3><span>SEV 2, 이전 검증 중 발견</span></header><dl><dt>탐지</dt><dd>옮긴 행을 다시 읽어 원본과 비교</dd><dt>영향</dt><dd>시각 480개, JSON 80개, 비용 2개의 값이 달랐고 비용 기록 41행이 빠졌습니다. 전환 전이라 실제 사용에는 영향이 없었습니다.</dd><dt>원인</dt><dd>MySQL의 기본 타입이 SQLite보다 정밀도가 낮음. 옮기는 코드가 비용 테이블 3개를 몰랐음</dd><dt>해결</dt><dd>DATETIME(6), DOUBLE, LONGTEXT로 변경. <a href="#migration">Schema Mapping</a></dd><dt>재발 방지</dt><dd>모르는 테이블이 있거나 값이 다르면 이전을 멈추고, 이를 확인하는 테스트 3개를 추가. <a href="https://github.com/anna1129-creator/Science-visual/blob/main/backend/tests/test_move_db.py">test_move_db.py</a></dd></dl></article><article class="rca" id="inc4"><header><b>INC-04</b><h3>인덱스를 넣은 뒤 집계가 느려짐</h3><span>SEV 3, 나화 개발 중 발견</span></header><dl><dt>탐지</dt><dd>인덱스를 넣기 전후의 시간을 비교. 시험용 기록 10만 행</dd><dt>원인</dt><dd>이번 달 기록이 전체의 11분의 1이라, 인덱스로 찾은 뒤 테이블을 다시 읽는 비용이 전체를 읽는 것보다 컸음</dd><dt>해결</dt><dd>합계에 쓰는 컬럼까지 인덱스에 넣어 테이블을 읽지 않게 함. <a href="https://github.com/anna1129-creator/nahwa/blob/9518d96d702aac67801999ec3059dc809f049e3f/db/schema.py#L206-L216">schema.py 206~216행</a></dd><dt>재발 방지</dt><dd>실행 계획이 인덱스만 읽는지 확인하는 테스트 추가</dd></dl><div class="panel" style="max-width:640px;margin-top:18px"><svg viewBox="0 0 540 140" role="img" aria-label="인덱스 없음 23.5ms, 날짜 인덱스 45.3ms, 합계 컬럼까지 넣은 인덱스 1.76ms"><text x="0" y="16" class="s strong">인덱스 없음</text><text x="0" y="33" class="m left">전체를 처음부터 끝까지</text><rect x="200" y="11" width="134.9" height="16" class="v"/><text x="343.9" y="24" class="s e2">23.5ms</text><text x="0" y="62" class="s strong">날짜 인덱스</text><text x="0" y="79" class="m left">위치를 찾고 테이블을 다시 읽음</text><rect x="200" y="57" width="260.0" height="16" class="r"/><text x="469.0" y="70" class="s e2">45.3ms</text><text x="0" y="108" class="s strong">합계 컬럼까지 넣은 인덱스</text><text x="0" y="125" class="m left">인덱스만 읽고 끝</text><rect x="200" y="103" width="10.1" height="16" class="v"/><text x="219.1" y="116" class="s e2">1.76ms</text></svg></div></article><article class="rca" id="inc5"><header><b>INC-05</b><h3>주문 수량이 1.94배로 집계됨</h3><span>SEV 3, 데이터 점검 중 발견</span></header><dl><dt>탐지</dt><dd>팀이 받은 거래 엑셀 3,764행을 다시 집계해 기존 숫자와 비교</dd><dt>원인</dt><dd>입고 행의 '주문수량' 칸에 입고수량이 똑같이 적혀 있었음. 1,698행 중 두 값이 다른 행은 없었습니다.</dd><dt>해결</dt><dd>입고와 판매를 나눠 집계. 기존 주별 집계 1,764행의 여섯 개 지표와 모두 일치</dd><dt>재발 방지</dt><dd>지표마다 뜻을 하나로 정하고, 정해 둔 숫자와 비교하는 검사 21개를 작성</dd></dl><div class="panel" style="max-width:520px;margin-top:18px"><svg viewBox="0 0 300 112" role="img" aria-label="기존 집계는 판매 주문에 입고 수량이 섞여 1.94배였다"><text x="0" y="14" class="s">기존 집계</text><rect x="0" y="22" width="153.6" height="26" class="v"/><rect x="155.6" y="22" width="144.4" height="26" class="r"/><text x="8" y="39" class="in">판매 주문</text><text x="163.6" y="39" class="in">섞여 들어간 입고 수량</text><text x="300" y="14" class="s e red">1.94배</text><text x="0" y="76" class="s">다시 집계</text><rect x="0" y="84" width="153.6" height="26" class="v"/><text x="8" y="101" class="in">판매 주문</text></svg></div></article></section><section class="page" id="security" data-name="Security & Automation"><h2>Security & Automation</h2><p class="desc">역할마다 필요한 권한만 주고, 하면 안 되는 일이 실제로 거부되는지 확인했습니다.</p><h3>Role Management<span class=tag>LAB</span></h3><div class="scroll"><table><thead><tr><th scope="col">계정</th><th scope="col">용도</th><th scope="col">권한</th></tr></thead><tbody><tr><th class=m scope=row>app</th><td>주문 · 재고 앱</td><td class=m>SELECT, INSERT, UPDATE, DELETE ON shop.*</td></tr><tr><th class=m scope=row>backup</th><td>전체 백업</td><td class=m>SELECT, RELOAD, PROCESS, LOCK TABLES, REPLICATION CLIENT, SHOW VIEW, EVENT, TRIGGER ON *.*</td></tr><tr><th class=m scope=row>repl</th><td>복제</td><td class=m>REPLICATION SLAVE ON *.*</td></tr><tr><th class=m scope=row>monitor</th><td>지표 수집</td><td class=m>PROCESS, REPLICATION CLIENT ON *.*</td></tr><tr><th class=m scope=row>report</th><td>출고 통계 조회</td><td class=m>SELECT ON shop.outbound</td></tr></tbody></table></div><h3>Access Control 확인<span class=tag>LAB</span></h3><div class="scroll"><table class=keep><thead><tr><th scope="col">계정</th><th scope="col">실행한 SQL</th><th scope="col">접속</th><th scope="col">결과</th><th scope="col">서버 응답</th></tr></thead><tbody><tr><th class=m scope=row>app</th><td class=m>SELECT COUNT(*) FROM shop.product</td><td>TLS</td><td>허용</td><td class=m>10</td></tr><tr><th class=m scope=row>app</th><td class=m>DROP TABLE shop.outbound</td><td>TLS</td><td>거부</td><td>권한 없음 (1142)</td></tr><tr><th class=m scope=row>app</th><td class=m>CREATE USER x</td><td>TLS</td><td>거부</td><td>관리 권한 없음 (1227)</td></tr><tr><th class=m scope=row>report</th><td class=m>SELECT COUNT(*) FROM shop.outbound</td><td>TLS</td><td>허용</td><td class=m>39560</td></tr><tr><th class=m scope=row>report</th><td class=m>SELECT * FROM shop.user</td><td>TLS</td><td>거부</td><td>권한 없음 (1142)</td></tr><tr><th class=m scope=row>report</th><td class=m>UPDATE shop.outbound SET outbound_qty=0</td><td>TLS</td><td>거부</td><td>권한 없음 (1142)</td></tr><tr><th class=m scope=row>backup</th><td class=m>DELETE FROM shop.outbound</td><td>TLS</td><td>거부</td><td>권한 없음 (1142)</td></tr><tr><th class=m scope=row>repl</th><td class=m>SELECT * FROM shop.product</td><td>TLS</td><td>거부</td><td>권한 없음 (1142)</td></tr><tr><th class=m scope=row>monitor</th><td class=m>SELECT * FROM shop.`order`</td><td>TLS</td><td>거부</td><td>권한 없음 (1142)</td></tr><tr><th class=m scope=row>app</th><td class=m>SELECT 1</td><td>암호화 없음</td><td>거부</td><td>접속 거부 (1045)</td></tr><tr><th class=m scope=row>app</th><td class=m>SHOW SESSION STATUS LIKE &#x27;Ssl_cipher&#x27;</td><td>TLS</td><td>허용</td><td class=m>TLS_AES_256_GCM_SHA384</td></tr></tbody></table></div><p class="s">허용과 거부가 모두 의도한 대로 나왔습니다. 모든 계정에 TLS 접속을 강제했습니다. 이 권한은 실습 서버에서 확인한 것이고, 팀이 배포한 DB에는 적용하지 않았습니다.</p><h3>지금 상태</h3><div class="scroll"><table><thead><tr><th scope="col">항목</th><th scope="col">상태</th><th scope="col">내용</th></tr></thead><tbody><tr><th scope=row>비밀 값</th><td><span class="st ok">확인</span></td><td>세 저장소의 커밋 기록에 비밀번호와 API 키가 없음. <code>.env</code>와 AWS Parameter Store 사용</td></tr><tr><th scope=row>변경 기록</th><td><span class="st ok">앱에 적용</span></td><td>재고 관리 앱이 누가 무엇을 추가, 수정, 삭제했는지 테이블에 저장</td></tr><tr><th scope=row>DB 감사 로그</th><td><span class="st none">없음</span></td><td>DB에 직접 접속한 기록은 남기지 않음</td></tr><tr><th scope=row>백업 암호화</th><td><span class="st none">없음</span></td><td>체크섬만 저장</td></tr><tr><th scope=row>배포 주소</th><td><span class="st warn">보완 필요</span></td><td>팀 배포가 HTTP로 열려 있음</td></tr></tbody></table></div><h3>Backup Automation</h3><div class="two wide-l"><div><span class="file" style="margin-top:0">lab/backup.sh</span><pre>verify() {
+    sha256sum --quiet -c "$1.sha256"  || return 2
+    gzip -t "$1"                      || return 3
+    gzip -dc "$1" | tail -n 1 | grep -q 'Dump completed' || return 4
+}
 
-.mv-card.qa ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px;counter-reset:q}
-.mv-card.qa li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13px;counter-increment:q}
-.mv-card.qa li::before{content:counter(q);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--teal);color:#fff;font:700 11px/1 var(--mono)}
-.mv-card.qa q{quotes:none;color:var(--ink);font-weight:600}
-.mv-card.qa li span{font-size:11.5px;color:var(--teal);background:var(--teal-soft);padding:2px 7px;border-radius:5px;white-space:nowrap}
-</style>
+for ((try = 1; try &lt;= TRIES; try++)); do
+    if mysqldump --defaults-extra-file="$CNF" \
+        --single-transaction --source-data=2 \
+        --routines --events --triggers "$DB" | gzip &gt;"$file.part"; then
+        mv "$file.part" "$file"
+        …
+    fi
+done
+log "ALERT backup failed after $TRIES tries"</pre></div><div><div class="scroll"><table><thead><tr><th scope="col">종료 코드</th><th scope="col">뜻</th><th scope="col">확인</th></tr></thead><tbody><tr><th class=m scope=row>0</th><td>백업과 검증 성공</td><td><span class="st ok">3번</span></td></tr><tr><th class=m scope=row>1</th><td>3번 시도해도 실패</td><td><span class="st ok">서버를 끄고 확인</span></td></tr><tr><th class=m scope=row>2</th><td>체크섬 불일치</td><td><span class="st ok">파일을 훼손해 확인</span></td></tr><tr><th class=m scope=row>3, 4</th><td>압축 손상, 끝나지 않은 파일</td><td>확인 안 함</td></tr></tbody></table></div><p class="s">비밀번호는 명령줄에 쓰지 않고 접속 파일에서 읽습니다. 쓰는 중인 파일은 <code>.part</code>로 두어, 끝나지 않은 백업이 정상 파일로 보이지 않게 했습니다.</p></div></div><h3>자동화 범위</h3><div class="scroll"><table><thead><tr><th scope="col">스크립트</th><th scope="col">하는 일</th><th scope="col">상태</th></tr></thead><tbody><tr><th class=m scope=row>backup.sh</th><td>백업, 재시도, 검증, 오래된 파일 정리, 로그</td><td><span class="st warn">직접 실행. 예약 실행은 남음</span></td></tr><tr><th class=m scope=row>lab.py</th><td>복구, 잠금, 연결, 인덱스, 승격 실습을 처음부터 다시 실행</td><td><span class="st ok">동작</span></td></tr><tr><th class=m scope=row>ops.py</th><td>지표 수집, 권한 확인, 백업 시험, Failback</td><td><span class="st ok">동작</span></td></tr><tr><th class=m scope=row>move_db.py</th><td>다른 DB로 이전하고 모든 값을 대조</td><td><span class="st ok">테스트 포함</span></td></tr></tbody></table></div></section></main><script type="application/json" id="samples">[{"t":1,"cpu":3.9,"mem":503,"conn":8,"qps":411,"lock":0,"p95":9.1,"lag":0.0},{"t":2,"cpu":3.8,"mem":504,"conn":8,"qps":424,"lock":0,"p95":8.3,"lag":0.0},{"t":3,"cpu":4.4,"mem":504,"conn":8,"qps":372,"lock":0,"p95":33.0,"lag":0.0},{"t":4,"cpu":5.6,"mem":504,"conn":8,"qps":413,"lock":0,"p95":8.0,"lag":1.0},{"t":5,"cpu":5.0,"mem":504,"conn":8,"qps":441,"lock":0,"p95":8.3,"lag":0.0},{"t":6,"cpu":5.6,"mem":504,"conn":8,"qps":442,"lock":0,"p95":7.7,"lag":0.0},{"t":7,"cpu":7.1,"mem":505,"conn":8,"qps":438,"lock":0,"p95":8.6,"lag":0.0},{"t":8,"cpu":8.2,"mem":505,"conn":8,"qps":438,"lock":0,"p95":7.0,"lag":0.0},{"t":9,"cpu":8.8,"mem":505,"conn":8,"qps":366,"lock":0,"p95":36.7,"lag":1.0},{"t":10,"cpu":20.0,"mem":505,"conn":8,"qps":280,"lock":0,"p95":76.1,"lag":1.0},{"t":11,"cpu":23.8,"mem":505,"conn":8,"qps":368,"lock":0,"p95":16.1,"lag":0.0},{"t":12,"cpu":13.1,"mem":505,"conn":8,"qps":381,"lock":0,"p95":10.4,"lag":1.0},{"t":13,"cpu":11.7,"mem":505,"conn":8,"qps":408,"lock":0,"p95":32.3,"lag":1.1},{"t":14,"cpu":2.9,"mem":503,"conn":8,"qps":298,"lock":0,"p95":36.8,"lag":1.0},{"t":15,"cpu":4.3,"mem":503,"conn":8,"qps":430,"lock":0,"p95":10.4,"lag":0.0},{"t":16,"cpu":9.1,"mem":502,"conn":8,"qps":445,"lock":0,"p95":7.4,"lag":1.0},{"t":17,"cpu":11.9,"mem":502,"conn":8,"qps":404,"lock":0,"p95":7.5,"lag":1.0},{"t":18,"cpu":20.3,"mem":502,"conn":8,"qps":429,"lock":0,"p95":8.4,"lag":1.0},{"t":19,"cpu":12.6,"mem":502,"conn":8,"qps":404,"lock":0,"p95":10.6,"lag":0.0},{"t":20,"cpu":17.5,"mem":502,"conn":8,"qps":409,"lock":0,"p95":8.8,"lag":0.0},{"t":21,"cpu":1.9,"mem":502,"conn":9,"qps":66,"lock":6,"p95":107.9,"lag":0.0},{"t":22,"cpu":0.0,"mem":502,"conn":9,"qps":2,"lock":6,"p95":null,"lag":0.0},{"t":23,"cpu":0.0,"mem":502,"conn":9,"qps":2,"lock":6,"p95":null,"lag":0.0},{"t":24,"cpu":0.0,"mem":502,"conn":9,"qps":2,"lock":6,"p95":null,"lag":0.0},{"t":25,"cpu":0.0,"mem":502,"conn":9,"qps":2,"lock":6,"p95":null,"lag":0.0},{"t":26,"cpu":0.0,"mem":502,"conn":9,"qps":2,"lock":6,"p95":null,"lag":0.0},{"t":27,"cpu":0.0,"mem":502,"conn":9,"qps":2,"lock":6,"p95":null,"lag":0.0},{"t":28,"cpu":0.0,"mem":502,"conn":9,"qps":2,"lock":6,"p95":null,"lag":0.0},{"t":29,"cpu":0.0,"mem":502,"conn":9,"qps":2,"lock":6,"p95":null,"lag":0.0},{"t":30,"cpu":0.0,"mem":502,"conn":9,"qps":2,"lock":6,"p95":null,"lag":0.0},{"t":31,"cpu":4.4,"mem":502,"conn":8,"qps":374,"lock":0,"p95":8.9,"lag":0.0},{"t":32,"cpu":6.2,"mem":502,"conn":8,"qps":431,"lock":0,"p95":7.2,"lag":0.0},{"t":33,"cpu":8.9,"mem":502,"conn":8,"qps":442,"lock":0,"p95":7.7,"lag":0.0},{"t":34,"cpu":7.2,"mem":502,"conn":8,"qps":442,"lock":0,"p95":7.8,"lag":0.0},{"t":35,"cpu":9.4,"mem":502,"conn":8,"qps":395,"lock":0,"p95":8.9,"lag":0.0},{"t":36,"cpu":9.1,"mem":502,"conn":8,"qps":404,"lock":0,"p95":15.4,"lag":0.0},{"t":37,"cpu":9.4,"mem":502,"conn":8,"qps":399,"lock":0,"p95":10.6,"lag":0.0},{"t":38,"cpu":7.8,"mem":502,"conn":8,"qps":412,"lock":0,"p95":7.1,"lag":0.0},{"t":39,"cpu":5.9,"mem":502,"conn":8,"qps":393,"lock":0,"p95":6.7,"lag":0.0},{"t":40,"cpu":11.6,"mem":502,"conn":8,"qps":408,"lock":0,"p95":13.4,"lag":1.0},{"t":41,"cpu":13.1,"mem":502,"conn":8,"qps":416,"lock":0,"p95":8.5,"lag":0.0},{"t":42,"cpu":4.6,"mem":503,"conn":8,"qps":410,"lock":0,"p95":7.8,"lag":0.0},{"t":43,"cpu":7.9,"mem":503,"conn":8,"qps":469,"lock":0,"p95":7.8,"lag":0.0},{"t":44,"cpu":4.6,"mem":498,"conn":8,"qps":416,"lock":0,"p95":7.0,"lag":0.0},{"t":45,"cpu":5.0,"mem":498,"conn":8,"qps":453,"lock":0,"p95":9.0,"lag":0.1},{"t":46,"cpu":8.1,"mem":498,"conn":8,"qps":397,"lock":0,"p95":9.0,"lag":1.0},{"t":47,"cpu":4.4,"mem":498,"conn":8,"qps":452,"lock":0,"p95":6.9,"lag":2.0},{"t":48,"cpu":5.6,"mem":498,"conn":8,"qps":448,"lock":0,"p95":7.6,"lag":3.0},{"t":49,"cpu":6.2,"mem":498,"conn":8,"qps":411,"lock":0,"p95":6.9,"lag":4.0},{"t":50,"cpu":6.6,"mem":498,"conn":8,"qps":443,"lock":0,"p95":6.8,"lag":5.0},{"t":51,"cpu":6.2,"mem":498,"conn":8,"qps":414,"lock":0,"p95":7.5,"lag":6.0},{"t":52,"cpu":5.4,"mem":498,"conn":8,"qps":462,"lock":0,"p95":7.2,"lag":7.0},{"t":53,"cpu":4.7,"mem":498,"conn":8,"qps":417,"lock":0,"p95":7.7,"lag":8.0},{"t":54,"cpu":4.7,"mem":498,"conn":8,"qps":432,"lock":0,"p95":7.3,"lag":9.0},{"t":55,"cpu":5.9,"mem":498,"conn":8,"qps":453,"lock":0,"p95":7.7,"lag":10.0},{"t":56,"cpu":8.8,"mem":498,"conn":8,"qps":374,"lock":0,"p95":8.2,"lag":11.0},{"t":57,"cpu":5.5,"mem":498,"conn":8,"qps":441,"lock":0,"p95":8.5,"lag":12.1},{"t":58,"cpu":11.5,"mem":498,"conn":8,"qps":406,"lock":0,"p95":7.4,"lag":10.0},{"t":59,"cpu":6.6,"mem":498,"conn":8,"qps":415,"lock":0,"p95":8.4,"lag":7.0},{"t":60,"cpu":8.6,"mem":498,"conn":8,"qps":424,"lock":0,"p95":11.4,"lag":4.0},{"t":61,"cpu":10.6,"mem":498,"conn":8,"qps":424,"lock":0,"p95":8.0,"lag":1.0},{"t":62,"cpu":12.2,"mem":498,"conn":8,"qps":418,"lock":0,"p95":9.0,"lag":0.0},{"t":63,"cpu":10.6,"mem":498,"conn":8,"qps":435,"lock":0,"p95":8.6,"lag":0.0},{"t":64,"cpu":8.8,"mem":498,"conn":8,"qps":427,"lock":0,"p95":7.7,"lag":0.0},{"t":65,"cpu":19.1,"mem":498,"conn":8,"qps":425,"lock":0,"p95":9.0,"lag":1.0},{"t":66,"cpu":19.1,"mem":498,"conn":8,"qps":395,"lock":0,"p95":8.9,"lag":0.0},{"t":67,"cpu":16.6,"mem":498,"conn":8,"qps":420,"lock":0,"p95":9.2,"lag":0.0},{"t":68,"cpu":24.4,"mem":498,"conn":8,"qps":404,"lock":0,"p95":10.3,"lag":1.0},{"t":69,"cpu":19.7,"mem":489,"conn":8,"qps":422,"lock":0,"p95":9.7,"lag":0.0},{"t":70,"cpu":22.4,"mem":434,"conn":8,"qps":379,"lock":0,"p95":13.9,"lag":0.0},{"t":71,"cpu":4.5,"mem":237,"conn":13,"qps":135,"lock":0,"p95":124.7,"lag":0.0},{"t":72,"cpu":10.9,"mem":238,"conn":17,"qps":178,"lock":0,"p95":182.8,"lag":0.1},{"t":73,"cpu":8.1,"mem":240,"conn":24,"qps":200,"lock":0,"p95":105.1,"lag":0.0},{"t":74,"cpu":7.4,"mem":242,"conn":29,"qps":185,"lock":0,"p95":119.1,"lag":0.0},{"t":75,"cpu":7.8,"mem":245,"conn":36,"qps":159,"lock":0,"p95":96.1,"lag":0.1},{"t":76,"cpu":9.4,"mem":248,"conn":44,"qps":139,"lock":0,"p95":82.4,"lag":0.0},{"t":77,"cpu":2.2,"mem":251,"conn":53,"qps":189,"lock":0,"p95":71.8,"lag":0.0},{"t":78,"cpu":8.9,"mem":254,"conn":62,"qps":164,"lock":0,"p95":71.7,"lag":0.1},{"t":79,"cpu":8.1,"mem":257,"conn":68,"qps":256,"lock":0,"p95":65.1,"lag":0.0},{"t":80,"cpu":9.1,"mem":257,"conn":68,"qps":383,"lock":0,"p95":9.7,"lag":0.0},{"t":81,"cpu":6.3,"mem":257,"conn":68,"qps":440,"lock":0,"p95":7.0,"lag":0.0},{"t":82,"cpu":5.5,"mem":258,"conn":68,"qps":431,"lock":0,"p95":7.9,"lag":1.0},{"t":83,"cpu":2.8,"mem":258,"conn":68,"qps":430,"lock":0,"p95":8.4,"lag":1.0},{"t":84,"cpu":22.8,"mem":258,"conn":68,"qps":344,"lock":0,"p95":15.1,"lag":0.0},{"t":85,"cpu":22.2,"mem":259,"conn":68,"qps":399,"lock":0,"p95":13.1,"lag":1.0},{"t":86,"cpu":23.1,"mem":259,"conn":68,"qps":368,"lock":0,"p95":16.7,"lag":0.0},{"t":87,"cpu":24.4,"mem":260,"conn":68,"qps":396,"lock":0,"p95":20.8,"lag":1.0},{"t":88,"cpu":25.0,"mem":260,"conn":68,"qps":415,"lock":0,"p95":10.7,"lag":0.0},{"t":89,"cpu":26.5,"mem":254,"conn":8,"qps":417,"lock":0,"p95":35.6,"lag":0.1}]</script><script>const pages = [...document.querySelectorAll(".page")];
+const links = [...document.querySelectorAll(".side a:not(.brand)")];
+const crumb = document.querySelector(".crumb b");
+const menu = document.querySelector(".menu");
 
-<header class="top">
-  <div class="top-in">
-    <a class="crumb" href="/portfolio">조안나 포트폴리오 / <b>데이터 마트</b></a>
-    <nav aria-label="다른 프로젝트">
-      <a href="/portfolio/nahwa">나화 · AI 에이전트</a>
-      <a href="/portfolio/svs">Science Visual Studio</a>
-      <a href="/portfolio/dl">딥러닝 · 파인튜닝 학습</a>
-    </nav>
-  </div>
-</header>
+/* 스크롤 위치에 맞춰 사이드바와 위쪽 이름을 바꾼다 */
+function follow() {
+  const line = window.innerHeight * 0.3;
+  const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  const now = end ? pages[pages.length - 1] : pages.filter((p) => p.getBoundingClientRect().top <= line).pop() || pages[0];
+  links.forEach((a) => {
+    if (a.hash === `#${now.id}`) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  });
+  crumb.textContent = now.dataset.name;
+}
 
-<div class="wrap">
-  <aside class="toc" aria-label="목차">
-    <span>CONTENTS</span>
-    <a href="#flow">1. 소스에서 Gold까지</a>
-    <a href="#catalog">2. 질문별 분석 표</a>
-    <a href="#metric">3. 지표 정의 표준</a>
-    <a href="#dq">4. 숫자 확인 검사 목록</a>
-    <a href="#finds">5. 발견과 조치</a>
-    <a href="#dedupe">6. 중복 정리 · 생명주기</a>
-    <a href="#sql">7. 핵심 SQL</a>
-    <a href="#ops">8. 운영 DB 설계</a>
-    <a href="#role">9. 맡은 일과 배운 것</a>
-  </aside>
+let waiting = false;
+window.addEventListener("scroll", () => {
+  if (waiting) return;
+  waiting = true;
+  requestAnimationFrame(() => {
+    waiting = false;
+    follow();
+  });
+}, { passive: true });
+follow();
 
-  <main>
-    <header>
-      <div class="kicker">Data Mart · Data Quality · MySQL 8</div>
-      <h1>팀이 쓰던 엑셀 집계를 처음부터 다시 계산해 보니, 주문 수량이 실제의 1.94배로 잡혀 있었습니다</h1>
-      <p class="lede">팀 프로젝트(뷰티 B2B 수요예측 ERP)에서 DB 설계를 맡았습니다. 같은 프로젝트의 정제 엑셀을 소스로 Bronze → Silver → Gold 마트를 직접 설계했고, 정제 노트, 기존 주별 집계와 한 줄씩 대조했습니다. 그 과정에서 <b>같은 이름에 두 가지 뜻이 섞인 지표</b>와 <b>예측 데이터에서 빠진 0인 주</b>를 찾았습니다.</p>
-      <div class="meta">
-        <span class="tag">2026.11</span>
-        <span class="tag">운영 DB: 팀 담당 · 마트: 개인 확장</span>
-        <span class="tag">SQL · CTE · 재귀 CTE · 윈도 함수</span>
-        <span class="tag">MySQL 8 · PyMySQL · openpyxl</span>
-      </div>
-      <div class="stats">
-        <div class="stat"><b>3,764행</b><span>실제 B2B 거래 (2023.01 ~ 2026.12)</span></div>
-        <div class="stat"><b>1.94×</b><span>입고 줄이 섞여 과대 집계된 주문 수량</span></div>
-        <div class="stat"><b>81.6%</b><span>예측 데이터에서 아예 빠져 있던 "주문 0인 주"</span></div>
-        <div class="stat"><b>1,764행</b><span>기존 주별 집계를 새 마트에서 한 줄도 틀리지 않게 재현</span></div>
-      </div>
-      <div class="mv" aria-label="핵심 발견 그림">
-        <figure class="mv-card qa">
-          <figcaption><b>질문 하나에 표 하나</b><span>현업 질문에 바로 답하도록 나눈 분석용 표</span></figcaption>
-          <ol>
-            <li><q>어제 어떤 상품이 몇 개 팔렸지?</q><span>날짜 × 상품</span></li>
-            <li><q>이번 주는 지난주보다 늘었나?</q><span>주 × 상품</span></li>
-            <li><q>지금 창고에 몇 개 남았지?</q><span>누적 재고</span></li>
-            <li><q>어느 거래처가 제때 받아 갔나?</q><span>월 × 판매처 · 충족률</span></li>
-            <li><q>다음 주엔 얼마나 들어올까?</q><span>예측용 · 0인 주 채움</span></li>
-          </ol>
-        </figure>
-        <figure class="mv-card">
-          <figcaption><b>같은 이름, 다른 뜻</b><span>"주문수량" 에 입고 줄 복사본이 섞임</span></figcaption>
-          <svg viewBox="0 0 284 124" role="img" aria-label="정제 노트의 총 주문수량은 실제 판매 주문수량의 1.94배">
-            <text x="0" y="22" font-size="11" fill="var(--ink)">정제 노트 "총 주문수량"</text>
-            <rect x="0" y="30" width="240" height="22" rx="4" fill="var(--check)"/>
-            <text x="246" y="46" font-size="13" font-weight="700" fill="var(--check)">1.94×</text>
-            <text x="0" y="78" font-size="11" fill="var(--ink)">판매 주문수량 (새 정의)</text>
-            <rect x="0" y="86" width="124" height="22" rx="4" fill="var(--teal)"/>
-            <text x="130" y="102" font-size="13" font-weight="700" fill="var(--teal)">1×</text>
-          </svg>
-          <div class="mv-legend">입고와 판매를 다른 테이블로 분리</div>
-        </figure>
-        <figure class="mv-card">
-          <figcaption><b>예측 데이터의 빈 주</b><span>(주 × 상품) 8,771칸 중 7,155칸이 0</span></figcaption>
-          <svg viewBox="0 0 284 124" role="img" aria-label="주별 수요 중 0인 주가 81.6%, 수요가 있는 주가 18.4%">
-            <rect x="0" y="34" width="231.7" height="34" rx="4" fill="var(--check)"/>
-            <rect x="233.7" y="34" width="50.3" height="34" rx="4" fill="var(--teal)"/>
-            <text x="10" y="56" font-size="14" font-weight="700" fill="#fff">81.6% 수요 0</text>
-            <text x="238" y="94" font-size="11" fill="var(--teal)">18.4%</text>
-            <text x="0" y="94" font-size="11" fill="var(--ink)">팀 집계에는 이 칸이 행으로 없었음</text>
-            <text x="0" y="114" font-size="11" fill="var(--ink)">→ 재귀 CTE로 빈 주를 0으로 채움</text>
-          </svg>
-          <div class="mv-legend"><i style="background:var(--check)"></i>0인 주 <i style="background:var(--teal)"></i>수요가 있는 주</div>
-        </figure>
-      </div>
-    </header>
+/* 좁은 화면의 메뉴 */
+function openMenu(open) {
+  document.body.classList.toggle("open", open);
+  menu.setAttribute("aria-expanded", open);
+  if (open) links[0].focus();
+}
+menu.onclick = () => openMenu(!document.body.classList.contains("open"));
+document.querySelector(".shade").onclick = () => openMenu(false);
+links.forEach((a) => (a.onclick = () => openMenu(false)));
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !document.body.classList.contains("open")) return;
+  openMenu(false);
+  menu.focus();
+});
 
-    <section id="flow">
-      <h2><span class="no">01</span>소스에서 Gold까지</h2>
-      <p>소스 한 줄은 "매입처 + 입고수량"(입고) 또는 "판매처 + 주문, 판매수량"(판매) 중 하나입니다. Silver에서 두 종류를 다른 테이블로 나눠, 같은 컬럼 이름(주문수량)이 다른 뜻으로 섞이지 않게 했습니다. 명령 한 줄로 처음부터 다시 만들 수 있게 구성했습니다.</p>
-      <div class="lineage">
-        <div class="layer">
-          <div class="name">Source</div>
-          <div class="title">정제 엑셀 3개 시트</div>
-          <ul><li>거래 내역 3,765행 (맨 아래 합계 행 포함)</li><li>팀의 주별 학습용 집계</li><li>정제 노트 (기대값)</li></ul>
-        </div>
-        <div class="layer mine">
-          <div class="name">Bronze</div>
-          <div class="title">소스 그대로 적재</div>
-          <ul><li>행 번호 보존</li><li>날짜도 글자 그대로 (VARCHAR)</li><li>정제 노트 숫자 → <code>ref_expected</code></li></ul>
-        </div>
-        <div class="layer mine">
-          <div class="name">Silver</div>
-          <div class="title">정리 규칙 · 분리</div>
-          <ul><li>날짜 형식이 아닌 행 제외</li><li>브랜드 표기 대문자로 통일</li><li>입고 1,698줄 · 판매 2,066줄</li><li>상품 278 · 매입처 18 · 판매처 41</li></ul>
-        </div>
-        <div class="layer mine">
-          <div class="name">Gold</div>
-          <div class="title">분석 마트 5개</div>
-          <ul><li>일별 · 주별 · 누적 재고</li><li>월 × 판매처</li><li>수요 예측 학습용</li></ul>
-        </div>
-      </div>
-      <p class="legend">테두리가 강조된 단계가 직접 설계한 부분입니다. 회사의 실제 수량이 담긴 데이터라 이 페이지에는 상품, 거래처 이름과 수량 합계를 싣지 않고, 행 수, 비율, 검사 결과만 적었습니다.</p>
-    </section>
+/* 지표: 마우스나 손가락 위치의 값을 모든 그래프에서 함께 보여 준다 */
+const charts = [...document.querySelectorAll(".chart")];
+const samples = JSON.parse(document.getElementById("samples").textContent);
+const at = document.querySelector(".at");
 
-    <section id="catalog">
-      <h2><span class="no">02</span>질문별 분석 표 (Gold 마트)</h2>
-      <p>마트마다 한 행이 무엇을 뜻하는지(단위), 어떤 지표를 담는지, 누가 쓰는지를 먼저 정했습니다. 단위가 같은 마트는 만들지 않는다는 기준을 6장에서 이어 설명합니다.</p>
-      <div class="tbl wide">
-        <table>
-          <thead><tr><th>마트</th><th>단위 (grain)</th><th>행</th><th>지표</th><th>쓰는 곳</th></tr></thead>
-          <tbody>
-            <tr><td><code>gold_product_daily</code></td><td>날짜 × 상품</td><td class="n">2,042</td><td>입고 · 판매 주문 · 판매 · 결품 · 순재고변동</td><td>대시보드, 다른 마트의 기준</td></tr>
-            <tr><td><code>gold_product_weekly</code></td><td>주(월요일 시작) × 상품</td><td class="n">1,764</td><td>일별 마트를 주 단위로 합침</td><td>기존 주별 집계 대체</td></tr>
-            <tr><td><code>gold_stock_daily</code></td><td>날짜 × 상품</td><td class="n">2,042</td><td>누적 재고 (윈도 함수 누적합)</td><td>재고 화면, 결품 원인 분석</td></tr>
-            <tr><td><code>gold_buyer_monthly</code></td><td>월 × 판매처</td><td class="n">313</td><td>주문 줄 수 · 충족률 · 평균 리드타임</td><td>판매처 관리</td></tr>
-            <tr><td><code>gold_demand_weekly</code></td><td>주 × 상품, 빈 주 채움</td><td class="n">8,771</td><td>주문 · 판매, 지난주 주문, 지난 4주 평균</td><td>수요 예측 학습</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+function read(i) {
+  charts.forEach((c) => {
+    const value = samples[i][c.dataset.key];
+    c.querySelector("output").textContent = value === null ? "응답 없음" : `${value.toLocaleString()}${c.dataset.unit}`;
+    const plot = c.querySelector("svg");
+    const cur = c.querySelector(".cur");
+    cur.style.display = "block";
+    cur.style.left = `${plot.offsetLeft || plot.parentElement.offsetLeft}px`;
+    cur.style.transform = `translateX(${(plot.getBoundingClientRect().width * i) / (samples.length - 1)}px)`;
+  });
+  at.textContent = `${samples[i].t}초 시점의 값`;
+}
 
-    <section id="metric">
-      <h2><span class="no">03</span>지표 정의 표준</h2>
-      <p>원래 이름과 새 정의를 나란히 두고, 지표마다 뜻을 하나로 정했습니다.</p>
-      <div class="tbl wide">
-        <table>
-          <thead><tr><th>지표</th><th>정의</th><th>원래 이름</th></tr></thead>
-          <tbody>
-            <tr><td>입고수량</td><td>매입처에서 들어온 수량</td><td>입고수량</td></tr>
-            <tr><td>판매 주문수량</td><td>판매처가 주문한 수량. <b>입고 줄의 주문수량은 포함하지 않음</b></td><td>주문수량 (판매 줄)</td></tr>
-            <tr><td>판매수량</td><td>실제로 나간 수량</td><td>판매수량</td></tr>
-            <tr><td>결품수량</td><td>판매 주문수량 − 판매수량</td><td>주문_판매_갭</td></tr>
-            <tr><td>충족률</td><td>판매수량 ÷ 판매 주문수량. 전체 <b>93.6%</b></td><td>없음 (새로 정의)</td></tr>
-            <tr><td>리드타임</td><td>출고일 − 주문일. 평균 8.3일 · 중앙값 2일 · 최대 99일</td><td>없음 (새로 정의)</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+function rest() {
+  charts.forEach((c) => {
+    c.querySelector("output").textContent = c.dataset.rest;
+    c.querySelector(".cur").style.display = "none";
+  });
+  at.textContent = "그래프 위를 지나가면 그 시점의 값이 함께 표시됩니다.";
+}
 
-    <section id="dq">
-      <h2><span class="no">04</span>숫자가 맞는지 확인한 검사 목록</h2>
-      <p>기대값은 정제 노트의 숫자, 팀의 주별 집계, 또는 규칙(0건)입니다. 검사 결과는 <code>dq_result</code> 테이블에 한 검사당 한 행으로 쌓입니다.</p>
-      <div class="dq-sum">
-        <span class="badge ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>통과 14</span>
-        <span class="badge ck"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.2v4.6M6 9.3v.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>확인 7</span>
-        <span>확인 7개는 데이터 문제이고, 원인과 조치를 5장에 정리했습니다.</span>
-      </div>
-      <div class="tbl wide">
-        <table>
-          <thead><tr><th>#</th><th>영역</th><th>검사</th><th>기대</th><th>실제</th><th>결과</th></tr></thead>
-          <tbody>
-            <tr><td class="n">1</td><td class="area">완전성</td><td>소스 시트 안의 합계 행</td><td class="n">0</td><td class="n">1</td><td><span class="badge ck">확인</span></td></tr>
-            <tr><td class="n">2</td><td class="area">완전성</td><td>거래 행 수 = 정제 노트</td><td class="n">3,764</td><td class="n">3,764</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">3</td><td class="area">완전성</td><td>입고 행 + 판매 행 = 거래 행</td><td class="n">3,764</td><td class="n">3,764</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">4</td><td class="area">유일성</td><td>매입처 · 판매처가 둘 다 있거나 둘 다 없는 행</td><td class="n">0</td><td class="n">0</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">5</td><td class="area">정합성</td><td>총 입고수량 = 정제 노트</td><td class="n" colspan="2">일치 (수량 비공개)</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">6</td><td class="area">정합성</td><td>총 판매수량 = 정제 노트</td><td class="n" colspan="2">일치 (수량 비공개)</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">7</td><td class="area">정의</td><td>정제 노트 총 주문수량 = 판매 주문수량</td><td class="n" colspan="2">1.94배 차이</td><td><span class="badge ck">확인</span></td></tr>
-            <tr><td class="n">8</td><td class="area">정의</td><td>정제 노트 총 주문수량 = 입고 줄 주문 + 판매 주문</td><td class="n" colspan="2">일치</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">9</td><td class="area">유일성</td><td>고유 상품 수 = 정제 노트</td><td class="n">278</td><td class="n">278</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">10</td><td class="area">표준</td><td>소스에서 브랜드 표기가 2가지 이상인 상품</td><td class="n">0</td><td class="n">1</td><td><span class="badge ck">확인</span></td></tr>
-            <tr><td class="n">11</td><td class="area">표준</td><td>Silver에서 카테고리 · 브랜드가 2개 이상인 상품</td><td class="n">0</td><td class="n">0</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">12</td><td class="area">유일성</td><td>일별 마트 (날짜, 상품) 중복</td><td class="n">0</td><td class="n">0</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">13</td><td class="area">대조</td><td>주별 마트 행 수 = 팀 주별 집계</td><td class="n">1,764</td><td class="n">1,764</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">14</td><td class="area">대조</td><td>팀 주별 집계와 값이 다른 행 (지표 6개)</td><td class="n">0</td><td class="n">0</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">15</td><td class="area">범위</td><td>주문보다 많이 판매된 줄</td><td class="n">0</td><td class="n">0</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">16</td><td class="area">범위</td><td>주문일보다 먼저 출고된 줄</td><td class="n">0</td><td class="n">3</td><td><span class="badge ck">확인</span></td></tr>
-            <tr><td class="n">17</td><td class="area">범위</td><td>누적 재고가 음수인 (날짜, 상품)</td><td class="n">0</td><td class="n">67</td><td><span class="badge ck">확인</span></td></tr>
-            <tr><td class="n">18</td><td class="area">정합성</td><td>일별 순재고변동 합 = 총 입고 − 총 판매</td><td class="n" colspan="2">일치 (수량 비공개)</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">19</td><td class="area">범위</td><td>파일 작성일(11/27) 뒤의 거래 날짜</td><td class="n">0</td><td class="n">2</td><td><span class="badge ck">확인</span></td></tr>
-            <tr><td class="n">20</td><td class="area">정의</td><td>입고 줄에서 주문수량 ≠ 입고수량</td><td class="n">0</td><td class="n">0</td><td><span class="badge ok">통과</span></td></tr>
-            <tr><td class="n">21</td><td class="area">완전성</td><td>팀 주별 집계에 없는 수요 0인 (주, 상품)</td><td class="n">0</td><td class="n">7,093</td><td><span class="badge ck">확인</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="finds">
-      <h2><span class="no">05</span>발견과 조치</h2>
-      <p>확인이 필요한 검사마다 발견 → 기준 → 적용 → 결과 순서로 정리했습니다.</p>
-      <div class="finds">
-        <article class="find">
-          <div class="lab"><b>같은 이름, 다른 뜻</b><span>검사 7 · 8 · 20</span></div>
-          <div class="big">1.94×<small>주문 지표가 실제보다 크게 잡히던 배율</small></div>
-          <dl>
-            <dt>발견</dt><dd>정제 노트의 "총 주문수량"은 판매 주문에 입고 줄의 주문수량을 더한 값이었습니다. 입고 줄의 주문수량은 1,698줄 모두 입고수량과 같은 값, 즉 복사본이었습니다.</dd>
-            <dt>기준</dt><dd>한 지표에는 한 뜻만 담습니다.</dd>
-            <dt>적용</dt><dd>Silver에서 입고와 판매를 다른 테이블로 나누고, 마트의 "주문"은 판매 주문만으로 정의했습니다.</dd>
-            <dt>결과</dt><dd>주문 지표가 1.94배로 잡히던 문제를 지표 정의서로 막았습니다.</dd>
-          </dl>
-        </article>
-        <article class="find">
-          <div class="lab"><b>예측용 집계에 빈 주가 없음</b><span>검사 21</span></div>
-          <div class="big">81.6%<small>주별 수요 중 0인 주의 비율 (8,771 중 7,155)</small></div>
-          <dl>
-            <dt>발견</dt><dd>상품의 첫 주문 주부터 마지막 주까지 펼쳐 보니 대부분의 주가 0이었습니다. 팀의 주별 집계에는 주문이 없는 주가 행으로 존재하지 않아, 예측 모델이 0인 주를 학습할 수 없었습니다.</dd>
-            <dt>기준</dt><dd>시계열 학습 데이터는 빈 기간까지 채워야 단위가 맞습니다.</dd>
-            <dt>적용</dt><dd>재귀 CTE로 상품별 주를 펼치고 0을 채운 <code>gold_demand_weekly</code>를 만들었습니다. 지난주, 4주 평균도 빈 주를 포함해 계산합니다.</dd>
-            <dt>결과</dt><dd>예측 담당이 "간헐 수요"라는 특성을 그대로 학습에 쓸 수 있습니다.</dd>
-          </dl>
-        </article>
-        <article class="find">
-          <div class="lab"><b>집계 행이 데이터 안에</b><span>검사 1</span></div>
-          <div class="big">2×<small>그대로 합쳤을 때 모든 합계가 커지는 배율</small></div>
-          <dl>
-            <dt>발견</dt><dd>거래 시트와 주별 집계 시트 모두 맨 아래에 합계 행이 데이터처럼 들어 있었습니다.</dd>
-            <dt>기준</dt><dd>소스는 지우지 않고 보존하며, 정리는 다음 레이어에서 규칙으로 합니다.</dd>
-            <dt>적용</dt><dd>Bronze에는 그대로 두고, Silver에서 "날짜 형식이 아닌 행 제외" 규칙을 적용했습니다.</dd>
-            <dt>결과</dt><dd>행 수, 합계가 정제 노트와 일치합니다 (검사 2, 5, 6).</dd>
-          </dl>
-        </article>
-        <article class="find">
-          <div class="lab"><b>표기 불일치와 MySQL collation</b><span>검사 10 · 11</span></div>
-          <div class="big">1개<small>대소문자만 다른 브랜드 표기가 섞인 상품</small></div>
-          <dl>
-            <dt>발견</dt><dd>같은 상품의 브랜드가 대문자와 소문자 두 가지로 적혀 있었습니다. MySQL 기본 collation(<code>utf8mb4_0900_ai_ci</code>)은 대소문자를 같게 봐서, 이 문제를 검사가 찾지 못하고 조용히 묶어 버립니다.</dd>
-            <dt>적용</dt><dd>Bronze 테이블을 <code>utf8mb4_bin</code>으로 받아 소스의 차이를 그대로 보존하고, Silver에서 대문자로 통일했습니다.</dd>
-            <dt>결과</dt><dd>상품마다 카테고리, 브랜드가 하나씩만 남습니다.</dd>
-          </dl>
-        </article>
-        <article class="find">
-          <div class="lab"><b>재고가 음수로 내려감</b><span>검사 17</span></div>
-          <div class="big">29개<small>한때 누적 재고가 음수가 되는 상품</small></div>
-          <dl>
-            <dt>발견</dt><dd>278개 상품 중 29개가 판매가 입고보다 먼저 쌓여 음수가 됐고, 그중 8개는 첫 거래가 판매였습니다.</dd>
-            <dt>원인 후보</dt><dd>기초재고가 없음, 정제 단계에서 창고 입고 527건을 제외함.</dd>
-            <dt>결과</dt><dd>재고 마트를 쓰기 전에 기초재고 입력이 필요하다고 기록하고, 팀에 확인할 질문으로 정리했습니다.</dd>
-          </dl>
-        </article>
-        <article class="find">
-          <div class="lab"><b>날짜 이상</b><span>검사 16 · 19</span></div>
-          <div class="big">5행<small>주문일보다 2일 먼저 출고 3행 · 파일 작성일 뒤 날짜 2행</small></div>
-          <dl>
-            <dt>기준</dt><dd>의심 행은 지우지 않고 검사 결과로 남깁니다.</dd>
-            <dt>적용</dt><dd>Bronze에 소스 행 번호를 보존해 소스 담당이 바로 찾을 수 있게 했습니다.</dd>
-          </dl>
-        </article>
-      </div>
-    </section>
-
-    <section id="dedupe">
-      <h2><span class="no">06</span>중복 정리 · 생명주기 기준</h2>
-      <p>팀의 주별 집계 1,764행, 지표 6개를 <b>일별 마트에서 다시 만들어 한 행도 다르지 않음</b>을 확인했습니다(검사 13, 14). 주별 집계를 소스에서 따로 만들 이유가 없다는 근거입니다.</p>
-      <div class="two">
-        <div class="card"><h3>지금</h3><ul><li>소스 → 주별 집계 (엑셀에서 따로 계산)</li><li>일별 · 월별이 필요하면 또 따로 만들어야 함</li><li>지표 정의가 집계마다 흩어짐</li></ul></div>
-        <div class="card"><h3>제안</h3><ul><li>소스 → Silver → <b>일별 마트 1개</b></li><li>주별 · 월별 · 재고는 모두 일별에서 파생</li><li>지표 정의는 카탈로그 한 곳에만</li></ul></div>
-      </div>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>단계</th><th>기준</th></tr></thead>
-          <tbody>
-            <tr><td>생성</td><td>필요한 단위가 기존 마트에서 나오지 않을 때만 새로 만듭니다.</td></tr>
-            <tr><td>통합</td><td>단위와 지표가 같으면 하나로 합칩니다.</td></tr>
-            <tr><td>폐기</td><td>다른 마트의 파생으로 재현되면 따로 만든 집계는 없앱니다.</td></tr>
-            <tr><td>변경</td><td>지표 정의는 카탈로그에서 먼저 바꾸고 마트에 반영합니다.</td></tr>
-            <tr><td>관리 지표</td><td>소스 대비 행 수 · 합계 일치(정합성), 검사 통과율, 마트별 조회 수(사용률), 파생 마트 수(재사용성)</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="sql">
-      <h2><span class="no">07</span>핵심 SQL (MySQL 8)</h2>
-      <div class="two">
-        <div class="card" style="padding:0;background:none;border:0;gap:8px">
-          <span class="file">sql_mysql/02_gold.sql · 누적 재고</span>
-<pre class="sql"><span class="k">SELECT</span>
-    day,
-    product_id,
-    net_stock_change,
-    <span class="k">SUM</span>(net_stock_change) <span class="k">OVER</span> (
-        <span class="k">PARTITION BY</span> product_id
-        <span class="k">ORDER BY</span> day
-        <span class="k">ROWS BETWEEN UNBOUNDED PRECEDING</span>
-                 <span class="k">AND CURRENT ROW</span>
-    ) <span class="k">AS</span> closing_stock
-<span class="k">FROM</span> gold_product_daily;</pre>
-        </div>
-        <div class="card" style="padding:0;background:none;border:0;gap:8px">
-          <span class="file">sql_mysql/02_gold.sql · 빈 주 채우기</span>
-<pre class="sql"><span class="k">WITH RECURSIVE</span> weeks <span class="k">AS</span> (
-    <span class="k">SELECT</span> product_id,
-           first_week <span class="k">AS</span> week_start,
-           last_week
-    <span class="k">FROM</span> span
-    <span class="k">UNION ALL</span>
-    <span class="k">SELECT</span> product_id,
-           <span class="k">DATE_ADD</span>(week_start, <span class="k">INTERVAL</span> 7 <span class="k">DAY</span>),
-           last_week
-    <span class="k">FROM</span> weeks
-    <span class="k">WHERE</span> week_start &lt; last_week
-)</pre>
-        </div>
-      </div>
-      <span class="file">sql_mysql/03_quality.sql · 팀 집계와 한 줄씩 대조 (검사 14)</span>
-<pre class="sql"><span class="k">SELECT COUNT</span>(*)
-<span class="k">FROM</span> bronze_team_weekly <span class="k">AS</span> t
-<span class="k">LEFT JOIN</span> silver_product <span class="k">AS</span> p <span class="k">ON</span> p.product_name = t.product_name
-<span class="k">LEFT JOIN</span> gold_product_weekly <span class="k">AS</span> g
-    <span class="k">ON</span> g.product_id = p.product_id
-   <span class="k">AND</span> g.week_start = <span class="k">CAST</span>(t.week_start <span class="k">AS DATE</span>)
-<span class="k">WHERE</span> t.week_start <span class="k">REGEXP</span> <span class="s">'^[0-9]{4}-'</span>
-  <span class="k">AND</span> (g.product_id <span class="k">IS NULL</span>
-    <span class="k">OR</span> g.po_qty + g.order_qty &lt;&gt; t.total_order_qty
-    <span class="k">OR</span> g.order_qty &lt;&gt; t.sales_order_qty
-    <span class="k">OR</span> g.sales_qty &lt;&gt; t.sales_qty
-    <span class="k">OR</span> g.shortage_qty &lt;&gt; t.gap_qty
-    <span class="k">OR</span> g.net_stock_change &lt;&gt; t.net_change);  <span class="c">-- 결과 0</span></pre>
-    </section>
-
-    <section id="ops">
-      <h2><span class="no">08</span>운영 DB 설계 (팀 담당)</h2>
-      <p>같은 프로젝트에서 운영 DB 테이블 10개를 설계했고, 지금 모델과 저장 레이어를 단계별로 직접 구현하고 있습니다(발표 12/14). <b>운영 테이블에는 다른 컬럼에서 구할 수 있는 값을 저장하지 않고, 분석 마트에서는 반대로 미리 계산해 저장</b>하도록 역할을 나눴습니다.</p>
-      <figure>
-        <img src="/static/portfolio/mart/assets/model.png" width="1545" height="460" alt="운영 DB 테이블 10개(상품 · 입고 · 출고 · 주문 · 주문상세 · 매입처 · 판매처 · 수요 예측 · 사용자 · 사용기록)의 관계를 나타낸 클래스 다이어그램" loading="lazy">
-        <figcaption>운영 DB 모델 10개. 주문 / 주문상세 분리, (주문, 상품) UNIQUE, 출고 → 주문상세 FK는 NULL 허용 + UNIQUE</figcaption>
-      </figure>
-      <div class="tbl wide">
-        <table>
-          <thead><tr><th>진단</th><th>기준 · 적용</th><th>결과</th></tr></thead>
-          <tbody>
-            <tr><td>주문 1행에 상품 1개 → 상품이 여러 개면 주문일 · 판매처가 행마다 반복</td><td>공통 정보는 주문, 상품별 정보는 주문상세로 분리. (주문, 상품) UNIQUE</td><td>반복 컬럼 제거, 한 주문에 같은 상품 두 줄 불가</td></tr>
-            <tr><td>출고완료수량 = 출고수량, 주문처리일 = 출고일 · 주문일</td><td>운영 테이블은 "다른 컬럼에서 구할 수 있으면 저장하지 않는다" → 2개 컬럼 삭제</td><td>값이 어긋날 수 있는 곳 2개 제거</td></tr>
-            <tr><td>판매 외 출고(샘플 · 파손)가 NOT NULL 주문 FK에 막힘</td><td>출고 → 주문상세 FK를 NULL 허용 + UNIQUE (1 : 0..1)</td><td>판매 외 출고 저장 가능, 주문상세 한 줄에 출고 하나</td></tr>
-            <tr><td>외래키 이름 <code>id2 · id3 · id4</code>, 오타 섞임</td><td>명명 규칙 <code>테이블명_id</code>로 통일</td><td>컬럼 이름만으로 연결 대상이 보임</td></tr>
-            <tr><td>날짜 컬럼이 date · datetime 섞임</td><td>전부 datetime, 입력이 날짜만이면 0시로 맞춤</td><td>기간 조회 · 결합 기준 하나</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="sub">판매 2,066줄을 운영 DB의 상품별 상태로 나눠 보면 전량 출고 925, 일부 출고 1,141, 0개 0줄로, 주문상세 상태 세 가지(출고성공, 부분출고, 출고실패)로 모두 표현됩니다.</p>
-    </section>
-
-    <section id="role">
-      <h2><span class="no">09</span>맡은 일과 배운 것</h2>
-      <div class="two">
-        <div class="card">
-          <h3>맡은 일</h3>
-          <ul>
-            <li>운영 DB: 요구사항 · 화면 설계를 읽고 테이블 10개 ERD 설계, DB 레이어 구현 중 (팀 담당)</li>
-            <li>분석 마트: 소스 → 정리 → 분석용 표 설계, 질문별 표 5개, 기존 집계와 대조하는 검사, MySQL용 SQL (개인 확장)</li>
-            <li>API 담당과 맞출 DB 컬럼 → 화면 데이터 컬럼 대응표 정리</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>배운 것</h3>
-          <ul>
-            <li>운영 DB에는 다른 컬럼에서 구할 수 있는 값을 저장하지 않고, 분석 마트에는 미리 계산해 저장하도록 두 곳의 기준을 반대로 잡았습니다.</li>
-            <li>기존 주별 집계를 일별 마트에서 다시 만들어 1,764행이 일치하는 것을 확인했고, 이 결과를 통합 제안의 근거로 썼습니다.</li>
-            <li>MySQL 기본 collation이 대소문자 차이를 같게 봐서 검사가 문제를 놓쳤습니다. 소스 테이블의 collation을 utf8mb4_bin으로 정한 뒤에야 차이를 찾았습니다.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="next">
-        <a href="/portfolio/nahwa"><span>다음 프로젝트</span><b>나화 · AI 에이전트 운영</b></a>
-        <a href="/portfolio/svs"><span>다음 프로젝트</span><b>Science Visual Studio</b></a>
-        <a href="/portfolio/dl"><span>다음 프로젝트</span><b>딥러닝 파인튜닝 학습 점검</b></a>
-      </div>
-    </section>
-  </main>
-  <footer>조안나 포트폴리오 · <a href="/portfolio">전체 보기</a></footer>
-</div>
-</html>
-<script src="/static/portfolio/projects.js" defer></script>
+charts.forEach((c) => {
+  const plot = c.querySelector("svg");
+  plot.addEventListener("pointermove", (e) => {
+    const box = plot.getBoundingClientRect();
+    read(Math.max(0, Math.min(samples.length - 1, Math.round(((e.clientX - box.left) / box.width) * (samples.length - 1)))));
+  });
+  plot.addEventListener("pointerleave", rest);
+});
+rest();
+</script><script src="/static/portfolio/projects.js" defer></script></body></html>
