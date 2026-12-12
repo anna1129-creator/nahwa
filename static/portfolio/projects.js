@@ -4,10 +4,9 @@
     { path: "/portfolio/mart", name: "DBE · 데이터 복구와 연결" },
     { path: "/portfolio/nahwa", name: "나화 · AI 에이전트 앱" },
     { path: "/portfolio/svs", name: "SVS · AI 논문 3D 시각화" },
-    { path: "/portfolio/dl", name: "AI 모델 학습 · 검증" },
   ];
   const here = location.pathname.replace(/\/+$/, "") || "/portfolio";
-  const index = PROJECTS.findIndex((p) => p.path === (here === "/portfolio/data" ? "/portfolio/dl" : here));
+  const index = PROJECTS.findIndex((p) => p.path === here);
 
   const style = document.createElement("style");
   style.textContent = `
