@@ -305,7 +305,6 @@ static/app/       frontend 빌드 결과. 서버가 그대로 제공 (저장소�
 static/           서비스 워커 · 앱 연결(assetlinks.json) · 이미지 · 소리 · 앱 아이콘 · manifest
 static/portfolio/ 개발자 포트폴리오 페이지. 같은 서버가 /portfolio 로 제공
 tests/            pytest. 위 폴더와 같은 구조
-.env.example      필요한 환경 변수 목록 (값은 비어 있음)
 ```
 
 `data/`(DB)와 `.env`(키)는 저장소에 올리지 않습니다.
@@ -316,7 +315,7 @@ tests/            pytest. 위 폴더와 같은 구조
 python -m venv venv
 venv\Scripts\activate            # macOS · Linux: source venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env           # 값 채우기
+notepad .env                     # GEMINI_API_KEY · GOOGLE_CLIENT_ID · GOOGLE_CLIENT_SECRET · FLASK_SECRET_KEY 를 한 줄씩
 mkdir data
 python -m db.setup
 python -m uvicorn server.main:app --reload --port 5000

@@ -35,3 +35,4 @@ static/portfolio/_print/
 Thumbs.db
 desktop.ini
 
+.env.example
